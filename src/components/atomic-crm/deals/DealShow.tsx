@@ -32,6 +32,7 @@ import { VehicleDetailField } from "../vehicles/VehicleField";
 import { DealPackagesShow } from "../packages/DealPackagesShow";
 import { ContactList } from "./ContactList";
 import { DealStageSelect } from "./DealStageSelect";
+import { SendToEricButton } from "./SendToEricButton";
 import { findDealLabel, formatISODateString } from "./dealUtils";
 import { WorkStatusPanel } from "../shopfloor/WorkStatusPanel";
 
@@ -105,6 +106,7 @@ const DealShowContent = () => {
                       {record.packages?.length ? "Open quote" : "Build quote"}
                     </Link>
                   </Button>
+                  <SendToEricButton deal={record} />
                   <ArchiveButton record={record} />
                   <EditButton />
                 </>
