@@ -1230,11 +1230,19 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/deals/intakeLink.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/deals/index.ts",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/deals/dealUtils.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/deals/SendToEricButton.tsx",
           "type": "registry:component"
         },
         {
