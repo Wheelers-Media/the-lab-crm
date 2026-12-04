@@ -1242,10 +1242,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/deals/SendToEricButton.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/deals/OnlyMineInput.tsx",
           "type": "registry:component"
         },
@@ -1307,6 +1303,10 @@
         },
         {
           "path": "src/components/atomic-crm/deals/DealArchivedList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/deals/CopyLinkButton.tsx",
           "type": "registry:component"
         },
         {
