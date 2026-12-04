@@ -128,7 +128,7 @@ export const VehicleSummary = ({ vehicle }: { vehicle: Vehicle }) => {
       <p className="text-sm font-medium flex items-center gap-1">
         {vehicle.is_primary ? (
           <Star
-            className="w-3.5 h-3.5 shrink-0 text-[var(--lab-amber)]"
+            className="w-3.5 h-3.5 shrink-0 fill-current text-foreground"
             aria-label="Main vehicle"
           />
         ) : null}

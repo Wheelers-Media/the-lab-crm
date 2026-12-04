@@ -10,6 +10,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Type floor (site rules, Dec 2026): small text is 13px on a desk, 14px on a
+   phone (see the phone rule below); nothing goes under 12px. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+}
+
 @theme inline {
   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
@@ -213,14 +220,19 @@ html body {
   --lab-text: #f2f4f7;
   --lab-segment-track: #111214;
   --lab-segment-thumb: #2c2e33;
-  --lab-blue: #0066ff;
+  --lab-blue: #144fcc;
+  --lab-blue-hover: #0f3fa6;
   /* Blue for text and selected icons on dark grounds (6.9:1 on the bars) */
-  --lab-blue-text: #5c9dff;
+  --lab-blue-text: #6e9bff;
   /* Up and down, for deltas. Never the only cue: the arrows say the same. */
   --lab-pos: #3fb27f;
   --lab-neg: #e5484d;
   --lab-ice: #cfe3ff;
   --lab-amber: #ff8a1f;
+  /* Colour roles (site rules, Dec 2026): blue = every button and action;
+     orange = important only (warnings, money at risk, the one big action);
+     steel = the quiet Parts marker; ice = the quiet Boutique marker. */
+  --lab-steel: #c9ced6;
   /* Area colours: one hue per part of the shop (sidebar icons, active bar,
      header label). Green is the bay, sky is the sales pipeline, violet is
      people, orange is money, ice is the numbers, grey is admin. Never the only
@@ -279,13 +291,13 @@ html body {
    for colour-blind separation and contrast on each scheme's card with the
    dataviz palette validator; never reused for good/bad. */
 .dark {
-  --viz-1: #0066ff;
+  --viz-1: #144fcc;
   --viz-2: #199e70;
   --viz-3: #9085e9;
   --viz-4: #d95926;
 }
 :root:not(.dark) {
-  --viz-1: #0066ff;
+  --viz-1: #144fcc;
   --viz-2: #1baf7a;
   --viz-3: #6250d6;
   --viz-4: #eb6834;
@@ -320,8 +332,12 @@ h2 {
 [data-slot="button"] {
   text-transform: uppercase;
   font-weight: 700;
-  letter-spacing: 0.07em;
-  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  font-size: 0.9375rem;
+}
+/* Small buttons in dense rows keep 14px, never smaller */
+[data-slot="button"][data-size="sm"] {
+  font-size: 0.875rem;
 }
 
 /* Site focus ring: a plain white outline on dark, ink on light. */
@@ -426,7 +442,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 0.125rem 0.5rem;
   font-size: 0.75rem;
   line-height: 1.25rem;
@@ -457,8 +473,8 @@ h2 {
   color: var(--lab-ice);
 }
 .lab-chip-parts {
-  background: color-mix(in oklab, var(--lab-amber) 20%, transparent);
-  color: color-mix(in oklab, var(--lab-amber) 70%, var(--foreground));
+  background: color-mix(in oklab, var(--lab-steel) 16%, transparent);
+  color: color-mix(in oklab, var(--lab-steel) 80%, var(--foreground));
 }
 .lab-chip-muted {
   background: var(--muted);
@@ -782,8 +798,8 @@ html {
    step on a phone, held at arm's length in a bright shop. */
 @media (max-width: 767px) {
   .text-xs {
-    font-size: 0.8125rem;
-    line-height: 1.15rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 }
 
@@ -816,7 +832,7 @@ html {
   --muted-foreground: #5c6066;
   --lab-pos: #12744a;
   --lab-neg: #c42a30;
-  --lab-blue-text: #0052d6;
+  --lab-blue-text: #144fcc;
 }
 :root:not(.dark) .lab-chip-bay {
   color: color-mix(in oklab, #3fb27f 45%, var(--foreground));
@@ -824,8 +840,10 @@ html {
 :root:not(.dark) .lab-chip-eric {
   color: color-mix(in oklab, var(--lab-blue) 55%, var(--foreground));
 }
-:root:not(.dark) .lab-chip-warn,
 :root:not(.dark) .lab-chip-parts {
+  color: color-mix(in oklab, #5c6066 80%, var(--foreground));
+}
+:root:not(.dark) .lab-chip-warn {
   color: color-mix(in oklab, var(--lab-amber) 45%, var(--foreground));
 }
 :root:not(.dark) .lab-chip-danger {
@@ -870,11 +888,11 @@ html {
   margin-left: auto;
   min-height: 36px;
   padding: 0 14px;
-  border-radius: 3px;
+  border-radius: 10px;
   background: var(--lab-blue);
   color: #fff;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -887,4 +905,31 @@ html {
   color: #0a0a0b;
   border-color: #dcdde1;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+}
+
+/* ── Site rules, Dec 2026 (thelabfsj.ca brand-colour-rules) ── */
+/* Blue text on dark grounds uses the lighter link blue: #144fcc itself is too
+   dark to read as text on the near-black cards (2.6:1). */
+.dark .text-primary {
+  color: var(--lab-blue-text);
+}
+/* Primary buttons darken on hover instead of fading */
+[data-slot="button"].bg-primary:hover {
+  background-color: var(--lab-blue-hover);
+}
+/* Respond on press: buttons sink slightly the instant they are pressed */
+[data-slot="button"] {
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.1s ease-out;
+}
+[data-slot="button"]:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"]:active:not(:disabled) {
+    transform: none;
+  }
 }

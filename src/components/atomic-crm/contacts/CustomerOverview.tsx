@@ -296,7 +296,7 @@ const NextSaleList = ({
         id="next-sale"
         className="flex min-h-9 items-center gap-2 text-base font-semibold normal-case leading-snug"
       >
-        <Lightbulb className="size-4 text-[var(--lab-amber)]" aria-hidden />
+        <Lightbulb className="size-4 text-muted-foreground" aria-hidden />
         Next sale
       </h2>
       {suggestions.length ? (

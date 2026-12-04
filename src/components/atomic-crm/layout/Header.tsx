@@ -16,7 +16,7 @@ const Header = () => {
 
   return (
     // Sticky like the website's header: the page scrolls under it
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-border bg-background">
       <div className="flex h-14 items-center justify-between px-4">
         {/* Which area of the shop this page belongs to, in its colour */}
         <p

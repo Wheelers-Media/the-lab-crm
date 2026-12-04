@@ -86,7 +86,7 @@ export const ReviewQueuePage = () => {
               <RecordContextProvider value={order}>
                 <Card className="flex-row items-center gap-3 p-3">
                   <Star
-                    className="size-4 shrink-0 text-[var(--lab-amber)]"
+                    className="size-4 shrink-0 text-muted-foreground"
                     aria-hidden
                   />
                   <div className="min-w-0 flex-1">

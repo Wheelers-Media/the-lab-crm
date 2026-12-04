@@ -73,7 +73,7 @@ export const ReviewAskCard = ({ contact }: { contact: Contact }) => {
           id="review-ask"
           className="flex items-center gap-2 text-base font-semibold normal-case leading-snug"
         >
-          <Star className="size-4 text-[var(--lab-amber)]" aria-hidden />
+          <Star className="size-4 text-muted-foreground" aria-hidden />
           Ask for a review
         </h2>
         <Button

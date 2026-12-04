@@ -257,7 +257,7 @@ export const TimeGrid = ({
             {hours.slice(1).map((h) => (
               <span
                 key={h}
-                className="absolute right-2 -translate-y-1/2 text-[11px] text-muted-foreground lab-num"
+                className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground lab-num"
                 style={{ top: (h - start) * HOUR_PX }}
               >
                 {hourLabel(h)}

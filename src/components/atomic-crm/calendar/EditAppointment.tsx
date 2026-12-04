@@ -208,7 +208,7 @@ export const EditAppointment = ({
             $50 deposit paid
           </label>
           {moved && calcom ? (
-            <p className="text-xs text-[var(--lab-amber)]">
+            <p className="text-sm text-[var(--lab-amber)]">
               Remember to move it in Cal.com as well.
             </p>
           ) : null}

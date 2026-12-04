@@ -108,7 +108,7 @@ export const AppointmentList = () => {
                 })}
               </Badge>
             ) : (
-              <Badge variant="outline" className="border-[#FF8A1F]">
+              <Badge variant="outline" className="border-[var(--lab-amber)]">
                 {translate("resources.appointments.deposit.unpaid", {
                   _: "Not paid",
                 })}

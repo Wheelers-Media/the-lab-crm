@@ -48,7 +48,7 @@ export const MiniMonth = ({
       </div>
       <div className="grid grid-cols-7 text-center" aria-hidden="true">
         {LETTERS.map((letter, i) => (
-          <span key={i} className="py-1 text-[11px] text-muted-foreground">
+          <span key={i} className="py-1 text-xs text-muted-foreground">
             {letter}
           </span>
         ))}
