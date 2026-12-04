@@ -1,9 +1,28 @@
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 
-import { StoryWrapper } from "@/test/StoryWrapper";
+import { buildContact, buildDeal, StoryWrapper } from "@/test/StoryWrapper";
 
 import { CopyLinkButton } from "./CopyLinkButton";
+
+const deal = buildDeal({
+  id: 5,
+  name: "Custom Tuning - 2014 Ford F350",
+  stage: "intake",
+  contact_ids: [1],
+});
+
+const renderButton = () =>
+  render(
+    <StoryWrapper
+      data={{
+        contacts: [buildContact({ id: 1, first_name: "Blake", last_name: "" })],
+        deals: [deal],
+      }}
+    >
+      <CopyLinkButton deal={deal} />
+    </StoryWrapper>,
+  );
 
 describe("CopyLinkButton", () => {
   const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
@@ -21,35 +40,30 @@ describe("CopyLinkButton", () => {
   it("copies the job's link and says so", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     setClipboard({ writeText });
-    await render(
-      <StoryWrapper>
-        <CopyLinkButton dealId={5} />
-      </StoryWrapper>,
-    );
+    await renderButton();
 
     await page.getByRole("button", { name: "Copy link" }).click();
 
     await expect
       .element(page.getByRole("button", { name: "Copied" }))
       .toBeVisible();
-    expect(writeText).toHaveBeenCalledWith(
-      `${window.location.origin}${window.location.pathname}#/deals/5/show`,
+    const link = new URL(writeText.mock.calls[0][0]);
+    expect(link.pathname).toBe("/api/job");
+    expect(link.searchParams.get("id")).toBe("5");
+    expect(link.searchParams.get("t")).toContain(
+      "Custom Tuning - 2014 Ford F350",
     );
   });
 
   it("shows the link when it cannot be copied", async () => {
     setClipboard({ writeText: vi.fn().mockRejectedValue(new Error("denied")) });
-    await render(
-      <StoryWrapper>
-        <CopyLinkButton dealId={5} />
-      </StoryWrapper>,
-    );
+    await renderButton();
 
     await page.getByRole("button", { name: "Copy link" }).click();
 
     await expect
       .element(
-        page.getByText(/Could not copy\. The link is .*#\/deals\/5\/show/),
+        page.getByText(/Could not copy\. The link is .*\/api\/job\?id=5/),
       )
       .toBeVisible();
   });

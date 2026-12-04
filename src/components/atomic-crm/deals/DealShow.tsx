@@ -106,7 +106,7 @@ const DealShowContent = () => {
                       {record.packages?.length ? "Open quote" : "Build quote"}
                     </Link>
                   </Button>
-                  <CopyLinkButton dealId={record.id} />
+                  <CopyLinkButton deal={record} />
                   <ArchiveButton record={record} />
                   <EditButton />
                 </>
