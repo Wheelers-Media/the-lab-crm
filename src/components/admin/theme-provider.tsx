@@ -24,6 +24,16 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = window.document.documentElement;
+    // Motion rule: no transitions while the theme changes, so every colour
+    // swaps at once instead of fading at different speeds
+    root.classList.add("theme-switching");
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.classList.remove("theme-switching")),
+    );
+    const cleanup = () => {
+      cancelAnimationFrame(frame);
+      root.classList.remove("theme-switching");
+    };
 
     root.classList.remove("light", "dark");
 
@@ -34,10 +44,11 @@ export function ThemeProvider({
         : "light";
 
       root.classList.add(systemTheme);
-      return;
+      return cleanup;
     }
 
     root.classList.add(theme);
+    return cleanup;
   }, [theme]);
 
   const value = {

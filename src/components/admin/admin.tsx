@@ -13,6 +13,7 @@ import { LoginPage } from "@/components/admin/login-page";
 import { NotFound } from "@/components/admin/not-found";
 import { Ready } from "@/components/admin/ready";
 import { ThemeProvider } from "@/components/admin/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthCallback } from "@/components/admin/authentication";
 import { useEffect } from "react";
 
@@ -57,14 +58,17 @@ const AdminUI = (props: CoreAdminUIProps) => {
 
   return (
     <ThemeProvider defaultTheme="system">
-      <CoreAdminUI
-        layout={Layout}
-        loginPage={LoginPage}
-        ready={Ready}
-        authCallbackPage={AuthCallback}
-        disableTelemetry // Disable telemetry in CoreAdminUI to avoid double logging
-        {...rest}
-      />
+      {/* One tooltip provider for the app: only the first tooltip waits */}
+      <TooltipProvider>
+        <CoreAdminUI
+          layout={Layout}
+          loginPage={LoginPage}
+          ready={Ready}
+          authCallbackPage={AuthCallback}
+          disableTelemetry // Disable telemetry in CoreAdminUI to avoid double logging
+          {...rest}
+        />
+      </TooltipProvider>
     </ThemeProvider>
   );
 };

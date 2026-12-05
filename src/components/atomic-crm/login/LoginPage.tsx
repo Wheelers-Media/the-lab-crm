@@ -61,14 +61,19 @@ export const LoginPage = (props: { redirectTo?: string }) => {
     );
   }, [location.pathname, location.search, navigate, notify]);
 
+  // Wrong password: the field shakes and turns red (0 = no error)
+  const [wrongTries, setWrongTries] = useState(0);
+
   const handleSubmit: SubmitHandler<FieldValues> = (values) => {
     setLoading(true);
     login(values, redirectTo)
       .then(() => {
         setLoading(false);
+        setWrongTries(0);
       })
       .catch((error) => {
         setLoading(false);
+        setWrongTries((n) => n + 1);
         notify(
           typeof error === "string"
             ? error
@@ -137,6 +142,15 @@ export const LoginPage = (props: { redirectTo?: string }) => {
                   source="password"
                   type="password"
                   validate={required()}
+                  aria-invalid={wrongTries > 0 || undefined}
+                  onChange={() => setWrongTries(0)}
+                  inputClassName={
+                    wrongTries === 0
+                      ? undefined
+                      : `border-destructive ring-destructive/20 ring-[3px] ${
+                          wrongTries % 2 ? "lab-shake" : "lab-shake-again"
+                        }`
+                  }
                 />
                 <div className="flex flex-col gap-4">
                   <Button

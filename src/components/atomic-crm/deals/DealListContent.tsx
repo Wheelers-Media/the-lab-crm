@@ -3,6 +3,8 @@ import isEqual from "lodash/isEqual";
 import { useDataProvider, useListContext, type DataProvider } from "ra-core";
 import { useEffect, useState } from "react";
 
+import { useEdgePull } from "@/hooks/use-edge-pull";
+
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Deal } from "../types";
 import { DealColumn } from "./DealColumn";
@@ -13,6 +15,9 @@ export const DealListContent = () => {
   const { dealStages } = useConfigurationContext();
   const { data: unorderedDeals, isPending, refetch } = useListContext<Deal>();
   const dataProvider = useDataProvider();
+  // Swiping past the first or last column stretches, then springs back
+  const [board, setBoard] = useState<HTMLDivElement | null>(null);
+  useEdgePull(board);
 
   const [dealsByStage, setDealsByStage] = useState<DealsByStage>(
     getDealsByStage([], dealStages),
@@ -72,17 +77,20 @@ export const DealListContent = () => {
     <DragDropContext onDragEnd={onDragEnd}>
       {/* Below desktop width eight columns cannot share the row: each keeps a
           readable width and the board scrolls sideways, snapping to a column. */}
-      <div
-        data-scroll-key="job-board"
-        className="flex gap-4 overflow-x-auto snap-x snap-proximity overscroll-x-contain scroll-pl-4 xl:scroll-pl-0 pb-2 -mx-4 px-4 xl:mx-0 xl:px-0"
-      >
-        {dealStages.map((stage) => (
-          <DealColumn
-            stage={stage.value}
-            deals={dealsByStage[stage.value]}
-            key={stage.value}
-          />
-        ))}
+      <div className="overflow-x-clip -mx-4 xl:mx-0">
+        <div
+          ref={setBoard}
+          data-scroll-key="job-board"
+          className="flex gap-4 overflow-x-auto snap-x snap-proximity overscroll-x-none scroll-pl-4 xl:scroll-pl-0 pb-2 px-4 xl:px-0"
+        >
+          {dealStages.map((stage) => (
+            <DealColumn
+              stage={stage.value}
+              deals={dealsByStage[stage.value]}
+              key={stage.value}
+            />
+          ))}
+        </div>
       </div>
     </DragDropContext>
   );

@@ -1,10 +1,14 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
+import { createVelocityTracker, springTo } from "@/lib/spring";
+
 // Start within this distance of the left edge, like iOS
 const EDGE_PX = 24;
 // Release past this share of the width to go back
 const COMMIT_SHARE = 0.33;
+// ...or flick faster than this (px/s)
+const FLICK_PX_S = 500;
 
 const isStandalone = () =>
   window.matchMedia("(display-mode: standalone)").matches ||
@@ -28,6 +32,8 @@ export const SwipeBack = () => {
     let dx = 0;
     let tracking = false;
     let horizontal = false;
+    const tracker = createVelocityTracker();
+    let stopSpring: (() => void) | null = null;
     const page = () => document.getElementById("main-content");
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -37,11 +43,14 @@ export const SwipeBack = () => {
       const t = e.touches[0];
       const idx = (window.history.state as { idx?: number } | null)?.idx;
       if (t.clientX > EDGE_PX || !idx || dialogOpen()) return;
+      stopSpring?.();
+      stopSpring = null;
       tracking = true;
       horizontal = false;
       startX = t.clientX;
       startY = t.clientY;
       dx = 0;
+      tracker.reset();
     };
     const onMove = (e: TouchEvent) => {
       if (!tracking) return;
@@ -59,29 +68,40 @@ export const SwipeBack = () => {
       if (horizontal && el && !reduced) {
         el.style.transition = "none";
         el.style.transform = `translateX(${dx}px)`;
+        tracker.push(dx, e.timeStamp);
       }
     };
     const onEnd = () => {
       if (!tracking) return;
       tracking = false;
       const el = page();
-      const commit = horizontal && dx > window.innerWidth * COMMIT_SHARE;
-      if (el) {
-        el.style.transition = "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)";
-        el.style.transform =
-          commit && !reduced ? `translateX(${window.innerWidth}px)` : "";
+      const velocity = tracker.velocity();
+      // A quick flick goes back even when it did not travel far
+      const commit =
+        horizontal &&
+        (dx > window.innerWidth * COMMIT_SHARE || velocity > FLICK_PX_S);
+      const finish = () => {
+        stopSpring = null;
+        if (!commit) return;
+        navigate(-1);
+        if (el) el.style.transform = "";
+      };
+      if (!el || reduced || !horizontal) {
+        if (el) el.style.transform = "";
+        finish();
+        return;
       }
-      if (!commit) return;
-      window.setTimeout(
-        () => {
-          navigate(-1);
-          if (el) {
-            el.style.transition = "none";
-            el.style.transform = "";
-          }
+      // Hand the release velocity to a spring instead of a fixed-length transition
+      stopSpring?.();
+      stopSpring = springTo({
+        from: dx,
+        to: commit ? window.innerWidth : 0,
+        velocity,
+        onUpdate: (x) => {
+          el.style.transform = x ? `translateX(${x}px)` : "";
         },
-        reduced ? 0 : 180,
-      );
+        onComplete: finish,
+      });
     };
 
     window.addEventListener("touchstart", onStart, { passive: true });
@@ -93,6 +113,7 @@ export const SwipeBack = () => {
       window.removeEventListener("touchmove", onMove);
       window.removeEventListener("touchend", onEnd);
       window.removeEventListener("touchcancel", onEnd);
+      stopSpring?.();
     };
   }, [navigate]);
 

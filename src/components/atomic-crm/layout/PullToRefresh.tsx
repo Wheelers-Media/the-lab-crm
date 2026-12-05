@@ -1,6 +1,8 @@
 import { LoaderCircle, RotateCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { createVelocityTracker, springTo } from "@/lib/spring";
+
 import { useRefreshData } from "./useRefreshData";
 
 /** Finger travel below which we cannot tell a pull from a tap, so we stay passive. */
@@ -52,6 +54,8 @@ export const PullToRefresh = () => {
   const distanceRef = useRef(0);
   const isRefreshingRef = useRef(false);
   const startYRef = useRef<number | null>(null);
+  const trackerRef = useRef(createVelocityTracker());
+  const stopSpringRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     isRefreshingRef.current = isRefreshing;
@@ -62,16 +66,37 @@ export const PullToRefresh = () => {
     setDistance(value);
   }, []);
 
+  // Released or finished: the indicator springs to `to`, keeping the finger's velocity
+  const springMove = useCallback(
+    (to: number, velocity = 0) => {
+      stopSpringRef.current?.();
+      stopSpringRef.current = null;
+      if (distanceRef.current === to) return;
+      stopSpringRef.current = springTo({
+        from: distanceRef.current,
+        to,
+        velocity,
+        onUpdate: moveTo,
+        onComplete: () => {
+          stopSpringRef.current = null;
+        },
+      });
+    },
+    [moveTo],
+  );
+
+  useEffect(() => () => stopSpringRef.current?.(), []);
+
   // Holds the indicator at the trigger distance for as long as the refresh runs.
   const pullRefresh = useCallback(async () => {
     isRefreshingRef.current = true;
-    moveTo(TRIGGER_DISTANCE);
+    springMove(TRIGGER_DISTANCE, trackerRef.current.velocity());
     try {
       await refresh();
     } finally {
-      moveTo(0);
+      springMove(0);
     }
-  }, [moveTo, refresh]);
+  }, [springMove, refresh]);
 
   useEffect(() => {
     const onTouchStart = (event: TouchEvent) => {
@@ -84,10 +109,13 @@ export const PullToRefresh = () => {
         // indicator too, or it would stay on screen and stay armed.
         startYRef.current = null;
         if (!isRefreshingRef.current) {
-          moveTo(0);
+          springMove(0);
         }
         return;
       }
+      stopSpringRef.current?.();
+      stopSpringRef.current = null;
+      trackerRef.current.reset();
       startYRef.current = event.touches[0].clientY;
     };
 
@@ -100,7 +128,12 @@ export const PullToRefresh = () => {
         moveTo(0);
         return;
       }
-      moveTo(Math.min(MAX_DISTANCE, (delta - GESTURE_SLOP) * DRAG_RESISTANCE));
+      const next = Math.min(
+        MAX_DISTANCE,
+        (delta - GESTURE_SLOP) * DRAG_RESISTANCE,
+      );
+      moveTo(next);
+      trackerRef.current.push(next, event.timeStamp);
     };
 
     const onTouchEnd = () => {
@@ -113,13 +146,13 @@ export const PullToRefresh = () => {
         void pullRefresh();
       } else {
         // Also covers the abandoned pull of a gesture we gave up on mid-way.
-        moveTo(0);
+        springMove(0, trackerRef.current.velocity());
       }
     };
 
     const onTouchCancel = () => {
       startYRef.current = null;
-      moveTo(0);
+      springMove(0);
     };
 
     document.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -132,7 +165,7 @@ export const PullToRefresh = () => {
       document.removeEventListener("touchend", onTouchEnd);
       document.removeEventListener("touchcancel", onTouchCancel);
     };
-  }, [moveTo, pullRefresh]);
+  }, [moveTo, springMove, pullRefresh]);
 
   if (distance === 0 && !isRefreshing) {
     return null;

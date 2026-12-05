@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { createVelocityTracker, springTo } from "@/lib/spring";
 
 // Drag past this to trigger the action on release
 const TRIGGER_PX = 88;
@@ -42,11 +44,32 @@ export const SwipeRow = ({
   className?: string;
 }) => {
   const [offset, setOffset] = useState(0);
-  const [dragging, setDragging] = useState(false);
+  const offsetRef = useRef(0);
+  const tracker = useRef(createVelocityTracker());
+  const stopSpring = useRef<(() => void) | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const horizontal = useRef(false);
   const swiped = useRef(false);
   const armed = useRef(false);
+
+  const moveTo = (x: number) => {
+    offsetRef.current = x;
+    setOffset(x);
+  };
+  // On release the row springs home with the finger's velocity
+  const springHome = () => {
+    stopSpring.current?.();
+    stopSpring.current = springTo({
+      from: offsetRef.current,
+      velocity: tracker.current.velocity(),
+      onUpdate: moveTo,
+      onComplete: () => {
+        stopSpring.current = null;
+      },
+    });
+    tracker.current.reset();
+  };
+  useEffect(() => () => stopSpring.current?.(), []);
 
   if (!action && !leading) return <>{children}</>;
   const shown = offset < 0 ? action : offset > 0 ? leading : undefined;
@@ -72,13 +95,13 @@ export const SwipeRow = ({
         className="relative bg-background touch-pan-y"
         style={{
           transform: offset ? `translateX(${offset}px)` : undefined,
-          transition: dragging
-            ? "none"
-            : "transform 260ms cubic-bezier(0.16, 1, 0.3, 1)",
         }}
         onTouchStart={(e) => {
           const t = e.touches[0];
-          start.current = { x: t.clientX, y: t.clientY };
+          stopSpring.current?.();
+          stopSpring.current = null;
+          tracker.current.reset();
+          start.current = { x: t.clientX - offsetRef.current, y: t.clientY };
           horizontal.current = false;
           swiped.current = false;
           armed.current = false;
@@ -92,7 +115,6 @@ export const SwipeRow = ({
             if (Math.abs(dy) > Math.abs(dx) || Math.abs(dx) < SLOP_PX) return;
             horizontal.current = true;
             swiped.current = true;
-            setDragging(true);
           }
           // Only the directions that have an action move the row
           const next = Math.max(
@@ -104,17 +126,16 @@ export const SwipeRow = ({
             armed.current = true;
             navigator.vibrate?.(10);
           } else if (Math.abs(next) < TRIGGER_PX) armed.current = false;
-          setOffset(next);
+          moveTo(next);
+          tracker.current.push(next, e.timeStamp);
         }}
         onTouchEnd={() => {
-          setDragging(false);
           if (horizontal.current && past) shown?.onTrigger();
-          setOffset(0);
+          springHome();
           start.current = null;
         }}
         onTouchCancel={() => {
-          setDragging(false);
-          setOffset(0);
+          springHome();
           start.current = null;
         }}
         onClickCapture={(e) => {
