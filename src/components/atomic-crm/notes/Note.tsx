@@ -180,8 +180,9 @@ export const Note = ({
             <div
               ref={contentRef}
               className={cn(
-                "overflow-hidden transition-[max-height] duration-300 ease-in-out",
-                isExpanded ? "max-h-[5000px]" : "max-h-46",
+                // Read more is an accordion: height:auto animates (interpolate-size)
+                "overflow-hidden transition-[height] duration-300 ease-in-out motion-reduce:transition-none",
+                !isTruncated ? "max-h-46" : isExpanded ? "h-auto" : "h-46",
               )}
             >
               <Markdown>{note.text}</Markdown>

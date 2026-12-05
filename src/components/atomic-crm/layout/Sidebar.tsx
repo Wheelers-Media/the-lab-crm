@@ -1,5 +1,10 @@
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import { Link, useLocation } from "react-router";
 import { cn } from "@/lib/utils";
 
@@ -70,10 +75,13 @@ export const Sidebar = ({
   rail,
   wide,
   onToggle,
+  asideRef,
 }: {
   rail: boolean;
   wide: boolean;
   onToggle: () => void;
+  /** Lets the layout animate the sidebar (see useRailMotion). */
+  asideRef?: RefObject<HTMLElement | null>;
 }) => {
   const { pathname } = useLocation();
   const { darkModeLogo, lightModeLogo, title } = useConfigurationContext();
@@ -95,9 +103,9 @@ export const Sidebar = ({
 
   return (
     <aside
+      ref={asideRef}
       className={cn(
         "fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border bg-[var(--sidebar)]",
-        "transition-[width] duration-200 motion-reduce:transition-none",
         rail ? "w-16" : "w-64",
       )}
     >

@@ -12,21 +12,21 @@ import Header from "./Header";
 import { PhoneDesktopNotice } from "./PhoneDesktopNotice";
 import { ScrollMemory } from "./ScrollMemory";
 import { Sidebar, useSidebarRail } from "./Sidebar";
+import { useRailMotion } from "./useRailMotion";
 
 export const Layout = ({ children }: { children: ReactNode }) => {
   useConfigurationLoader();
   const { rail, wide, toggle } = useSidebarRail();
+  const { pageRef, asideRef } = useRailMotion<HTMLDivElement, HTMLElement>(
+    rail,
+    wide,
+  );
   return (
     <DataImportProvider>
       <SkipLink />
-      <Sidebar rail={rail} wide={wide} onToggle={toggle} />
+      <Sidebar rail={rail} wide={wide} onToggle={toggle} asideRef={asideRef} />
       {/* The page makes room for the sidebar: 4rem rail, 16rem when open */}
-      <div
-        className={cn(
-          "transition-[padding] duration-200 motion-reduce:transition-none",
-          rail ? "pl-16" : "pl-64",
-        )}
-      >
+      <div ref={pageRef} className={cn(rail ? "pl-16" : "pl-64")}>
         <Header />
         <ScrollMemory />
         <main
