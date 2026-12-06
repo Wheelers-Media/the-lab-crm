@@ -11,9 +11,11 @@ import { MobileNavigation } from "./MobileNavigation";
 import { PullToRefresh } from "./PullToRefresh";
 import { ScrollMemory } from "./ScrollMemory";
 import { SwipeBack } from "./SwipeBack";
+import { useIosViewTransitions } from "./useIosViewTransitions";
 
 export const MobileLayout = ({ children }: { children: ReactNode }) => {
   useConfigurationLoader();
+  useIosViewTransitions();
   return (
     <DataImportProvider>
       <SkipLink />

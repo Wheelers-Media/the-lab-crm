@@ -3,6 +3,8 @@ import { useNavigate } from "react-router";
 
 import { createVelocityTracker, springTo } from "@/lib/spring";
 
+import { setNavDirection } from "./useIosViewTransitions";
+
 // Start within this distance of the left edge, like iOS
 const EDGE_PX = 24;
 // Release past this share of the width to go back
@@ -83,6 +85,8 @@ export const SwipeBack = () => {
       const finish = () => {
         stopSpring = null;
         if (!commit) return;
+        // The finger already moved the page: no second slide on arrival
+        setNavDirection("swipe");
         navigate(-1);
         if (el) el.style.transform = "";
       };

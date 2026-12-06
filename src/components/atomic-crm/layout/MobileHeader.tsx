@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MobileBackButton } from "../misc/MobileBackButton";
 import { CreateMenu } from "./MobileNavigation";
@@ -32,13 +32,29 @@ interface MobileHeaderProps {
   children?: ReactNode;
 }
 
-const useScrolledPast = (threshold: number) => {
+// The large title shrinks and fades over this many px of scroll
+const TITLE_FOLD_PX = 40;
+
+const useScrolledPast = (
+  threshold: number,
+  largeTitle: React.RefObject<HTMLElement | null>,
+) => {
   const [past, setPast] = useState(false);
   useEffect(() => {
     let frame = 0;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const read = () => {
       frame = 0;
-      setPast(window.scrollY > threshold);
+      const y = window.scrollY;
+      setPast(y > threshold);
+      const el = largeTitle.current;
+      if (!el) return;
+      // Fold the big title toward the bar instead of just covering it
+      const p = Math.min(1, Math.max(0, y / TITLE_FOLD_PX));
+      el.style.opacity = String(1 - p * 0.9);
+      el.style.transform = reduced || p === 0 ? "" : `scale(${1 - 0.14 * p})`;
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(read);
@@ -49,7 +65,7 @@ const useScrolledPast = (threshold: number) => {
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [threshold]);
+  }, [threshold, largeTitle]);
   return past;
 };
 
@@ -72,7 +88,11 @@ const MobileHeader = ({
   const isLarge = large ?? (back == null && children == null && title != null);
   // Large title: folds once it has scrolled under the bar (~44pt).
   // Detail page: once its own heading (~64pt down) has gone.
-  const collapsed = useScrolledPast(isLarge ? 36 : titleOnScroll ? 64 : 1);
+  const largeTitleRef = useRef<HTMLHeadingElement>(null);
+  const collapsed = useScrolledPast(
+    isLarge ? 36 : titleOnScroll ? 64 : 1,
+    largeTitleRef,
+  );
   const reveal = isLarge || titleOnScroll ? "scroll" : undefined;
   const TitleTag = isLarge || titleOnScroll ? "p" : "h1";
 
@@ -99,7 +119,7 @@ const MobileHeader = ({
       </header>
       {isLarge ? (
         <div className="ios-large-title-wrap">
-          <h1 className="ios-large-title">
+          <h1 className="ios-large-title" ref={largeTitleRef}>
             {eyebrow ? (
               <span className="ios-large-title-eyebrow">{eyebrow}</span>
             ) : null}

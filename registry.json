@@ -1142,6 +1142,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/layout/useIosViewTransitions.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/layout/phoneDesktopMode.ts",
           "type": "registry:component"
         },

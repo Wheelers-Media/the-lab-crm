@@ -3,7 +3,6 @@ import {
   Sheet,
   SheetContent,
   SheetClose,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -150,16 +149,20 @@ export const CreateSheet = ({
               <SheetTitle className="ios-sheet-title min-w-0 max-w-[50vw] truncate">
                 {typeof title === "string" ? title : title}
               </SheetTitle>
-              <div className="flex justify-end">{headerActions}</div>
+              <div className="flex items-center justify-end">
+                {headerActions}
+                {/* iOS form sheets: Save is the bar's bold trailing action */}
+                <SaveButton
+                  variant="ghost"
+                  icon={null}
+                  className="ios-bar-button font-semibold hover:bg-transparent"
+                />
+              </div>
             </SheetHeader>
 
-            <div className="flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
+            <div className="ios-form flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
               {children}
             </div>
-
-            <SheetFooter className="flex w-full flex-row gap-4 border-t border-[var(--ios-sep)] pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
-              <SaveButton className="flex-1 h-12" />
-            </SheetFooter>
           </Form>
         </CreateBase>
       </SheetContent>

@@ -162,6 +162,15 @@ input {
   html {
     font-size: 17px;
   }
+  /* Dynamic Type: on an iPhone the base size comes from the system text
+     size (Settings > Display > Text Size), 17pt at the default, and every
+     rem in the app scales with it, as a native app's text does. */
+  @supports (font: -apple-system-body) {
+    html {
+      font: -apple-system-body;
+      font-family: "Barlow", ui-sans-serif, system-ui, sans-serif;
+    }
+  }
   input,
   textarea,
   select {
@@ -1041,10 +1050,11 @@ html {
   --ios-label-3: #8a8e95;
   --ios-tint: var(--lab-blue-text);
   --ios-bar: rgb(249 249 249 / 0.82);
-  --ios-nav: 2.75rem; /* 44pt bar */
+  /* Bars keep their size at every text size, like UIKit's */
+  --ios-nav: 44px;
   --ios-safe-top: env(safe-area-inset-top, 0px);
   --ios-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --ios-tabbar-h: 3.875rem; /* 62pt capsule */
+  --ios-tabbar-h: 62px;
   --ios-tabbar-gap: max(0.75rem, calc(var(--ios-safe-bottom) - 0.5rem));
   --ios-ease: cubic-bezier(0.32, 0.72, 0, 1); /* UIKit's push curve */
 }
@@ -1112,7 +1122,7 @@ html {
   text-align: center;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.125rem;
+  font-size: 18px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1;
@@ -1154,7 +1164,7 @@ html {
   padding: 0 0.5rem;
   border-radius: 999px;
   color: var(--ios-tint);
-  font-size: 1.0625rem;
+  font-size: 17px;
   font-weight: 500;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
@@ -1542,8 +1552,9 @@ html {
   gap: 0.125rem;
   border-radius: 999px;
   color: var(--foreground);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1561,8 +1572,8 @@ html {
   background: rgb(0 0 0 / 0.06);
 }
 .ios-tabbar-item svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 24px;
+  height: 24px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ios-tabbar-item[aria-current="page"] svg {
@@ -1724,4 +1735,230 @@ html {
   width: auto;
   height: 0.5px;
   background: var(--ios-sep);
+}
+
+/* ── Real page changes (View Transitions, layout/useIosViewTransitions.ts) ──
+   The old page stays and slides a third of the way left under a dim while
+   the new page slides over it from the right; Back reverses it. The tab bar
+   holds still and the bar's title cross-fades, as in UIKit. Where this runs,
+   the CSS-only entrance (.ios-push / .ios-pop) is switched off. */
+.ios-vt .ios-push,
+.ios-vt .ios-pop {
+  animation: none;
+}
+@media (max-width: 767px) {
+  .ios-tabbar {
+    view-transition-name: ios-tabbar;
+  }
+  .ios-navbar {
+    view-transition-name: ios-navbar;
+  }
+}
+::view-transition-group(ios-tabbar) {
+  animation: none;
+}
+::view-transition-old(ios-navbar),
+::view-transition-new(ios-navbar) {
+  animation-duration: 260ms;
+}
+@keyframes ios-vt-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ios-vt-slide-out {
+  to {
+    transform: translateX(-30%);
+    filter: brightness(0.6);
+  }
+}
+@keyframes ios-vt-back-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ios-vt-back-in {
+  from {
+    transform: translateX(-30%);
+    filter: brightness(0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav-dir="push"]::view-transition-old(root) {
+    animation: ios-vt-slide-out 450ms var(--ios-ease) both;
+  }
+  html[data-nav-dir="push"]::view-transition-new(root) {
+    animation: ios-vt-slide-in 450ms var(--ios-ease) both;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.35);
+  }
+  html[data-nav-dir="pop"]::view-transition-old(root) {
+    z-index: 1;
+    animation: ios-vt-back-out 400ms var(--ios-ease) both;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.35);
+  }
+  html[data-nav-dir="pop"]::view-transition-new(root) {
+    animation: ios-vt-back-in 400ms var(--ios-ease) both;
+  }
+  html[data-nav-dir="tab"]::view-transition-old(root),
+  html[data-nav-dir="tab"]::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+}
+/* A swipe-back already moved the page by hand: arrive without a slide */
+html[data-nav-dir="swipe"]::view-transition-old(*),
+html[data-nav-dir="swipe"]::view-transition-new(*),
+html[data-nav-dir="swipe"]::view-transition-group(*) {
+  animation: none;
+}
+/* Reduced motion: a short fade, nothing slides */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 150ms;
+  }
+}
+
+/* The large title folds toward the bar from its leading baseline */
+.ios-large-title {
+  transform-origin: left bottom;
+  will-change: transform, opacity;
+}
+
+/* ── Phone buttons, iOS style ──
+   iOS writes buttons in normal case ("Turn on alerts", "Save"); the
+   website's tracked caps stay on the website and the desktop CRM.
+   Outline buttons become iOS gray buttons: a soft fill, tinted text, no
+   hard outline (brand kit: no grey outlines). */
+@media (max-width: 767px) {
+  [data-slot="button"] {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+  [data-slot="button"][data-size="sm"] {
+    font-size: 0.9375rem;
+  }
+  [data-slot="button"][data-size="default"],
+  [data-slot="button"][data-size="lg"] {
+    min-height: 2.75rem;
+    border-radius: 12px;
+  }
+  [data-slot="button"][data-variant="outline"] {
+    border-color: transparent;
+    background: var(--ios-fill);
+    box-shadow: none;
+    color: var(--ios-tint);
+  }
+  [data-slot="button"][data-variant="secondary"] {
+    background: var(--ios-fill);
+    color: var(--foreground);
+  }
+  [data-slot="button"][data-variant="ghost"] {
+    color: var(--ios-tint);
+  }
+  [data-slot="button"][data-variant="destructive"] {
+    background: color-mix(in oklab, var(--destructive) 18%, transparent);
+    color: var(--destructive);
+  }
+  .lab-toaster [data-sonner-toast] [data-button] {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+  /* Toggle groups (segmented controls) also read in normal case */
+  [data-slot="toggle-group-item"] {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+
+/* ── Form sheets on a phone ──
+   Fields read as iOS grouped cells: a filled cell with no hard outline,
+   the label as a small grey caption above it, section titles as iOS
+   section headers. 52px cells per the brand kit's form rule. */
+.ios-form :where(h2, h3, h4, h5, h6) {
+  margin-top: 0.75rem;
+  padding: 0 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--ios-label-2);
+}
+.ios-form [data-slot="form-label"],
+.ios-form [data-slot="label"] {
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ios-label-2);
+}
+.ios-form
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+    textarea,
+    [data-slot="select-trigger"],
+    button[role="combobox"]
+  ) {
+  min-height: 3.25rem;
+  border-color: transparent;
+  border-radius: 12px;
+  background: var(--ios-cell);
+  box-shadow: none;
+  font-size: 1.0625rem;
+}
+.ios-form :is([data-slot="select-trigger"], button[role="combobox"]) {
+  color: var(--foreground);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.ios-form :is(input, textarea):focus-visible {
+  border-color: var(--ios-tint);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ios-tint);
+}
+.ios-form [aria-invalid="true"] {
+  border-color: var(--destructive) !important;
+}
+
+/* ── Outlined boxes inside phone pages become grouped cells ──
+   Web-style outlined panels (rounded + border) read as iOS cells: the
+   grouped cell colour, 14px corners, no outline. A selected one (blue
+   border) keeps a blue ring and a blue wash so the choice stays visible;
+   dashed "nothing yet" boxes become a quiet empty cell. */
+@media (max-width: 767px) {
+  .ios-content
+    :is(.rounded-md, .rounded-lg, .rounded-xl).border:not(
+      [data-slot="button"],
+      input,
+      textarea,
+      [role="combobox"]
+    ) {
+    border-color: transparent;
+    border-radius: 14px;
+    background-color: var(--ios-cell);
+  }
+  .ios-content :is(.rounded-md, .rounded-lg, .rounded-xl).border.border-primary,
+  .ios-content
+    :is(.rounded-md, .rounded-lg, .rounded-xl).border[aria-selected="true"] {
+    background-color: color-mix(in oklab, var(--lab-blue) 22%, var(--ios-cell));
+    box-shadow: inset 0 0 0 1.5px var(--lab-blue);
+    color: var(--foreground);
+  }
+  .ios-content .border-dashed {
+    color: var(--ios-label-2);
+  }
+  /* A cell inside a card sits one step lighter so it still reads */
+  .ios-content
+    [data-slot="card"]
+    :is(.rounded-md, .rounded-lg, .rounded-xl).border:not(
+      [data-slot="button"],
+      input,
+      textarea
+    ) {
+    background-color: var(--ios-cell-press);
+  }
 }
