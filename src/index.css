@@ -220,28 +220,30 @@ html body {
   --lab-text: #f2f4f7;
   --lab-segment-track: #111214;
   --lab-segment-thumb: #2c2e33;
-  --lab-blue: #144fcc;
-  --lab-blue-hover: #0f3fa6;
-  /* Blue for text and selected icons on dark grounds (6.9:1 on the bars) */
-  --lab-blue-text: #6e9bff;
+  --lab-blue: #2a64f5;
+  --lab-blue-hover: #1f55db;
+  /* Light blue: text and selected icons on dark grounds, and the "important" colour (7.7:1 on cards) */
+  --lab-blue-text: #7fa6ff;
   /* Up and down, for deltas. Never the only cue: the arrows say the same. */
   --lab-pos: #3fb27f;
   --lab-neg: #e5484d;
-  --lab-ice: #cfe3ff;
-  --lab-amber: #ff8a1f;
-  /* Colour roles (site rules, Dec 2026): blue = every button and action;
-     orange = important only (warnings, money at risk, the one big action);
-     steel = the quiet Parts marker; ice = the quiet Boutique marker. */
+  --lab-ice: #e6e8ec;
+  /* Token name kept for code: since the All-blue palette (Dec 5) this is light blue, not orange */
+  --lab-amber: #7fa6ff;
+  /* Colour roles (All-blue palette, live on the site Dec 5 2026): blue = every
+     button and action; light blue = important only (warnings, money at risk);
+     steel = the quiet Parts marker; pale grey = the quiet Boutique marker.
+     No orange in brand roles. */
   --lab-steel: #c9ced6;
   /* Area colours: one hue per part of the shop (sidebar icons, active bar,
      header label). Green is the bay, sky is the sales pipeline, violet is
-     people, orange is money, ice is the numbers, grey is admin. Never the only
+     people, light blue is money, pale grey is the numbers, grey is admin. Never the only
      cue: every one sits beside a label. All clear 4.5:1 on the sidebar. */
   --area-shop: #3fb27f;
   --area-sales: #38b6e8;
   --area-people: #9d8df0;
-  --area-store: #ff8a1f;
-  --area-insights: #cfe3ff;
+  --area-store: #7fa6ff;
+  --area-insights: #e6e8ec;
   --area-admin: #8b909a;
   /* Charts: one series per meaning. The pale blues need darker values on a
      white card to stay above 3:1, so the light scheme overrides them below. */
@@ -291,13 +293,13 @@ html body {
    for colour-blind separation and contrast on each scheme's card with the
    dataviz palette validator; never reused for good/bad. */
 .dark {
-  --viz-1: #144fcc;
+  --viz-1: #2a64f5;
   --viz-2: #199e70;
   --viz-3: #9085e9;
   --viz-4: #d95926;
 }
 :root:not(.dark) {
-  --viz-1: #144fcc;
+  --viz-1: #2a64f5;
   --viz-2: #1baf7a;
   --viz-3: #6250d6;
   --viz-4: #eb6834;
@@ -824,13 +826,13 @@ html {
   --area-shop: #12744a;
   --area-sales: #0a6e99;
   --area-people: #6250d6;
-  --area-store: #b4530a;
+  --area-store: #1f55db;
   --area-insights: #0047b3;
   --area-admin: #5c6066;
   --muted-foreground: #5c6066;
   --lab-pos: #12744a;
   --lab-neg: #c42a30;
-  --lab-blue-text: #144fcc;
+  --lab-blue-text: #1f55db;
 }
 :root:not(.dark) .lab-chip-bay {
   color: color-mix(in oklab, #3fb27f 45%, var(--foreground));
@@ -906,8 +908,8 @@ html {
 }
 
 /* ── Site rules, Dec 2026 (thelabfsj.ca brand-colour-rules) ── */
-/* Blue text on dark grounds uses the lighter link blue: #144fcc itself is too
-   dark to read as text on the near-black cards (2.6:1). */
+/* Blue text on dark grounds uses light blue #7fa6ff: the action blue #2a64f5 is
+   too dark to read as text on the near-black cards. */
 .dark .text-primary {
   color: var(--lab-blue-text);
 }
