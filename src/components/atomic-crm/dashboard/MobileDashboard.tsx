@@ -13,20 +13,21 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => {
   const { darkModeLogo, lightModeLogo, title } = useConfigurationContext();
   return (
     <>
-      <MobileHeader>
-        <div className="flex items-center gap-2 text-secondary-foreground no-underline py-3">
+      {/* The logo leads the bar like the website header; the greeting below
+          is the large title, and "Home" takes the bar once it scrolls away */}
+      <MobileHeader title="Home" titleOnScroll>
+        <span className="flex items-center pl-2">
           <img
-            className="[.light_&]:hidden h-8"
+            className="[.light_&]:hidden h-7"
             src={darkModeLogo}
             alt={title}
           />
           <img
-            className="[.dark_&]:hidden h-8"
+            className="[.dark_&]:hidden h-7"
             src={lightModeLogo}
             alt={title}
           />
-          <span className="sr-only">{title}</span>
-        </div>
+        </span>
       </MobileHeader>
       <MobileContent>{children}</MobileContent>
     </>

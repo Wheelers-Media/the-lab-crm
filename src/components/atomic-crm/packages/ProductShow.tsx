@@ -1,6 +1,5 @@
 import { ExternalLink, Globe } from "lucide-react";
 import { ShowBase, useShowContext } from "ra-core";
-import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -202,11 +201,7 @@ export const ProductShow = () => {
   if (isMobile) {
     return (
       <ShowBase resource="packages">
-        <MobileHeader>
-          <Link to="/packages" className="text-sm underline">
-            All packages
-          </Link>
-        </MobileHeader>
+        <MobileHeader back={{ to: "/packages", label: "Packages" }} />
         <MobileContent>
           <ProductDetail />
         </MobileContent>

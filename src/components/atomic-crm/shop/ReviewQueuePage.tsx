@@ -44,7 +44,9 @@ export const ReviewQueuePage = () => {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Ask for reviews</h2>
+        <h2 className="text-2xl font-bold tracking-tight max-md:hidden">
+          Ask for reviews
+        </h2>
         <p className="text-sm text-muted-foreground">
           Paid orders from the last 30 days that haven't been asked yet. Texts
           wait for the evening so people are home, not driving.

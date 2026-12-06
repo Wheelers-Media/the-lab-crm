@@ -58,9 +58,9 @@ export const defaultDealCategories = [
 
 export const defaultNoteStatuses = [
   { value: "cold", label: "Cold", color: "#7d8a99" },
-  { value: "warm", label: "Warm", color: "#FF8A1F" },
+  { value: "warm", label: "Warm", color: "#7fa6ff" },
   { value: "hot", label: "Hot", color: "#e5484d" },
-  { value: "waiting", label: "Waiting on customer", color: "#CFE3FF" },
+  { value: "waiting", label: "Waiting on customer", color: "#e6e8ec" },
   { value: "done", label: "Done", color: "#3fb27f" },
 ];
 

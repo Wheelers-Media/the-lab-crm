@@ -213,7 +213,7 @@ describe("ContactList", () => {
 
       await screen.getByRole("button", { name: "Add filter" }).click();
       await screen.getByRole("button", { name: "Marie Curie" }).click();
-      await screen.getByRole("button", { name: "Confirm" }).click();
+      await screen.getByRole("button", { name: "Done" }).click();
 
       await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
       await expect

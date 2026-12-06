@@ -10,7 +10,7 @@ export const FilterCategory = ({
   label: string;
   children?: ReactNode;
 }) => (
-  <div className="flex flex-col gap-2">
+  <div className="ios-filter-category flex flex-col gap-2">
     <h3 className="flex flex-row items-center gap-2 font-bold text-sm">
       {icon}
       <Translate i18nKey={label} />

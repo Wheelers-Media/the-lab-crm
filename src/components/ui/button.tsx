@@ -55,6 +55,7 @@ function Button({
       // replace this with its own slot name and drop the site button style.
       data-slot="button"
       data-size={size ?? "default"}
+      data-variant={variant ?? "default"}
     />
   )
 }

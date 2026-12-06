@@ -1,7 +1,5 @@
-import { cn } from "@/lib/utils";
 import {
   CalendarPlus,
-  ChevronRight,
   KanbanSquare,
   ListTodo,
   Menu,
@@ -11,12 +9,11 @@ import {
   Users,
 } from "lucide-react";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { useTranslate } from "ra-core";
 import {
   Link,
@@ -39,45 +36,31 @@ import {
   PHONE_MORE,
   PHONE_TABS,
 } from "./navigation";
+import { IosRow, IosSection } from "./ios";
 
 export const MobileNavigation = () => {
   const { pathname } = useLocation();
   const translate = useTranslate();
   const onMorePage = PHONE_MORE.some((group) => isInGroup(group, pathname));
 
-  // Check if the app is running as a PWA (standalone mode)
-  const isPwa = window.matchMedia("(display-mode: standalone)").matches;
-  // Check if it's iOS on the web
-  const isWebiOS = /iPad|iPod|iPhone/.test(window.navigator.userAgent);
-
   return (
-    <nav
-      aria-label={translate("crm.navigation.label")}
-      className="lab-glass fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 pb-[env(safe-area-inset-bottom,0px)]"
-      style={{
-        // iOS bug: even though viewport is set correctly, the bottom safe area inset is not accounted for
-        // So we manually add some padding to avoid the navigation being too close to the home bar
-        paddingBottom: isPwa && isWebiOS ? 15 : undefined,
-      }}
-    >
-      {/* Tabs navigate; creating lives in the top bar's + button */}
-      <div className="mx-auto flex max-w-lg">
-        {PHONE_TABS.map((page) => (
-          <NavigationButton
-            key={page.to}
-            href={page.to}
-            Icon={page.Icon}
-            label={page.label}
-            isActive={isOnPage(page, pathname)}
-          />
-        ))}
-        <MoreButton isActive={onMorePage} />
-      </div>
+    <nav aria-label={translate("crm.navigation.label")} className="ios-tabbar">
+      {/* Tabs navigate; creating lives in the navigation bar's + button */}
+      {PHONE_TABS.map((page) => (
+        <NavigationButton
+          key={page.to}
+          href={page.to}
+          Icon={page.Icon}
+          label={page.label}
+          isActive={isOnPage(page, pathname)}
+        />
+      ))}
+      <MoreButton isActive={onMorePage} />
     </nav>
   );
 };
 
-/** One tab: icon over an 11pt label, brand blue when selected. */
+/** One tab: symbol over its label, tinted with a soft capsule when selected. */
 const NavigationButton = ({
   href,
   Icon,
@@ -92,13 +75,10 @@ const NavigationButton = ({
   <Link
     to={href}
     aria-current={isActive ? "page" : undefined}
-    className={cn(
-      "lab-tab flex min-h-[49px] flex-1 flex-col items-center justify-center gap-0.5 pt-1.5",
-      isActive ? "text-[var(--lab-blue-text)]" : "text-muted-foreground",
-    )}
+    className="ios-tabbar-item"
   >
-    <Icon className="size-6" strokeWidth={isActive ? 2.25 : 1.75} />
-    <span className="text-xs font-medium leading-tight">{label}</span>
+    <Icon strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+    <span>{label}</span>
   </Link>
 );
 
@@ -146,7 +126,7 @@ export const CreateMenu = () => {
         type="button"
         onClick={() => setSheetOpen(true)}
         aria-label="New customer, job, appointment, task or note"
-        className="grid size-11 place-items-center rounded-full text-[var(--lab-blue-text)]"
+        className="ios-bar-button"
       >
         <Plus className="size-7" strokeWidth={2.25} />
       </button>
@@ -200,73 +180,54 @@ const MoreButton = ({ isActive }: { isActive: boolean }) => {
         type="button"
         onClick={() => setOpen(true)}
         aria-current={isActive ? "page" : undefined}
-        className={cn(
-          "lab-tab flex min-h-[49px] flex-1 flex-col items-center justify-center gap-0.5 pt-1.5",
-          isActive ? "text-[var(--lab-blue-text)]" : "text-muted-foreground",
-        )}
+        aria-haspopup="dialog"
+        className="ios-tabbar-item"
       >
-        <Menu className="size-6" strokeWidth={isActive ? 2.25 : 1.75} />
-        <span className="text-xs font-medium leading-tight">More</span>
+        <Menu strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+        <span>More</span>
       </button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          side="bottom"
-          className="max-h-[85dvh] overflow-y-auto rounded-t-2xl pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]"
-        >
-          <SheetHeader className="pb-1">
-            <SheetTitle className="font-display uppercase tracking-wide">
-              More
-            </SheetTitle>
-            <SheetDescription className="sr-only">
-              Every other part of the CRM
-            </SheetDescription>
-          </SheetHeader>
-          <nav className="flex flex-col gap-5 px-4">
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh]">
+          <div className="ios-sheet-bar">
+            <span />
+            <DrawerTitle className="ios-sheet-title">More</DrawerTitle>
+            <button
+              type="button"
+              className="ios-bar-button font-semibold"
+              onClick={() => setOpen(false)}
+            >
+              Done
+            </button>
+          </div>
+          <DrawerDescription className="sr-only">
+            Every other part of the CRM
+          </DrawerDescription>
+          <nav className="overflow-y-auto px-4 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]">
             {PHONE_MORE.map((group) => (
-              <section key={group.label} aria-label={group.label}>
-                <h3 className="lab-eyebrow mb-1.5">{group.label}</h3>
-                <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
-                  {group.pages.map((page) => {
-                    const { to, label, hint, Icon } = page;
-                    const current = isOnPage(page, pathname);
-                    return (
-                      <li key={to}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpen(false);
-                            navigate(to);
-                          }}
-                          aria-current={current ? "page" : undefined}
-                          className="flex w-full items-center gap-3 px-3 py-2.5 text-left min-h-14 active:bg-accent"
-                        >
-                          <span
-                            className={cn(
-                              "grid size-9 shrink-0 place-items-center rounded-lg",
-                              current
-                                ? "bg-[var(--lab-blue)] text-white"
-                                : "bg-muted text-muted-foreground",
-                            )}
-                          >
-                            <Icon className="size-5" aria-hidden="true" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block font-medium">{label}</span>
-                            <span className="block truncate text-xs text-muted-foreground">
-                              {hint}
-                            </span>
-                          </span>
-                          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+              <IosSection key={group.label} title={group.label} icons>
+                {group.pages.map((page) => {
+                  const { to, label, hint, Icon } = page;
+                  const current = isOnPage(page, pathname);
+                  return (
+                    <IosRow
+                      key={to}
+                      Icon={Icon}
+                      iconTint={current}
+                      current={current}
+                      title={label}
+                      subtitle={hint}
+                      onClick={() => {
+                        setOpen(false);
+                        navigate(to);
+                      }}
+                    />
+                  );
+                })}
+              </IosSection>
             ))}
           </nav>
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 };

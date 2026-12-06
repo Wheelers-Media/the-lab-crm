@@ -228,9 +228,7 @@ export const MobileProductList = () => {
   const items = browser.items.slice(0, shown);
   return (
     <>
-      <MobileHeader>
-        <h1 className="text-xl">Packages and products</h1>
-      </MobileHeader>
+      <MobileHeader title="Packages" eyebrow="Packages and products" />
       <MobileContent>
         <div className="mb-3">
           <CatalogControls browser={browser} />

@@ -7,11 +7,9 @@ export const MobileTasksList = () => {
   const translate = useTranslate();
   return (
     <>
-      <MobileHeader>
-        <h1 className="text-xl font-semibold">
-          {translate("resources.tasks.name", { smart_count: 2 })}
-        </h1>
-      </MobileHeader>
+      <MobileHeader
+        title={translate("resources.tasks.name", { smart_count: 2 })}
+      />
       <MobileContent>
         <TasksListContent />
       </MobileContent>

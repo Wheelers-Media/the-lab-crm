@@ -102,7 +102,7 @@ export const NumbersPage = () => {
     <div className="flex flex-col gap-4 mt-2">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-display uppercase tracking-wide">
+          <h1 className="text-2xl font-display uppercase tracking-wide max-md:hidden">
             Numbers
           </h1>
           <p className="text-sm text-muted-foreground">

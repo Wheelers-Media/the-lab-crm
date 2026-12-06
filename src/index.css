@@ -162,6 +162,15 @@ input {
   html {
     font-size: 17px;
   }
+  /* Dynamic Type: on an iPhone the base size comes from the system text
+     size (Settings > Display > Text Size), 17pt at the default, and every
+     rem in the app scales with it, as a native app's text does. */
+  @supports (font: -apple-system-body) {
+    html {
+      font: -apple-system-body;
+      font-family: "Barlow", ui-sans-serif, system-ui, sans-serif;
+    }
+  }
   input,
   textarea,
   select {
@@ -220,15 +229,20 @@ html body {
   --lab-text: #f2f4f7;
   --lab-segment-track: #111214;
   --lab-segment-thumb: #2c2e33;
-  --lab-blue: #144fcc;
-  --lab-blue-hover: #0f3fa6;
-  /* Blue for text and selected icons on dark grounds (6.9:1 on the bars) */
-  --lab-blue-text: #6e9bff;
+  /* All-blue brand kit (context/brand-kit.md, live on thelabfsj.ca since
+     2026-12-05): black, white and one blue. No orange anywhere. */
+  --lab-blue: #2a64f5;
+  --lab-blue-hover: #1f55db;
+  /* Light blue: blue text on black (8.3:1) and the important things only */
+  --lab-blue-text: #7fa6ff;
+  --lab-hot: #7fa6ff;
   /* Up and down, for deltas. Never the only cue: the arrows say the same. */
   --lab-pos: #3fb27f;
   --lab-neg: #e5484d;
-  --lab-ice: #cfe3ff;
-  --lab-amber: #ff8a1f;
+  /* Old token names kept for code: ice is now the pale-grey Boutique
+     marker, amber is now light blue (warnings, money at risk). */
+  --lab-ice: #e6e8ec;
+  --lab-amber: #7fa6ff;
   /* Colour roles (site rules, Dec 2026): blue = every button and action;
      orange = important only (warnings, money at risk, the one big action);
      steel = the quiet Parts marker; ice = the quiet Boutique marker. */
@@ -240,7 +254,7 @@ html body {
   --area-shop: #3fb27f;
   --area-sales: #38b6e8;
   --area-people: #9d8df0;
-  --area-store: #ff8a1f;
+  --area-store: #7fa6ff;
   --area-insights: #cfe3ff;
   --area-admin: #8b909a;
   /* Charts: one series per meaning. The pale blues need darker values on a
@@ -255,7 +269,7 @@ html body {
   --ring: var(--lab-blue);
   --sidebar-primary: var(--lab-blue);
   --chart-1: var(--lab-blue);
-  --chart-2: var(--lab-amber);
+  --chart-2: var(--lab-steel);
   --chart-3: #3fb27f;
   --chart-4: var(--lab-ice);
   --chart-5: #e5484d;
@@ -291,13 +305,13 @@ html body {
    for colour-blind separation and contrast on each scheme's card with the
    dataviz palette validator; never reused for good/bad. */
 .dark {
-  --viz-1: #144fcc;
+  --viz-1: #2a64f5;
   --viz-2: #199e70;
   --viz-3: #9085e9;
   --viz-4: #d95926;
 }
 :root:not(.dark) {
-  --viz-1: #144fcc;
+  --viz-1: #1f55db;
   --viz-2: #1baf7a;
   --viz-3: #6250d6;
   --viz-4: #eb6834;
@@ -399,19 +413,8 @@ h2 {
   clip-path: inset(0);
 }
 
-/* The phone top bar slides away going down the page and returns going up,
-   exactly as the website's header does (layout/useHeaderAway.ts adds .is-away). */
-@media (prefers-reduced-motion: no-preference) {
-  .lab-away {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-.lab-away.is-away {
-  transform: translateY(-100%);
-}
-
-/* An amber 3px top bar, for a card that also says why in words (a big
-   abandoned cart is labelled "Call personally"). */
+/* A light-blue 3px top bar (money at risk), for a card that also says why in
+   words (a big abandoned cart is labelled "Call personally"). */
 .lab-bay-parts {
   box-shadow: inset 0 3px 0 0 var(--lab-amber);
 }
@@ -830,7 +833,9 @@ html {
   --muted-foreground: #5c6066;
   --lab-pos: #12744a;
   --lab-neg: #c42a30;
-  --lab-blue-text: #144fcc;
+  --lab-blue-text: #1f55db;
+  --lab-hot: #1f55db;
+  --lab-amber: #1f55db;
 }
 :root:not(.dark) .lab-chip-bay {
   color: color-mix(in oklab, #3fb27f 45%, var(--foreground));
@@ -841,8 +846,8 @@ html {
 :root:not(.dark) .lab-chip-parts {
   color: color-mix(in oklab, #5c6066 80%, var(--foreground));
 }
-:root:not(.dark) .lab-chip-warn {
-  color: color-mix(in oklab, var(--lab-amber) 45%, var(--foreground));
+.lab-chip-warn:where(:root:not(.dark) *) {
+  color: #1f55db;
 }
 :root:not(.dark) .lab-chip-danger {
   color: color-mix(in oklab, #e5484d 55%, var(--foreground));
@@ -906,8 +911,8 @@ html {
 }
 
 /* ── Site rules, Dec 2026 (thelabfsj.ca brand-colour-rules) ── */
-/* Blue text on dark grounds uses the lighter link blue: #144fcc itself is too
-   dark to read as text on the near-black cards (2.6:1). */
+/* Blue text on dark grounds uses light blue: #2a64f5 itself is only 4.4:1
+   on black, under the 4.5:1 floor for text. */
 .dark .text-primary {
   color: var(--lab-blue-text);
 }
@@ -1023,5 +1028,937 @@ html {
   .lab-shake,
   .lab-shake-again {
     animation: none;
+  }
+}
+
+/* ══ iOS layer (phone) ═══════════════════════════════════════════════════════
+   The CRM on a phone is built the way an iPhone app is: a navigation bar with
+   a large title that folds into the bar as you scroll, inset grouped lists,
+   a floating tab bar, sheets with a grabber, and pages that push in from the
+   right and pop back to the left. THE LAB's look carries it: black, one blue,
+   Barlow Condensed caps for titles, exactly like thelabfsj.ca.
+   Components: layout/MobileHeader.tsx, layout/ios.tsx. */
+
+:root {
+  /* Grouped backgrounds, as iOS names them, in THE LAB colours */
+  --ios-bg: #f2f2f7;
+  --ios-cell: #ffffff;
+  --ios-cell-press: #e5e5ea;
+  --ios-sep: #c6c6c8;
+  --ios-fill: rgb(118 118 128 / 0.12);
+  --ios-label-2: #5c6066;
+  --ios-label-3: #8a8e95;
+  --ios-tint: var(--lab-blue-text);
+  --ios-bar: rgb(249 249 249 / 0.82);
+  /* Bars keep their size at every text size, like UIKit's */
+  --ios-nav: 44px;
+  --ios-safe-top: env(safe-area-inset-top, 0px);
+  --ios-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ios-tabbar-h: 62px;
+  --ios-tabbar-gap: max(0.75rem, calc(var(--ios-safe-bottom) - 0.5rem));
+  --ios-ease: cubic-bezier(0.32, 0.72, 0, 1); /* UIKit's push curve */
+}
+.dark {
+  --ios-bg: var(--lab-bg);
+  --ios-cell: var(--lab-card);
+  --ios-cell-press: #1f2124;
+  --ios-sep: var(--lab-rule);
+  --ios-fill: rgb(118 118 128 / 0.24);
+  --ios-label-2: #b4b8bf;
+  --ios-label-3: #8b909a;
+  --ios-bar: rgb(20 21 23 / 0.72);
+}
+/* The light scheme gets Apple's grouped grey, so white cells read as cells */
+:root:not(.dark) {
+  --background: var(--ios-bg);
+}
+
+/* ── Navigation bar ── solid black like the website header (no glass), with
+   the hairline only once content scrolls under it (scroll edge). */
+.ios-navbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  height: calc(var(--ios-safe-top) + var(--ios-nav));
+  padding: var(--ios-safe-top) 0.5rem 0 0.5rem;
+  background: var(--ios-bg);
+  box-shadow: 0 0.5px 0 0 transparent;
+  transition: box-shadow 200ms ease-out;
+}
+.ios-navbar[data-collapsed="true"] {
+  box-shadow: 0 0.5px 0 0 var(--ios-sep);
+}
+.ios-navbar-leading,
+.ios-navbar-trailing {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 34vw;
+}
+.ios-navbar-trailing {
+  justify-content: flex-end;
+  gap: 0.125rem;
+}
+/* Centred on the screen, not between the buttons, like UIKit */
+.ios-navbar-title {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: var(--ios-nav);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  translate: -50% 0;
+  min-width: 0;
+  max-width: 44vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--foreground);
+  transition:
+    opacity 180ms ease-out,
+    transform 220ms var(--ios-ease);
+}
+/* A title that waits for the big one to scroll away */
+.ios-navbar-title[data-reveal="scroll"] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.ios-navbar[data-collapsed="true"] .ios-navbar-title[data-reveal="scroll"] {
+  opacity: 1;
+  transform: none;
+}
+.ios-navbar-title > * {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Once a long title takes the bar, Back shortens to its chevron, as iOS
+   does, so the two never collide. */
+.ios-navbar[data-collapsed="true"]:has(.ios-navbar-title[data-reveal="scroll"])
+  .ios-back-label {
+  display: none;
+}
+
+/* Bar buttons: tinted text or a symbol, 44pt targets, no box */
+.ios-bar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  color: var(--ios-tint);
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 150ms ease-out,
+    scale 150ms ease-out;
+}
+.ios-bar-button:active {
+  opacity: 0.5;
+}
+.ios-bar-button svg {
+  flex-shrink: 0;
+}
+/* Back: chevron plus the previous page's name, like UIKit */
+.ios-back {
+  padding-left: 0.125rem;
+  max-width: 100%;
+}
+.ios-back-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Large title ── Barlow Condensed 800 caps, the site's H1, at iOS's
+   34pt. It sits in the page and folds into the bar on scroll. */
+.ios-large-title-wrap {
+  padding: calc(var(--ios-safe-top) + var(--ios-nav) + 0.125rem) 1rem 0.5rem;
+}
+.ios-large-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.125rem;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.ios-large-title-eyebrow {
+  display: block;
+  margin-bottom: 0.125rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ios-label-2);
+}
+.ios-large-title-below {
+  margin-top: 0.75rem;
+}
+
+/* ── Page content ── */
+.ios-content {
+  max-width: 48rem;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(var(--ios-safe-top) + var(--ios-nav) + 0.75rem) 1rem
+    calc(var(--ios-tabbar-gap) + var(--ios-tabbar-h) + 1.5rem);
+  outline: none;
+}
+.ios-large-title-wrap ~ .ios-content {
+  padding-top: 0.5rem;
+  min-height: auto;
+}
+
+/* Push from the right, pop to the left, cross-fade between tabs. The new
+   page comes in from 0.97 opacity 0 per the motion rules, never from zero. */
+@keyframes ios-push-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ios-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-18%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ios-tab-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ios-push {
+    animation: ios-push-in 420ms var(--ios-ease) both;
+  }
+  .ios-pop {
+    animation: ios-pop-in 380ms var(--ios-ease) both;
+  }
+  .ios-tab {
+    animation: ios-tab-in 220ms ease-out both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-push,
+  .ios-pop,
+  .ios-tab {
+    animation: lab-fade 180ms ease-out both;
+  }
+}
+
+/* ── Inset grouped lists ── */
+.ios-section {
+  margin-bottom: 1.75rem;
+}
+.ios-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 1rem 0.4375rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ios-label-2);
+}
+.ios-section-header a,
+.ios-section-header button {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ios-tint);
+}
+.ios-section-footer {
+  padding: 0.4375rem 1rem 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ios-label-2);
+}
+.ios-group {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--ios-cell);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.03);
+}
+:root:not(.dark) .ios-group {
+  box-shadow: none;
+}
+.ios-group > * + * {
+  position: relative;
+}
+/* Separators start where the text starts, not at the cell edge */
+.ios-group > * + *::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--ios-inset, 1rem);
+  height: 0.5px;
+  background: var(--ios-sep);
+  pointer-events: none;
+}
+.ios-group[data-icons="true"] {
+  --ios-inset: 3.75rem;
+}
+.ios-group[data-avatars="true"] {
+  --ios-inset: 4.375rem;
+}
+.ios-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6875rem 1rem;
+  text-align: left;
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(a, button).ios-row {
+  transition: background-color 120ms ease-out;
+}
+:where(a, button).ios-row:active {
+  background: var(--ios-cell-press);
+  scale: none !important;
+  opacity: 1 !important;
+}
+.ios-row-body {
+  flex: 1;
+  min-width: 0;
+}
+.ios-row-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ios-row-subtitle {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--ios-label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.ios-row-value {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ios-label-2);
+  font-variant-numeric: tabular-nums;
+}
+.ios-row-chevron {
+  flex-shrink: 0;
+  margin-right: -0.25rem;
+  color: var(--ios-label-3);
+}
+.ios-row[data-destructive="true"] {
+  color: var(--destructive);
+}
+.ios-row[data-tint="true"] {
+  color: var(--ios-tint);
+}
+/* Icon tiles, like Settings: one blue when it is the page you are on,
+   quiet grey otherwise (one colour, one job). */
+.ios-icon-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 8px;
+  background: #2c2e33;
+  color: #f2f4f7;
+}
+:root:not(.dark) .ios-icon-tile {
+  background: #8e8e93;
+  color: #fff;
+}
+.ios-icon-tile[data-tint="true"] {
+  background: var(--lab-blue);
+  color: #fff;
+}
+.ios-icon-tile svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ── Search field ── the filled iOS field with a magnifier inside */
+.ios-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.ios-search > svg {
+  position: absolute;
+  left: 0.5rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ios-label-3);
+  pointer-events: none;
+}
+.ios-search input {
+  width: 100%;
+  height: 2.5rem;
+  min-height: 2.5rem !important;
+  padding: 0 2.25rem 0 2rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  color: var(--foreground);
+  font-size: 1.0625rem !important;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ios-search input::placeholder {
+  color: var(--ios-label-3);
+}
+.ios-search input:focus-visible {
+  outline: 2px solid var(--ios-tint) !important;
+  outline-offset: 0;
+}
+.ios-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* ── Capsule filters ── scroll sideways in one row */
+.ios-chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -1rem;
+  padding: 0 1rem;
+}
+.ios-chips::-webkit-scrollbar {
+  display: none;
+}
+.ios-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  min-height: 2.25rem !important;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: var(--ios-fill);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ios-chip[aria-pressed="true"],
+.ios-chip[aria-current="true"],
+.ios-chip[data-state="on"] {
+  background: var(--lab-blue);
+  color: #fff;
+}
+
+/* ── Tab bar ── a floating capsule over the content, frosted (the one glass
+   surface the brand kit allows), solid when the system asks for less
+   transparency. */
+.ios-tabbar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--ios-tabbar-gap);
+  z-index: 50;
+  display: flex;
+  width: min(calc(100% - 2rem), 28rem);
+  height: var(--ios-tabbar-h);
+  padding: 0.25rem;
+  border-radius: 999px;
+  translate: -50% 0;
+  background: var(--ios-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  box-shadow:
+    inset 0 0.5px 0 0 rgb(255 255 255 / 0.12),
+    0 0 0 0.5px rgb(0 0 0 / 0.35),
+    0 10px 30px rgb(0 0 0 / 0.35);
+}
+:root:not(.dark) .ios-tabbar {
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 8px 28px rgb(0 0 0 / 0.12);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ios-tabbar {
+    background: var(--ios-cell);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.ios-tabbar-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.ios-tabbar-item > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ios-tabbar-item[aria-current="page"] {
+  color: var(--ios-tint);
+  background: rgb(255 255 255 / 0.08);
+}
+:root:not(.dark) .ios-tabbar-item[aria-current="page"] {
+  background: rgb(0 0 0 / 0.06);
+}
+.ios-tabbar-item svg {
+  width: 24px;
+  height: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ios-tabbar-item[aria-current="page"] svg {
+    animation: lab-tab-pop 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ── Sheets ── 20pt top corners, the iOS grabber, a cell-coloured card */
+[data-slot="drawer-content"][data-vaul-drawer-direction="bottom"] {
+  border: 0;
+  border-radius: 20px 20px 0 0;
+}
+.ios-grabber {
+  width: 2.25rem;
+  height: 0.3125rem;
+  margin: 0.375rem auto 0;
+  border-radius: 999px;
+  background: rgb(127 127 127 / 0.45);
+}
+/* A sheet's own bar: Cancel, title, Done */
+.ios-sheet-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0 0.5rem;
+}
+.ios-sheet-bar > :last-child {
+  justify-self: end;
+}
+.ios-sheet-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Cards that live in iOS pages: the grouped cell colour, 14px corners and no
+   hard outline (brand kit: soft top highlight instead of grey borders). */
+@media (max-width: 767px) {
+  [data-slot="card"] {
+    border-color: transparent;
+    background: var(--ios-cell);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.03);
+  }
+}
+
+/* Filter sheets on a phone: each category reads as an iOS section header
+   over a row of capsules. */
+@media (max-width: 767px) {
+  .ios-filter-category > h3 {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ios-label-2);
+  }
+  .ios-filter-category > h3 svg {
+    display: none;
+  }
+  .ios-filter-category > div {
+    gap: 0.5rem;
+    padding-left: 0;
+  }
+  .ios-filter-category > div > [data-slot="button"] {
+    height: 2.25rem;
+    border-radius: 999px;
+    border: 0;
+    background: var(--ios-fill);
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .ios-filter-category > div > [data-slot="button"][data-active="true"],
+  .ios-filter-category > div > [data-slot="button"].bg-secondary {
+    background: var(--lab-blue);
+    color: #fff;
+  }
+}
+
+/* Home's greeting is the phone's large title */
+@media (max-width: 767px) {
+  .lab-greeting {
+    font-size: 2.125rem;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+  }
+  .lab-greeting-eyebrow {
+    font-weight: 600;
+    color: var(--ios-label-2);
+  }
+}
+
+/* Bottom sheets built on the dialog sheet get the same iOS dress as the
+   drag sheets: a grabber, a caps title, and a round grey close button. */
+[data-slot="sheet-content"][data-side="bottom"] {
+  gap: 0.75rem;
+}
+[data-slot="sheet-content"][data-side="bottom"] [data-slot="sheet-title"] {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Sheets with their own Cancel button drop the X */
+.ios-no-close > [data-slot="sheet-close"] {
+  display: none !important;
+}
+[data-slot="sheet-content"][data-side="bottom"] > [data-slot="sheet-close"] {
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--ios-fill);
+  opacity: 1;
+  color: var(--ios-label-2);
+}
+[data-slot="sheet-content"][data-side="bottom"]
+  > [data-slot="sheet-close"]
+  svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* shadcn Item groups (Settings) wear the inset grouped look */
+.ios-item-group {
+  overflow: hidden;
+  gap: 0;
+  border-radius: 14px;
+  background: var(--ios-cell);
+}
+.ios-item-group > [data-slot="item"],
+.ios-item-group > form > [data-slot="item"] {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0;
+  padding: 0.6875rem 1rem;
+  font-size: 1.0625rem;
+}
+.ios-item-group [data-slot="item-title"] {
+  font-size: 1.0625rem;
+  color: var(--foreground);
+}
+.ios-item-group [data-slot="item-actions"] {
+  color: var(--ios-label-2);
+}
+.ios-item-group > [data-slot="item-separator"] {
+  margin: 0 0 0 1rem;
+  width: auto;
+  height: 0.5px;
+  background: var(--ios-sep);
+}
+
+/* ── Real page changes (View Transitions, layout/useIosViewTransitions.ts) ──
+   The old page stays and slides a third of the way left under a dim while
+   the new page slides over it from the right; Back reverses it. The tab bar
+   holds still and the bar's title cross-fades, as in UIKit. Where this runs,
+   the CSS-only entrance (.ios-push / .ios-pop) is switched off. */
+.ios-vt .ios-push,
+.ios-vt .ios-pop {
+  animation: none;
+}
+@media (max-width: 767px) {
+  .ios-tabbar {
+    view-transition-name: ios-tabbar;
+  }
+  .ios-navbar {
+    view-transition-name: ios-navbar;
+  }
+}
+::view-transition-group(ios-tabbar) {
+  animation: none;
+}
+::view-transition-old(ios-navbar),
+::view-transition-new(ios-navbar) {
+  animation-duration: 260ms;
+}
+@keyframes ios-vt-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ios-vt-slide-out {
+  to {
+    transform: translateX(-30%);
+    filter: brightness(0.6);
+  }
+}
+@keyframes ios-vt-back-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ios-vt-back-in {
+  from {
+    transform: translateX(-30%);
+    filter: brightness(0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav-dir="push"]::view-transition-old(root) {
+    animation: ios-vt-slide-out 450ms var(--ios-ease) both;
+  }
+  html[data-nav-dir="push"]::view-transition-new(root) {
+    animation: ios-vt-slide-in 450ms var(--ios-ease) both;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.35);
+  }
+  html[data-nav-dir="pop"]::view-transition-old(root) {
+    z-index: 1;
+    animation: ios-vt-back-out 400ms var(--ios-ease) both;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.35);
+  }
+  html[data-nav-dir="pop"]::view-transition-new(root) {
+    animation: ios-vt-back-in 400ms var(--ios-ease) both;
+  }
+  html[data-nav-dir="tab"]::view-transition-old(root),
+  html[data-nav-dir="tab"]::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+}
+/* A swipe-back already moved the page by hand: arrive without a slide */
+html[data-nav-dir="swipe"]::view-transition-old(*),
+html[data-nav-dir="swipe"]::view-transition-new(*),
+html[data-nav-dir="swipe"]::view-transition-group(*) {
+  animation: none;
+}
+/* Reduced motion: a short fade, nothing slides */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 150ms;
+  }
+}
+
+/* The large title folds toward the bar from its leading baseline */
+.ios-large-title {
+  transform-origin: left bottom;
+  will-change: transform, opacity;
+}
+
+/* ── Phone buttons, iOS style ──
+   iOS writes buttons in normal case ("Turn on alerts", "Save"); the
+   website's tracked caps stay on the website and the desktop CRM.
+   Outline buttons become iOS gray buttons: a soft fill, tinted text, no
+   hard outline (brand kit: no grey outlines). */
+@media (max-width: 767px) {
+  [data-slot="button"] {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+  [data-slot="button"][data-size="sm"] {
+    font-size: 0.9375rem;
+  }
+  [data-slot="button"][data-size="default"],
+  [data-slot="button"][data-size="lg"] {
+    min-height: 2.75rem;
+    border-radius: 12px;
+  }
+  [data-slot="button"][data-variant="outline"] {
+    border-color: transparent;
+    background: var(--ios-fill);
+    box-shadow: none;
+    color: var(--ios-tint);
+  }
+  [data-slot="button"][data-variant="secondary"] {
+    background: var(--ios-fill);
+    color: var(--foreground);
+  }
+  [data-slot="button"][data-variant="ghost"] {
+    color: var(--ios-tint);
+  }
+  [data-slot="button"][data-variant="destructive"] {
+    background: color-mix(in oklab, var(--destructive) 18%, transparent);
+    color: var(--destructive);
+  }
+  .lab-toaster [data-sonner-toast] [data-button] {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+  /* Toggle groups (segmented controls) also read in normal case */
+  [data-slot="toggle-group-item"] {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+
+/* ── Form sheets on a phone ──
+   Fields read as iOS grouped cells: a filled cell with no hard outline,
+   the label as a small grey caption above it, section titles as iOS
+   section headers. 52px cells per the brand kit's form rule. */
+.ios-form :where(h2, h3, h4, h5, h6) {
+  margin-top: 0.75rem;
+  padding: 0 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--ios-label-2);
+}
+.ios-form [data-slot="form-label"],
+.ios-form [data-slot="label"] {
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ios-label-2);
+}
+.ios-form
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+    textarea,
+    [data-slot="select-trigger"],
+    button[role="combobox"]
+  ) {
+  min-height: 3.25rem;
+  border-color: transparent;
+  border-radius: 12px;
+  background: var(--ios-cell);
+  box-shadow: none;
+  font-size: 1.0625rem;
+}
+.ios-form :is([data-slot="select-trigger"], button[role="combobox"]) {
+  color: var(--foreground);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.ios-form :is(input, textarea):focus-visible {
+  border-color: var(--ios-tint);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ios-tint);
+}
+.ios-form [aria-invalid="true"] {
+  border-color: var(--destructive) !important;
+}
+
+/* ── Outlined boxes inside phone pages become grouped cells ──
+   Web-style outlined panels (rounded + border) read as iOS cells: the
+   grouped cell colour, 14px corners, no outline. A selected one (blue
+   border) keeps a blue ring and a blue wash so the choice stays visible;
+   dashed "nothing yet" boxes become a quiet empty cell. */
+@media (max-width: 767px) {
+  .ios-content
+    :is(.rounded-md, .rounded-lg, .rounded-xl).border:not(
+      [data-slot="button"],
+      input,
+      textarea,
+      [role="combobox"]
+    ) {
+    border-color: transparent;
+    border-radius: 14px;
+    background-color: var(--ios-cell);
+  }
+  .ios-content :is(.rounded-md, .rounded-lg, .rounded-xl).border.border-primary,
+  .ios-content
+    :is(.rounded-md, .rounded-lg, .rounded-xl).border[aria-selected="true"] {
+    background-color: color-mix(in oklab, var(--lab-blue) 22%, var(--ios-cell));
+    box-shadow: inset 0 0 0 1.5px var(--lab-blue);
+    color: var(--foreground);
+  }
+  .ios-content .border-dashed {
+    color: var(--ios-label-2);
+  }
+  /* A cell inside a card sits one step lighter so it still reads */
+  .ios-content
+    [data-slot="card"]
+    :is(.rounded-md, .rounded-lg, .rounded-xl).border:not(
+      [data-slot="button"],
+      input,
+      textarea
+    ) {
+    background-color: var(--ios-cell-press);
   }
 }

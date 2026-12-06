@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "lucide-react";
+import { ListFilter, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -159,7 +159,22 @@ export const CalendarFilterMenu = ({
 }) => {
   const [open, setOpen] = useState(false);
   const active = filtersActive(filters);
-  const trigger = (
+  const trigger = mobile ? (
+    <button
+      type="button"
+      className="ios-bar-button relative"
+      aria-label={
+        active ? `Filter the calendar, ${active} on` : "Filter the calendar"
+      }
+    >
+      <ListFilter className="size-6" strokeWidth={2} />
+      {active ? (
+        <span className="absolute top-1 right-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-[var(--lab-blue)] px-1 text-[0.75rem] font-semibold leading-none text-white">
+          {active}
+        </span>
+      ) : null}
+    </button>
+  ) : (
     <Button variant="outline" size="sm" aria-label="Filter the calendar">
       <SlidersHorizontal className="size-4" />
       {mobile ? null : "Filters"}

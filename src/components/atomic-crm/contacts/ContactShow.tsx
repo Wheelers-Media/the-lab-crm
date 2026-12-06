@@ -14,8 +14,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Pencil } from "lucide-react";
-import { Link } from "react-router";
 
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
@@ -31,7 +29,6 @@ import { ContactTasksList } from "./ContactTasksList";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
 import { ContactAside } from "./ContactAside";
-import { MobileBackButton } from "../misc/MobileBackButton";
 import { ContactPurchases } from "../shop/ContactPurchases";
 import { ContactVehicles } from "../vehicles/ContactVehicles";
 import { CustomerPackages } from "../packages/CustomerPackages";
@@ -88,28 +85,21 @@ const ContactShowContentMobile = () => {
         onOpenChange={setEditOpen}
         contactId={record.id}
       />
-      <MobileHeader>
-        <MobileBackButton />
-        <div className="flex flex-1 min-w-0">
-          {/* The big name is right below; the bar just says where Back goes */}
-          <Link
-            to="/contacts"
-            className="flex h-11 flex-1 min-w-0 items-center truncate text-base text-muted-foreground"
+      <MobileHeader
+        back={{ to: "/contacts", label: "Customers" }}
+        title={<RecordRepresentation />}
+        titleOnScroll
+        hideCreate
+        trailing={
+          <button
+            type="button"
+            className="ios-bar-button"
+            onClick={() => setEditOpen(true)}
           >
-            Customers
-          </Link>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          aria-label={translate("ra.action.edit")}
-          onClick={() => setEditOpen(true)}
-        >
-          <Pencil className="size-5" />
-        </Button>
-      </MobileHeader>
+            {translate("ra.action.edit")}
+          </button>
+        }
+      />
       <MobileContent>
         <div className="mb-6">
           <div className="flex items-center mb-4">

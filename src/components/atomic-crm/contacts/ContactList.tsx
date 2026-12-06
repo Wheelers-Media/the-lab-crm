@@ -122,12 +122,8 @@ const ContactListLayoutMobile = () => {
 
   return (
     <div>
-      <MobileHeader>
-        <ContactListFilter />
-      </MobileHeader>
+      <MobileHeader title="Customers" below={<ContactListFilter />} />
       <MobileContent>
-        {/* The search bar takes the header's place; screen readers still need a page title */}
-        <h1 className="sr-only">Customers</h1>
         <ContactListFilterSummary />
         <ContactListContentMobile />
         {!error && (

@@ -418,12 +418,11 @@ const Shell = ({
 }) =>
   isMobile ? (
     <>
-      <MobileHeader>
-        <Link to={back} aria-label="Back" className="-ml-1 p-1">
-          <ArrowLeft className="size-5" />
-        </Link>
-        <p className="truncate text-xl font-semibold">{title}</p>
-      </MobileHeader>
+      <MobileHeader
+        back={{ to: back, label: "Back" }}
+        title={title}
+        hideCreate
+      />
       <MobileContent>{children}</MobileContent>
     </>
   ) : (

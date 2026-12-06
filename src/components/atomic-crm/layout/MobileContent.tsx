@@ -1,11 +1,24 @@
 import { type ReactNode } from "react";
 
-export const MobileContent = ({ children }: { children: ReactNode }) => (
-  <main
-    className="lab-page-in max-w-screen-xl mx-auto pt-[calc(env(safe-area-inset-top,0px)+4.5rem)] px-4 pb-[calc(env(safe-area-inset-bottom,0px)+6rem)] min-h-screen"
-    id="main-content"
-    tabIndex={-1}
-  >
-    {children}
-  </main>
-);
+import { cn } from "@/lib/utils";
+import { usePageTransition } from "./usePageTransition";
+
+/** The phone page body under the iOS navigation bar. */
+export const MobileContent = ({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) => {
+  const transition = usePageTransition();
+  return (
+    <main
+      className={cn("ios-content", transition, className)}
+      id="main-content"
+      tabIndex={-1}
+    >
+      {children}
+    </main>
+  );
+};

@@ -14,7 +14,6 @@ import {
   useTranslate,
 } from "ra-core";
 import {
-  Link,
   Link as RouterLink,
   useLocation,
   useMatch,
@@ -28,7 +27,6 @@ import { TagsList } from "../contacts/TagsList";
 import { findDealLabel } from "../deals/dealUtils";
 import { MobileContent } from "../layout/MobileContent";
 import MobileHeader from "../layout/MobileHeader";
-import { MobileBackButton } from "../misc/MobileBackButton";
 import { formatRelativeDate } from "../misc/RelativeDate";
 import { Status } from "../misc/Status";
 import { useConfigurationContext } from "../root/ConfigurationContext";
@@ -59,23 +57,21 @@ const CompanyShowContentMobile = () => {
 
   return (
     <>
-      <MobileHeader>
-        <MobileBackButton to="/" />
-        <div className="flex flex-1">
-          <Link to="/">
-            <h1 className="text-xl font-semibold">
-              {translate("resources.companies.forcedCaseName")}
-            </h1>
-          </Link>
-        </div>
-      </MobileHeader>
+      <MobileHeader
+        back={{
+          to: "/companies",
+          label: translate("resources.companies.name", { smart_count: 2 }),
+        }}
+        title={record.name}
+        titleOnScroll
+      />
 
       <MobileContent>
         <div className="mb-6">
           <div className="flex items-center mb-4">
             <CompanyAvatar />
             <div className="mx-3 flex-1">
-              <h2 className="text-2xl font-bold">{record.name}</h2>
+              <h1 className="text-2xl font-bold">{record.name}</h1>
             </div>
           </div>
         </div>
