@@ -376,9 +376,9 @@ export const CalendarPage = () => {
     <div className="flex flex-col gap-4 mt-1">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 items-center gap-2">
-          <CalendarDays className="size-6 shrink-0 text-muted-foreground" />
-          <h1 className="text-2xl">Calendar</h1>
-          <span className="truncate text-lg font-medium">{rangeLabel}</span>
+          <CalendarDays className="size-6 shrink-0 text-muted-foreground max-md:hidden" />
+          <h1 className="text-2xl max-md:hidden">Calendar</h1>
+          <span className="truncate text-lg font-medium max-md:text-[1.0625rem] max-md:font-semibold">{rangeLabel}</span>
         </div>
         <div className="flex items-center gap-2 lg:hidden">
           <CalendarFilterMenu

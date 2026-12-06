@@ -280,14 +280,14 @@ export const CommandCenter = ({
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">
+          <p className="lab-greeting-eyebrow text-sm text-muted-foreground">
             {formatShopDay(todayKey, {
               weekday: "long",
               month: "long",
               day: "numeric",
             })}
           </p>
-          <h1 className="text-2xl">
+          <h1 className="lab-greeting text-2xl">
             {greetingFor(now)}
             {firstName ? `, ${firstName}` : ""}
           </h1>

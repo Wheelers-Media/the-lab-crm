@@ -28,7 +28,7 @@ export const MobileLayout = ({ children }: { children: ReactNode }) => {
       <MobileNavigation />
       <Notification
         mobileOffset={{
-          bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)",
+          bottom: "calc(var(--ios-tabbar-gap) + var(--ios-tabbar-h) + 12px)",
           left: 12,
           right: 12,
         }}

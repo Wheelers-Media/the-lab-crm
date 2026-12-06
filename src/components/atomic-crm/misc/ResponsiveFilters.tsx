@@ -1,22 +1,17 @@
 import { FilterLiveForm, useListContext, useTranslate } from "ra-core";
 import { SearchInput, type SearchInputProps } from "@/components/admin";
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Filter } from "lucide-react";
+import { ListFilter } from "lucide-react";
 
-const FlexForm = (props: React.FormHTMLAttributes<HTMLFormElement>) => (
-  <form className="flex-1" {...props} />
-);
+import { IosSearchField } from "../layout/ios";
 
 export const ResponsiveFilters = ({
   children,
@@ -48,68 +43,70 @@ export const ResponsiveFilters = ({
 
   if (isMobile) {
     return (
-      <div className="flex flex-1 gap-2">
-        <FilterLiveForm formComponent={FlexForm}>
-          <SearchInput
-            source={source}
-            className={className}
-            {...otherSearchInputProps}
-          />
-        </FilterLiveForm>
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative size-9"
-              aria-label={translate("ra.action.add_filter")}
+      <div className="flex flex-1 items-center gap-1">
+        <IosSearchField
+          defaultValue={(filterValues?.[source] as string) ?? ""}
+          onChange={(e) => {
+            const { [source]: _q, ...rest } = filterValues ?? {};
+            setFilters(
+              e.target.value ? { ...rest, [source]: e.target.value } : rest,
+            );
+          }}
+          placeholder={
+            typeof otherSearchInputProps.placeholder === "string"
+              ? otherSearchInputProps.placeholder
+              : translate("ra.action.search")
+          }
+        />
+        <Drawer>
+          <DrawerTrigger asChild>
+            <button
+              type="button"
+              className="ios-bar-button relative -mr-2"
+              aria-label={
+                activeFiltersCount
+                  ? `${translate("ra.action.add_filter")}, ${activeFiltersCount} on`
+                  : translate("ra.action.add_filter")
+              }
             >
-              <Filter className="size-5" />
+              <ListFilter className="size-6" strokeWidth={2} />
               {activeFiltersCount > 0 && (
-                <Badge
-                  variant="destructive"
-                  className="absolute -top-1 -right-1 h-5 w-5 p-0 text-xs flex items-center justify-center"
-                >
+                <span className="absolute top-1 right-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-[var(--lab-blue)] px-1 text-[0.75rem] font-semibold leading-none text-white">
                   {activeFiltersCount}
-                </Badge>
+                </span>
               )}
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="bottom" className="h-dvh p-4 flex flex-col">
-            <SheetHeader className="-p-4">
-              <SheetTitle>
-                <h1 className="text-xl font-semibold">
-                  {translate("ra.action.add_filter")}
-                </h1>
-              </SheetTitle>
-            </SheetHeader>
-            <div className="flex-1 overflow-y-auto flex flex-col gap-3 pb-4">
+            </button>
+          </DrawerTrigger>
+          <DrawerContent className="h-[92dvh] max-h-[92dvh]">
+            <div className="ios-sheet-bar">
+              <DrawerClose asChild>
+                <button
+                  type="button"
+                  className="ios-bar-button justify-self-start"
+                  onClick={handleClearFilters}
+                >
+                  {translate("ra.navigation.clear_filters", {
+                    _: "Clear",
+                  })}
+                </button>
+              </DrawerClose>
+              <DrawerTitle className="ios-sheet-title">
+                {translate("ra.action.add_filter")}
+              </DrawerTitle>
+              <DrawerClose asChild>
+                <button type="button" className="ios-bar-button font-semibold">
+                  Done
+                </button>
+              </DrawerClose>
+            </div>
+            <DrawerDescription className="sr-only">
+              Narrow the list. Changes apply as you tap.
+            </DrawerDescription>
+            <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
               {children}
             </div>
-            <SheetFooter className="-p-4 relative">
-              <div className="absolute -top-12 left-0 right-0 h-8 bg-gradient-to-t from-background to-transparent pointer-events-none" />
-              <div className="flex w-full gap-4">
-                <SheetClose asChild>
-                  <Button
-                    onClick={handleClearFilters}
-                    type="button"
-                    variant="secondary"
-                    className="flex-1"
-                  >
-                    {translate("ra.navigation.clear_filters", {
-                      _: "Clear filters",
-                    })}
-                  </Button>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Button className="flex-1">
-                    {translate("ra.action.confirm")}
-                  </Button>
-                </SheetClose>
-              </div>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
+          </DrawerContent>
+        </Drawer>
       </div>
     );
   }

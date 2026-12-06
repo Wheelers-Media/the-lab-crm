@@ -5,7 +5,6 @@ import { MobileContent } from "../layout/MobileContent";
 import MobileHeader from "../layout/MobileHeader";
 import { Markdown } from "./Markdown";
 import changelogContent from "../../../../CHANGELOG.md?raw";
-import { MobileBackButton } from "./MobileBackButton";
 
 export const ChangelogPage = () => {
   const translate = useTranslate();
@@ -14,14 +13,11 @@ export const ChangelogPage = () => {
   if (isMobile) {
     return (
       <>
-        <MobileHeader>
-          <MobileBackButton to="/settings" />
-          <div className="flex flex-1 min-w-0">
-            <h1 className="text-xl font-semibold">
-              {translate("crm.changelog.title")}
-            </h1>
-          </div>
-        </MobileHeader>
+        <MobileHeader
+          back={{ to: "/settings", label: translate("crm.settings.title") }}
+          title={translate("crm.changelog.title")}
+          hideCreate
+        />
         <MobileContent>
           <Markdown>{changelogContent}</Markdown>
         </MobileContent>

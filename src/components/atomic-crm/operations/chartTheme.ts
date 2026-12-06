@@ -28,10 +28,10 @@ const TOKENS: Record<keyof ChartPalette, string> = {
 
 /** Used when the stylesheet is not available, as in a unit test. */
 const FALLBACKS: ChartPalette = {
-  thisPeriod: "#144fcc",
+  thisPeriod: "#2a64f5",
   compare: "#6b7686",
-  pending: "#cfe3ff",
-  selected: "#5c9dff",
+  pending: "#e6e8ec",
+  selected: "#7fa6ff",
   lost: "#e5484d",
 };
 

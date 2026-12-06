@@ -185,9 +185,7 @@ export const MobileDealList = () => (
     sort={{ field: "index", order: "DESC" }}
     disableSyncWithLocation
   >
-    <MobileHeader>
-      <h1 className="text-xl">Jobs</h1>
-    </MobileHeader>
+    <MobileHeader title="Jobs" />
     <MobileContent>
       <MobileDealBoard />
     </MobileContent>

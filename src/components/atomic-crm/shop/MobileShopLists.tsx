@@ -91,7 +91,7 @@ export const MobileOrderList = () => (
     sort={{ field: "ordered_at", order: "DESC" }}
     empty="No Shopify orders yet."
     toolbar={
-      <div className="flex flex-wrap gap-2">
+      <div className="ios-chips">
         <MobileFilterChip label="Deposits" value={{ is_deposit: true }} />
         <MobileFilterChip
           label="No customer linked"

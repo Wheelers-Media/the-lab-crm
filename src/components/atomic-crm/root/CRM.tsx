@@ -362,7 +362,7 @@ const MobileAdmin = (
           <Route
             path={PAGE_PATHS.calendar}
             element={
-              <MobilePage>
+              <MobilePage title="Calendar">
                 <CalendarPage />
               </MobilePage>
             }
@@ -370,7 +370,7 @@ const MobileAdmin = (
           <Route
             path={PAGE_PATHS.shopFloor}
             element={
-              <MobilePage>
+              <MobilePage title="Shop floor">
                 <ShopFloorPage />
               </MobilePage>
             }
@@ -378,7 +378,7 @@ const MobileAdmin = (
           <Route
             path={PAGE_PATHS.reviews}
             element={
-              <MobilePage>
+              <MobilePage title="Reviews">
                 <ReviewQueuePage />
               </MobilePage>
             }
@@ -386,7 +386,7 @@ const MobileAdmin = (
           <Route
             path={PAGE_PATHS.numbers}
             element={
-              <MobilePage>
+              <MobilePage title="Numbers">
                 <NumbersPage />
               </MobilePage>
             }
