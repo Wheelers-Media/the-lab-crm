@@ -17,9 +17,7 @@ describe("page transitions", () => {
   });
 
   it("pops when going back to the list", () => {
-    expect(transitionBetween("/contacts/12/show", "/contacts")).toBe(
-      "ios-pop",
-    );
+    expect(transitionBetween("/contacts/12/show", "/contacts")).toBe("ios-pop");
   });
 
   it("cross-fades between tabs and on first load", () => {

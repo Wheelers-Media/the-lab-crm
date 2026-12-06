@@ -1690,7 +1690,9 @@ html {
   opacity: 1;
   color: var(--ios-label-2);
 }
-[data-slot="sheet-content"][data-side="bottom"] > [data-slot="sheet-close"] svg {
+[data-slot="sheet-content"][data-side="bottom"]
+  > [data-slot="sheet-close"]
+  svg {
   width: 1.125rem;
   height: 1.125rem;
 }

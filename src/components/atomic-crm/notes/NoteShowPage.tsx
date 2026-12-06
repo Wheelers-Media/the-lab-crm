@@ -51,21 +51,21 @@ export const NoteShowPage = () => {
         hideCreate
         title={
           <ReferenceField
-                  record={note}
-                  resource="contact_notes"
-                  source="contact_id"
-                  reference="contacts"
-                  link={false}
-                  render={({ referenceRecord }) =>
-                    referenceRecord
-                      ? translate("resources.notes.note_for_contact", {
-                          name: getContactRepresentation(referenceRecord),
-                        })
-                      : null
-                  }
-                >
-                  <RecordRepresentation resource="contacts" />
-                </ReferenceField>
+            record={note}
+            resource="contact_notes"
+            source="contact_id"
+            reference="contacts"
+            link={false}
+            render={({ referenceRecord }) =>
+              referenceRecord
+                ? translate("resources.notes.note_for_contact", {
+                    name: getContactRepresentation(referenceRecord),
+                  })
+                : null
+            }
+          >
+            <RecordRepresentation resource="contacts" />
+          </ReferenceField>
         }
         trailing={
           <button

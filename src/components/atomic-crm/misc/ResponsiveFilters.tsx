@@ -45,6 +45,7 @@ export const ResponsiveFilters = ({
     return (
       <div className="flex flex-1 items-center gap-1">
         <IosSearchField
+          className={className}
           defaultValue={(filterValues?.[source] as string) ?? ""}
           onChange={(e) => {
             const { [source]: _q, ...rest } = filterValues ?? {};

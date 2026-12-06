@@ -10,8 +10,7 @@ export type PageTransition = "ios-push" | "ios-pop" | "ios-tab";
 export const pathDepth = (pathname: string): number =>
   pathname
     .split("/")
-    .filter((part) => part !== "" && part !== "show" && part !== "edit")
-    .length;
+    .filter((part) => part !== "" && part !== "show" && part !== "edit").length;
 
 /**
  * Which way a page arrives, like UIKit: deeper pages push in from the

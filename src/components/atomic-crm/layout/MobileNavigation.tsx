@@ -44,10 +44,7 @@ export const MobileNavigation = () => {
   const onMorePage = PHONE_MORE.some((group) => isInGroup(group, pathname));
 
   return (
-    <nav
-      aria-label={translate("crm.navigation.label")}
-      className="ios-tabbar"
-    >
+    <nav aria-label={translate("crm.navigation.label")} className="ios-tabbar">
       {/* Tabs navigate; creating lives in the navigation bar's + button */}
       {PHONE_TABS.map((page) => (
         <NavigationButton
