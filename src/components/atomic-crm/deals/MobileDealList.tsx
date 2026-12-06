@@ -1,10 +1,9 @@
-import { Search } from "lucide-react";
 import { ListBase, useListContext, useStore } from "ra-core";
 import { useMemo, useState } from "react";
 import { matchPath, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
+import { IosSearchField } from "../layout/ios";
 import MobileHeader from "../layout/MobileHeader";
 import { ActionRow } from "../misc/ActionRow";
 import { MobileContent } from "../layout/MobileContent";
@@ -91,16 +90,11 @@ const MobileDealBoard = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      <label className="relative block">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search jobs"
-          className="pl-9 h-11"
-          aria-label="Search jobs"
-        />
-      </label>
+      <IosSearchField
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search jobs"
+      />
       <div
         role="tablist"
         data-scroll-key="stage-tabs"

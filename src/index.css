@@ -1069,9 +1069,9 @@ html {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 20;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.25rem;
   height: calc(var(--ios-safe-top) + var(--ios-nav));
   padding: var(--ios-safe-top) 0.5rem 0 0.5rem;
@@ -1084,19 +1084,30 @@ html {
 }
 .ios-navbar-leading,
 .ios-navbar-trailing {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   min-width: 0;
+  max-width: 34vw;
 }
 .ios-navbar-trailing {
   justify-content: flex-end;
   gap: 0.125rem;
 }
+/* Centred on the screen, not between the buttons, like UIKit */
 .ios-navbar-title {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: var(--ios-nav);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  translate: -50% 0;
   min-width: 0;
-  max-width: 56vw;
+  max-width: 44vw;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
   font-family: var(--font-display);
@@ -1118,6 +1129,18 @@ html {
 .ios-navbar[data-collapsed="true"] .ios-navbar-title[data-reveal="scroll"] {
   opacity: 1;
   transform: none;
+}
+.ios-navbar-title > * {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Once a long title takes the bar, Back shortens to its chevron, as iOS
+   does, so the two never collide. */
+.ios-navbar[data-collapsed="true"]:has(.ios-navbar-title[data-reveal="scroll"])
+  .ios-back-label {
+  display: none;
 }
 
 /* Bar buttons: tinted text or a symbol, 44pt targets, no box */
@@ -1637,4 +1660,66 @@ html {
     font-weight: 600;
     color: var(--ios-label-2);
   }
+}
+
+/* Bottom sheets built on the dialog sheet get the same iOS dress as the
+   drag sheets: a grabber, a caps title, and a round grey close button. */
+[data-slot="sheet-content"][data-side="bottom"] {
+  gap: 0.75rem;
+}
+[data-slot="sheet-content"][data-side="bottom"] [data-slot="sheet-title"] {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Sheets with their own Cancel button drop the X */
+.ios-no-close > [data-slot="sheet-close"] {
+  display: none !important;
+}
+[data-slot="sheet-content"][data-side="bottom"] > [data-slot="sheet-close"] {
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--ios-fill);
+  opacity: 1;
+  color: var(--ios-label-2);
+}
+[data-slot="sheet-content"][data-side="bottom"] > [data-slot="sheet-close"] svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* shadcn Item groups (Settings) wear the inset grouped look */
+.ios-item-group {
+  overflow: hidden;
+  gap: 0;
+  border-radius: 14px;
+  background: var(--ios-cell);
+}
+.ios-item-group > [data-slot="item"],
+.ios-item-group > form > [data-slot="item"] {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0;
+  padding: 0.6875rem 1rem;
+  font-size: 1.0625rem;
+}
+.ios-item-group [data-slot="item-title"] {
+  font-size: 1.0625rem;
+  color: var(--foreground);
+}
+.ios-item-group [data-slot="item-actions"] {
+  color: var(--ios-label-2);
+}
+.ios-item-group > [data-slot="item-separator"] {
+  margin: 0 0 0 1rem;
+  width: auto;
+  height: 0.5px;
+  background: var(--ios-sep);
 }

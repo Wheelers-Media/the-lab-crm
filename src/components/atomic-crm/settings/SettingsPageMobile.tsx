@@ -2,7 +2,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/components/admin/use-theme";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
-import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemContent,
@@ -42,6 +41,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { IosGroup, IosRow } from "../layout/ios";
 import { MobileContent } from "../layout/MobileContent";
 import MobileHeader from "../layout/MobileHeader";
 import { PAGE_PATHS } from "../root/lazyPages";
@@ -63,8 +63,8 @@ export const SettingsPageMobile = () => {
     <>
       <MobileHeader title={translate("crm.settings.title")} hideCreate />
       <MobileContent>
-        <div className="flex flex-col min-h-[calc(100dvh-3.5rem-4.5rem)]">
-          <div className="space-y-6">
+        <div className="flex flex-col">
+          <div className="space-y-7">
             {/* Alerts are switched on per phone, so they belong here first */}
             <NotificationsCard />
             <ProfileSection />
@@ -76,16 +76,17 @@ export const SettingsPageMobile = () => {
             <AboutSection />
           </div>
 
-          <div className="mt-auto pt-6 space-y-3 mb-4">
+          <div className="mt-auto space-y-3 pt-8 pb-2">
             <SetPasswordButton className="w-full text-base h-auto py-3" />
-            <Button
-              variant="destructive"
-              className="w-full text-base h-auto"
-              onClick={() => logout()}
-            >
-              <LogOut className="size-5 mr-3" />
-              <Translate i18nKey="ra.auth.logout">Log out</Translate>
-            </Button>
+            <IosGroup>
+              <IosRow
+                title={<Translate i18nKey="ra.auth.logout">Log out</Translate>}
+                leading={<LogOut className="size-5" aria-hidden="true" />}
+                destructive
+                chevron={false}
+                onClick={() => logout()}
+              />
+            </IosGroup>
           </div>
         </div>
       </MobileContent>
@@ -96,9 +97,7 @@ export const SettingsPageMobile = () => {
 SettingsPageMobile.path = "/settings";
 
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-1 mb-1.5">
-    {children}
-  </p>
+  <h2 className="ios-section-header">{children}</h2>
 );
 
 const ProfileSection = () => {
@@ -184,7 +183,7 @@ const ProfileSection = () => {
       <SectionLabel>
         {translate("crm.profile.title", { _: "Profile" })}
       </SectionLabel>
-      <ItemGroup className="rounded-lg border overflow-hidden">
+      <ItemGroup className="ios-item-group">
         <Form record={data}>
           <Item size="sm">
             <ItemContent>
@@ -228,7 +227,7 @@ const ProfileSection = () => {
           onSave={(emails) => saveField("secondary_emails", emails)}
         />
       </ItemGroup>
-      <p className="text-xs text-muted-foreground px-1 mt-1.5">
+      <p className="ios-section-footer">
         {translate("crm.profile.secondary_emails_help")}
       </p>
     </div>
@@ -395,7 +394,7 @@ const PreferencesSection = () => {
       <SectionLabel>
         {translate("crm.settings.preferences", { _: "Preferences" })}
       </SectionLabel>
-      <ItemGroup className="rounded-lg border overflow-hidden">
+      <ItemGroup className="ios-item-group">
         <LanguageRow />
         <ItemSeparator />
         <ThemeRow />
@@ -490,10 +489,11 @@ const ThemeRow = () => {
 /** Set-up items nobody needs day to day, folded away under one line. */
 const AdvancedSection = ({ children }: { children: React.ReactNode }) => (
   <details className="group">
-    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-1 text-sm font-medium text-muted-foreground">
+    <summary className="ios-row ios-group cursor-pointer list-none justify-between">
       Advanced
       <ChevronRight
-        className="size-4 transition-transform group-open:rotate-90"
+        className="ios-row-chevron size-5 transition-transform group-open:rotate-90"
+        strokeWidth={2.25}
         aria-hidden
       />
     </summary>
@@ -509,13 +509,13 @@ const InboundEmailSection = () => {
   return (
     <div>
       <SectionLabel>{translate("crm.profile.inbound.title")}</SectionLabel>
-      <p className="text-sm text-muted-foreground mb-2 px-1">
+      <p className="ios-section-footer mb-2 pt-0">
         {translate("crm.profile.inbound.description", {
           _: "You can start sending emails to your server's inbound email address, e.g. by adding it to the Cc: field. THE LAB CRM will process the emails and add notes to the corresponding contacts.",
           field: "Cc:",
         })}
       </p>
-      <ItemGroup className="rounded-lg border overflow-hidden">
+      <ItemGroup className="ios-item-group">
         <CopyPasteRow value={import.meta.env.VITE_INBOUND_EMAIL} />
       </ItemGroup>
     </div>
@@ -530,12 +530,12 @@ const McpServerSection = () => {
       <SectionLabel>
         {translate("crm.profile.mcp.title", { _: "MCP Server" })}
       </SectionLabel>
-      <p className="text-sm text-muted-foreground mb-2 px-1">
+      <p className="ios-section-footer mb-2 pt-0">
         {translate("crm.profile.mcp.description", {
           _: "Use this URL to connect your AI assistant to your CRM data via the Model Context Protocol (MCP).",
         })}
       </p>
-      <ItemGroup className="rounded-lg border overflow-hidden">
+      <ItemGroup className="ios-item-group">
         <CopyPasteRow
           value={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mcp`}
         />
@@ -550,7 +550,7 @@ const AboutSection = () => {
   return (
     <div>
       <SectionLabel>{translate("crm.settings.about")}</SectionLabel>
-      <ItemGroup className="rounded-lg border overflow-hidden">
+      <ItemGroup className="ios-item-group">
         <Item asChild size="sm" className="cursor-pointer">
           <Link to={PAGE_PATHS.changelog}>
             <ItemContent>
@@ -559,7 +559,10 @@ const AboutSection = () => {
               </ItemTitle>
             </ItemContent>
             <ItemActions>
-              <ChevronRight className="size-4 text-muted-foreground" />
+              <ChevronRight
+                className="ios-row-chevron size-5"
+                strokeWidth={2.25}
+              />
             </ItemActions>
           </Link>
         </Item>

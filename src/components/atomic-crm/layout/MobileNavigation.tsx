@@ -190,7 +190,7 @@ const MoreButton = ({ isActive }: { isActive: boolean }) => {
         <span>More</span>
       </button>
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent className="max-h-[90dvh] bg-[var(--ios-bg)]">
+        <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh]">
           <div className="ios-sheet-bar">
             <span />
             <DrawerTitle className="ios-sheet-title">More</DrawerTitle>

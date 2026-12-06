@@ -89,11 +89,9 @@ const MobileHeader = ({
             data-reveal={reveal}
             aria-hidden={reveal ? true : undefined}
           >
-            {title}
+            <span>{title}</span>
           </TitleTag>
-        ) : (
-          <span />
-        )}
+        ) : null}
         <div className="ios-navbar-trailing">
           {trailing}
           {hideCreate ? null : <CreateMenu />}

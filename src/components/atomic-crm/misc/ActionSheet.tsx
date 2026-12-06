@@ -35,10 +35,10 @@ export const ActionSheet = ({
   actions: SheetAction[];
 }) => (
   <Drawer open={open} onOpenChange={onOpenChange}>
-    <DrawerContent className="border-0 bg-transparent px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] [&>div:first-child]:bg-white/30">
-      <div className="mt-3 overflow-hidden rounded-2xl bg-card">
+    <DrawerContent className="border-0 bg-transparent data-[vaul-drawer-direction=bottom]:bg-transparent px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] [&>div:first-child]:bg-white/30">
+      <div className="mt-3 overflow-hidden rounded-2xl bg-[var(--ios-cell)]">
         <div className="flex flex-col items-center gap-0.5 px-6 py-3.5 text-center">
-          <DrawerTitle className="text-sm font-semibold text-foreground line-clamp-2">
+          <DrawerTitle className="line-clamp-2 text-[0.8125rem] font-semibold text-[var(--ios-label-2)]">
             {title}
           </DrawerTitle>
           <DrawerDescription
@@ -47,7 +47,7 @@ export const ActionSheet = ({
             {subtitle ?? "Actions"}
           </DrawerDescription>
         </div>
-        <ul className="divide-y divide-border border-t border-border">
+        <ul className="divide-y divide-[var(--ios-sep)] border-t border-[var(--ios-sep)]">
           {actions.map((action) => {
             const Icon = action.icon;
             return (
@@ -60,7 +60,9 @@ export const ActionSheet = ({
                     action.onSelect(event);
                   }}
                   className={`flex min-h-14 w-full items-center justify-center gap-3 px-5 text-[1.0625rem] transition-colors active:bg-muted disabled:opacity-40 ${
-                    action.destructive ? "text-destructive" : "text-foreground"
+                    action.destructive
+                      ? "text-destructive"
+                      : "text-[var(--ios-tint)]"
                   }`}
                 >
                   {Icon ? <Icon className="size-5" aria-hidden /> : null}
@@ -74,7 +76,7 @@ export const ActionSheet = ({
       <button
         type="button"
         onClick={() => onOpenChange(false)}
-        className="mt-2 min-h-14 w-full rounded-2xl bg-card text-[1.0625rem] font-semibold transition-colors active:bg-muted"
+        className="mt-2 min-h-14 w-full rounded-2xl bg-[var(--ios-cell)] text-[1.0625rem] font-semibold text-[var(--ios-tint)] transition-colors active:bg-[var(--ios-cell-press)]"
       >
         Cancel
       </button>

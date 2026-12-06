@@ -2,6 +2,7 @@ import { SaveButton } from "@/components/admin/form";
 import {
   Sheet,
   SheetContent,
+  SheetClose,
   SheetFooter,
   SheetHeader,
   SheetTitle,
@@ -17,7 +18,6 @@ import {
   type FormProps,
 } from "ra-core";
 import { type ReactNode } from "react";
-import { cn } from "@/lib/utils";
 
 export interface CreateSheetProps extends CreateBaseProps {
   /**
@@ -126,7 +126,7 @@ export const CreateSheet = ({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="h-dvh flex flex-col"
+        className="flex h-[calc(100dvh-env(safe-area-inset-top,0px)-0.625rem)] flex-col gap-0 ios-no-close"
         aria-describedby={undefined}
       >
         <CreateBase
@@ -136,33 +136,28 @@ export const CreateSheet = ({
         >
           <Form
             defaultValues={defaultValues}
-            className="h-dvh flex-1 flex flex-col"
+            className="flex min-h-0 flex-1 flex-col"
           >
-            <SheetHeader className="border-b">
-              <div
-                className={cn(
-                  "flex items-center gap-2",
-                  headerActions && "pr-12",
-                )}
-              >
-                <SheetTitle className="min-w-0 flex-1 truncate">
-                  {typeof title === "string" ? (
-                    <span className="text-xl font-semibold">{title}</span>
-                  ) : (
-                    title
-                  )}
-                </SheetTitle>
-                {headerActions && (
-                  <div className="shrink-0">{headerActions}</div>
-                )}
-              </div>
+            <SheetHeader className="ios-sheet-bar gap-0 p-0 px-2">
+              <SheetClose asChild>
+                <button
+                  type="button"
+                  className="ios-bar-button justify-self-start"
+                >
+                  {translate("ra.action.cancel")}
+                </button>
+              </SheetClose>
+              <SheetTitle className="ios-sheet-title min-w-0 max-w-[50vw] truncate">
+                {typeof title === "string" ? title : title}
+              </SheetTitle>
+              <div className="flex justify-end">{headerActions}</div>
             </SheetHeader>
 
-            <div className="flex-1 overflow-y-auto flex flex-col gap-3 p-4">
+            <div className="flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
               {children}
             </div>
 
-            <SheetFooter className="border-t flex flex-row w-full gap-4">
+            <SheetFooter className="flex w-full flex-row gap-4 border-t border-[var(--ios-sep)] pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
               <SaveButton className="flex-1 h-12" />
             </SheetFooter>
           </Form>

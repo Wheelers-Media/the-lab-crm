@@ -77,7 +77,7 @@ export const ResponsiveFilters = ({
               )}
             </button>
           </DrawerTrigger>
-          <DrawerContent className="h-[92dvh] max-h-[92dvh]">
+          <DrawerContent className="h-[92dvh] data-[vaul-drawer-direction=bottom]:max-h-[92dvh]">
             <div className="ios-sheet-bar">
               <DrawerClose asChild>
                 <button

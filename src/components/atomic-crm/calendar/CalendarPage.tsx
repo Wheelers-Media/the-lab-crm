@@ -374,74 +374,147 @@ export const CalendarPage = () => {
 
   return (
     <div className="flex flex-col gap-4 mt-1">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <CalendarDays className="size-6 shrink-0 text-muted-foreground max-md:hidden" />
-          <h1 className="text-2xl max-md:hidden">Calendar</h1>
-          <span className="truncate text-lg font-medium max-md:text-[1.0625rem] max-md:font-semibold">{rangeLabel}</span>
-        </div>
-        <div className="flex items-center gap-2 lg:hidden">
-          <CalendarFilterMenu
-            filters={filters}
-            onChange={setFilters}
-            mobile={isMobile}
-          />
-          <AddAppointment defaultDay={date} />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-2">
-          <Button
-            size="icon"
-            variant="outline"
-            aria-label="Previous"
-            onClick={() => shift(-1)}
-          >
-            <ChevronLeft className="size-4" />
-          </Button>
-          <Button
+      {isMobile ? (
+        <>
+          <ToggleGroup
+            type="single"
             variant="outline"
             size="sm"
-            onClick={() => go({ date: todayKey })}
+            value={view}
+            onValueChange={(v) => v && go({ view: v as View })}
+            aria-label="View"
+            className="w-full"
           >
-            Today
-          </Button>
-          <Button
-            size="icon"
-            variant="outline"
-            aria-label="Next"
-            onClick={() => shift(1)}
-          >
-            <ChevronRight className="size-4" />
-          </Button>
-        </div>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          value={view}
-          onValueChange={(v) => v && go({ view: v as View })}
-          aria-label="View"
-          className={isMobile ? "w-full" : undefined}
-        >
-          {(
-            [
-              ["day", "Day"],
-              ["week", "Week"],
-              ["month", "Month"],
-              ["list", "Schedule"],
-            ] as const
-          ).map(([value, label]) => (
-            <ToggleGroupItem
-              key={value}
-              value={value}
-              className={isMobile ? "flex-1 px-2" : "px-3"}
+            {(
+              [
+                ["day", "Day"],
+                ["week", "Week"],
+                ["month", "Month"],
+                ["list", "Schedule"],
+              ] as const
+            ).map(([value, label]) => (
+              <ToggleGroupItem
+                key={value}
+                value={value}
+                className="flex-1 px-2"
+              >
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          {/* iOS Calendar: the range on the left, then filter, back, Today
+              and forward as tinted bar buttons. New bookings live in the +. */}
+          <div className="-mr-2 flex items-center gap-0.5">
+            <p
+              className="min-w-0 flex-1 truncate text-[1.0625rem] font-semibold"
+              aria-live="polite"
             >
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
+              {rangeLabel}
+            </p>
+            <CalendarFilterMenu
+              filters={filters}
+              onChange={setFilters}
+              mobile
+            />
+            <button
+              type="button"
+              className="ios-bar-button"
+              aria-label="Previous"
+              onClick={() => shift(-1)}
+            >
+              <ChevronLeft className="size-6" strokeWidth={2.25} />
+            </button>
+            <button
+              type="button"
+              className="ios-bar-button"
+              onClick={() => go({ date: todayKey })}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              className="ios-bar-button"
+              aria-label="Next"
+              onClick={() => shift(1)}
+            >
+              <ChevronRight className="size-6" strokeWidth={2.25} />
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <CalendarDays className="size-6 shrink-0 text-muted-foreground max-md:hidden" />
+              <h1 className="text-2xl max-md:hidden">Calendar</h1>
+              <span className="truncate text-lg font-medium max-md:text-[1.0625rem] max-md:font-semibold">
+                {rangeLabel}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 lg:hidden">
+              <CalendarFilterMenu
+                filters={filters}
+                onChange={setFilters}
+                mobile={isMobile}
+              />
+              <AddAppointment defaultDay={date} />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
+              <Button
+                size="icon"
+                variant="outline"
+                aria-label="Previous"
+                onClick={() => shift(-1)}
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => go({ date: todayKey })}
+              >
+                Today
+              </Button>
+              <Button
+                size="icon"
+                variant="outline"
+                aria-label="Next"
+                onClick={() => shift(1)}
+              >
+                <ChevronRight className="size-4" />
+              </Button>
+            </div>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              value={view}
+              onValueChange={(v) => v && go({ view: v as View })}
+              aria-label="View"
+              className={isMobile ? "w-full" : undefined}
+            >
+              {(
+                [
+                  ["day", "Day"],
+                  ["week", "Week"],
+                  ["month", "Month"],
+                  ["list", "Schedule"],
+                ] as const
+              ).map(([value, label]) => (
+                <ToggleGroupItem
+                  key={value}
+                  value={value}
+                  className={isMobile ? "flex-1 px-2" : "px-3"}
+                >
+                  {label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+        </>
+      )}
       <GoogleCalendarSync />
 
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
