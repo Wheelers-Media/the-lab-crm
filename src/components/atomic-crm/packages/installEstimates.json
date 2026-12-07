@@ -1,0 +1,178 @@
+{
+  "_about": "Installed cost of a power package (labour, shop supplies, coolant; CAD) from real THE LAB shop orders that carry both labour and a Shop Supplies line. Built from install_quotes.job_costs in Supabase and refreshed by the weekly install quote run. Hours are the typical labour for the build; low/high are the cheapest and dearest past installs.",
+  "updated": "2026-12-07",
+  "platforms": {
+    "powerstroke-2011-2019": "powerstroke-2011-2019",
+    "powerstroke-2020-2022": "powerstroke-2020-2022",
+    "powerstroke-2023-2026": "powerstroke-2023-2026",
+    "l5p-2017-2019": "l5p-2017-2019",
+    "l5p-2020-2023": "l5p-2020-2023",
+    "l5p-2024-2026": "l5p-2024-2026",
+    "cummins-2013-2018": "cummins-2013-2018",
+    "cummins-2019-2021": "cummins-2019-2024",
+    "cummins-2022-2024": "cummins-2019-2024"
+  },
+  "groups": {
+    "powerstroke-2011-2019": {
+      "truck": "2011-2019 6.7L Powerstroke",
+      "tune_exhaust": {
+        "base": {
+          "jobs": 4,
+          "hours": 3,
+          "range": [2, 4],
+          "supplies": 72,
+          "coolant": 0,
+          "low": 297,
+          "high": 576
+        }
+      }
+    },
+    "powerstroke-2020-2022": {
+      "truck": "2020-2022 6.7L Powerstroke",
+      "full": {
+        "base": {
+          "jobs": 3,
+          "hours": 6.5,
+          "range": [6, 7],
+          "supplies": 150,
+          "coolant": 43,
+          "low": 900,
+          "high": 1081
+        },
+        "cp4": {
+          "jobs": 3,
+          "hours": 10,
+          "range": [9, 10],
+          "supplies": 150,
+          "coolant": 50,
+          "low": 1331,
+          "high": 1456
+        }
+      },
+      "tune_exhaust": {
+        "base": {
+          "jobs": 5,
+          "hours": 3,
+          "range": [2, 3],
+          "supplies": 106,
+          "coolant": 0,
+          "low": 320,
+          "high": 525
+        }
+      }
+    },
+    "powerstroke-2023-2026": {
+      "truck": "2023-2026 6.7L Powerstroke",
+      "full": {
+        "base": {
+          "jobs": 2,
+          "hours": 10.5,
+          "range": [9, 12],
+          "supplies": 150,
+          "coolant": 56,
+          "low": 1331,
+          "high": 1706
+        },
+        "cp4": {
+          "jobs": 1,
+          "hours": 12,
+          "range": [12, 12],
+          "supplies": 150,
+          "coolant": 56,
+          "low": 1706,
+          "high": 1706
+        }
+      }
+    },
+    "l5p-2017-2019": {
+      "truck": "2017-2019 L5P Duramax",
+      "full": {
+        "base": {
+          "jobs": 3,
+          "hours": 12,
+          "range": [12, 12],
+          "supplies": 150,
+          "coolant": 47,
+          "low": 1696,
+          "high": 1697
+        }
+      }
+    },
+    "l5p-2020-2023": {
+      "truck": "2020-2023 L5P Duramax",
+      "full": {
+        "base": {
+          "jobs": 9,
+          "hours": 12,
+          "range": [12, 13],
+          "supplies": 150,
+          "coolant": 47,
+          "low": 1650,
+          "high": 1821
+        }
+      }
+    },
+    "l5p-2024-2026": {
+      "truck": "2024-2026 L5P Duramax",
+      "tune_exhaust": {
+        "base": {
+          "jobs": 1,
+          "hours": 3,
+          "range": [3, 3],
+          "supplies": 150,
+          "coolant": 0,
+          "low": 525,
+          "high": 525
+        }
+      }
+    },
+    "cummins-2013-2018": {
+      "truck": "2013-2018 Ram 6.7L Cummins",
+      "full": {
+        "heater": {
+          "jobs": 2,
+          "hours": 10,
+          "range": [10, 10],
+          "supplies": 150,
+          "coolant": 8,
+          "low": 1400,
+          "high": 1416
+        }
+      }
+    },
+    "cummins-2019-2024": {
+      "truck": "2019-2024 Ram 6.7L Cummins",
+      "full": {
+        "base": {
+          "jobs": 4,
+          "hours": 8,
+          "range": [7, 10],
+          "supplies": 150,
+          "coolant": 0,
+          "low": 1025,
+          "high": 1400
+        },
+        "heater": {
+          "jobs": 8,
+          "hours": 10,
+          "range": [10, 10],
+          "supplies": 150,
+          "coolant": 0,
+          "low": 1400,
+          "high": 1400
+        }
+      },
+      "tune_exhaust": {
+        "base": {
+          "jobs": 1,
+          "hours": 3,
+          "range": [3, 3],
+          "supplies": 84,
+          "coolant": 0,
+          "low": 459,
+          "high": 459
+        }
+      }
+    }
+  }
+}

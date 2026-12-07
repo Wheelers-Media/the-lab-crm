@@ -14,6 +14,7 @@ import {
   type ResolvedOption,
   type ResolvedStep,
 } from "./powerPackageModel";
+import { InstallEstimatePanel } from "./InstallEstimatePanel";
 import { packagePriceLabel } from "./packageModel";
 import { ProductThumb, StockChip } from "./ProductParts";
 import { quoteTotals } from "./quoteModel";
@@ -178,6 +179,8 @@ export const PowerPackageBuilder = ({
           Every required step is chosen.
         </p>
       ) : null}
+
+      <InstallEstimatePanel build={pkg.id} lines={lines} onChange={onChange} />
 
       {tuneChosen && !vin ? (
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
