@@ -249,8 +249,10 @@ export const stepTitle = (
   build: string | undefined,
   step: string | undefined,
 ): string | null =>
+  (build && step === "install" ? "Install" : null) ??
   (build && step
     ? POWER_PACKAGES.find((p) => p.id === build)?.steps.find(
         (s) => s.id === step,
       )?.title
-    : null) ?? null;
+    : null) ??
+  null;
