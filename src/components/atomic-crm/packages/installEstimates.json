@@ -1,6 +1,6 @@
 {
   "_about": "Installed cost of a power package (labour, shop supplies, coolant; CAD) from real THE LAB shop orders that carry both labour and a Shop Supplies line. Built from install_quotes.job_costs in Supabase and refreshed by the weekly install quote run. Hours are the typical labour for the build; low/high are the cheapest and dearest past installs.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "platforms": {
     "powerstroke-2011-2019": "powerstroke-2011-2019",
     "powerstroke-2020-2022": "powerstroke-2020-2022",
@@ -51,10 +51,10 @@
       },
       "tune_exhaust": {
         "base": {
-          "jobs": 5,
+          "jobs": 6,
           "hours": 3,
           "range": [2, 3],
-          "supplies": 106,
+          "supplies": 112,
           "coolant": 0,
           "low": 320,
           "high": 525
