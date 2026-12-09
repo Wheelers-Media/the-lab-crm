@@ -107,7 +107,7 @@ describe("morning plan", () => {
     });
     expect(m.title).toBe("Good morning, Eric");
     expect(m.body).toBe(
-      "2 tasks due today, 1 overdue, 40 older in the backlog. 1 drop-off and 1 other booking today, 1 without a deposit.",
+      "2 tasks due today, 1 overdue, 40 older in the backlog. 1 drop-off and 1 other booking today.",
     );
     expect(m.kind).toBe("morning");
   });

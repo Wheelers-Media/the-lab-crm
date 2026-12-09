@@ -37,12 +37,6 @@ const AppointmentListActions = ({
         })}
         value={upcoming}
       />
-      <QuickFilter
-        label={translate("resources.appointments.filters.deposit_unpaid", {
-          _: "Deposit unpaid",
-        })}
-        value={{ deposit_paid: false, status: "booked" }}
-      />
     </TopToolbar>
   );
 };
@@ -107,13 +101,7 @@ export const AppointmentList = () => {
                   _: "Paid",
                 })}
               </Badge>
-            ) : (
-              <Badge variant="outline" className="border-[var(--lab-amber)]">
-                {translate("resources.appointments.deposit.unpaid", {
-                  _: "Not paid",
-                })}
-              </Badge>
-            )
+            ) : null
           }
         />
         <DataTable.Col<Appointment>

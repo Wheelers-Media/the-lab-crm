@@ -128,13 +128,6 @@ export const FilterForm = ({
           onChange={(noShow) => set({ noShow })}
         />
       </Group>
-      <Group title="Deposit">
-        <Row
-          label="Only bookings without a deposit"
-          checked={filters.noDepositOnly}
-          onChange={(noDepositOnly) => set({ noDepositOnly })}
-        />
-      </Group>
       <Button
         variant="outline"
         size="sm"

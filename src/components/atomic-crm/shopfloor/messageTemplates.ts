@@ -18,7 +18,6 @@ export type TemplateId =
   | "status"
   | "followup"
   | "quote"
-  | "deposit"
   | "book"
   | "review";
 
@@ -105,12 +104,6 @@ It shows where it's at, your drop-off time and what's due. No login needed.`
     label: "Parts arrived: pick an install day",
     build: (c) =>
       `${hello(c)} your parts for the ${job(c)} have arrived at THE LAB. Pick your install day here: ${INSTALL_BOOKING_LINK}\n\nPlan on one to two days in the shop. Text or call ${SHOP_PHONE} if you have any questions.${follow(c)}`,
-  },
-  {
-    id: "deposit",
-    label: "Deposit reminder",
-    build: (c) =>
-      `${hello(c)} we haven't received the $50 booking deposit for your ${job(c)} yet. It holds your spot and comes off your final bill. Call or text ${SHOP_PHONE} if you need a hand.`,
   },
   {
     id: "review",

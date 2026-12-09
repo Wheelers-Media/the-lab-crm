@@ -1,7 +1,6 @@
 import {
   BellOff,
   BellRing,
-  CircleDollarSign,
   ClipboardList,
   FileClock,
   Inbox,
@@ -31,7 +30,7 @@ import {
 } from "./attentionSnooze";
 import { money } from "./format";
 import { SectionTitle } from "./OperationsWidgets";
-import { formatShopDay, formatShopTime, shopDayKey } from "./shopTime";
+import { formatShopDay, shopDayKey } from "./shopTime";
 import { ShowCheckSheet } from "./ShowCheckSheet";
 
 const ATTENTION: Record<
@@ -63,14 +62,6 @@ const ATTENTION: Record<
       i.count === 1
         ? "1 booking: did they show?"
         : `${i.count} bookings: did they show?`,
-  },
-  "no-deposit": {
-    icon: CircleDollarSign,
-    chip: "lab-chip-danger",
-    action: "Remind",
-    to: "/calendar",
-    title: (i) =>
-      i.count === 1 ? "Booked, no deposit" : `${i.count} bookings, no deposit`,
   },
   "pickups-waiting": {
     icon: PackageCheck,
@@ -131,9 +122,6 @@ const ago = (iso: string, now: Date): string => {
 };
 
 const attentionDetail = (item: AttentionItem, now: Date): string => {
-  if (item.kind === "no-deposit" && item.oldest) {
-    return `Next: ${formatShopDay(shopDayKey(item.oldest))} ${formatShopTime(item.oldest)}${item.detail ? ` · ${item.detail}` : ""}`;
-  }
   if (item.kind === "show-check" && item.oldest) {
     return `Since ${formatShopDay(shopDayKey(item.oldest), { weekday: "long", month: "short", day: "numeric" })}, nothing paid`;
   }
