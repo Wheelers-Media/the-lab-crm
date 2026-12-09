@@ -10,8 +10,6 @@ export interface CalendarFilters {
   booked: boolean;
   done: boolean;
   noShow: boolean;
-  /** Only upcoming bookings whose $50 deposit has not been paid. */
-  noDepositOnly: boolean;
 }
 
 export const DEFAULT_FILTERS: CalendarFilters = {
@@ -20,7 +18,6 @@ export const DEFAULT_FILTERS: CalendarFilters = {
   booked: true,
   done: true,
   noShow: true,
-  noDepositOnly: false,
 };
 
 const KEYS = Object.keys(DEFAULT_FILTERS) as Array<keyof CalendarFilters>;
@@ -38,8 +35,6 @@ export const matchesFilters = (a: Appointment, f: CalendarFilters): boolean => {
         ? f.noShow
         : f.booked;
   if (!status) return false;
-  if (f.noDepositOnly && (a.deposit_paid || a.status !== "booked"))
-    return false;
   return true;
 };
 

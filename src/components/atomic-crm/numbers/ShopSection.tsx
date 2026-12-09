@@ -162,7 +162,7 @@ export const ShopSection = ({
         <KpiTile
           label="No-shows"
           value={pct(c.noShowRate)}
-          detail={`${c.noShows} · deposits paid on ${pct(c.depositRate)} of bookings`}
+          detail={`${c.noShows} no-show${c.noShows === 1 ? "" : "s"}`}
           drill={bookingDrill(
             "No-shows",
             "Bookings in this period marked as no-show.",

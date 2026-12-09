@@ -230,7 +230,6 @@ export const CustomerOverview = ({ contact }: { contact: Contact }) => {
                   })}{" "}
                   {formatShopTime(next.start_at)} ·{" "}
                   {next.resource === "eric" ? "With Eric" : "Detailing bay"}
-                  {next.deposit_paid ? "" : " · No deposit yet"}
                 </span>
               </span>
               <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

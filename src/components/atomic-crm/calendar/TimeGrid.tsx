@@ -113,9 +113,6 @@ const EventBlock = ({
             {a.vehicle}
           </span>
         ) : null}
-        {height >= 64 && a.status === "booked" && !a.deposit_paid ? (
-          <span className="lab-chip lab-chip-danger mt-0.5">No deposit</span>
-        ) : null}
       </button>
       {open ? (
         <AppointmentDetail

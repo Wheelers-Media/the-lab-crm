@@ -206,11 +206,10 @@ export const ResourceChip = ({
   );
 
 export const DepositChip = ({ appointment }: { appointment: Appointment }) =>
+  // Deposits were dropped in Dec 2026; only older bookings that paid one show it.
   appointment.deposit_paid ? (
     <span className="lab-chip lab-chip-muted">Deposit paid</span>
-  ) : (
-    <span className="lab-chip lab-chip-danger">No deposit</span>
-  );
+  ) : null;
 
 export const AppointmentRow = ({
   appointment,

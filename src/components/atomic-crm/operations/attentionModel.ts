@@ -2,7 +2,7 @@
 // so it can be tested without a database.
 import type { Appointment, Deal, ShopifyCheckout, Task } from "../types";
 import { PARTS_NUDGE_DAYS, PICKUP_NUDGE_DAYS } from "../shopfloor/workStatus";
-import { activeAppointments, BIG_CART_THRESHOLD } from "./metrics";
+import { BIG_CART_THRESHOLD } from "./metrics";
 import { shopDayKey, startOfShopDay } from "./shopTime";
 
 const DAY_MS = 86_400_000;
@@ -15,7 +15,6 @@ export type AttentionKind =
   | "show-check"
   | "quotes-waiting"
   | "new-requests"
-  | "no-deposit"
   | "pickups-waiting"
   | "parts-waiting"
   | "overdue-tasks";
@@ -102,24 +101,6 @@ export const needsAttention = ({
       count: carts.length,
       amount: carts.reduce((s, c) => s + Number(c.total), 0),
       oldest: carts.map((c) => c.checkout_updated_at).sort()[0],
-    });
-  }
-
-  const unpaid = activeAppointments(appointments).filter(
-    (a) =>
-      a.status === "booked" &&
-      !a.deposit_paid &&
-      new Date(a.start_at).getTime() > t,
-  );
-  if (unpaid.length) {
-    const next = [...unpaid].sort((a, b) =>
-      a.start_at.localeCompare(b.start_at),
-    )[0];
-    items.push({
-      kind: "no-deposit",
-      count: unpaid.length,
-      oldest: next.start_at,
-      detail: next.title,
     });
   }
 

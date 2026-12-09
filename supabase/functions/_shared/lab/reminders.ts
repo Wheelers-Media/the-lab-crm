@@ -164,7 +164,6 @@ export const morningMessage = ({
   );
   const dropOffs = todays.filter((a) => a.resource === "detailing-bay").length;
   const others = todays.length - dropOffs;
-  const unpaid = todays.filter((a) => !a.deposit_paid).length;
 
   const taskLine = [
     tasks.today ? `${plural(tasks.today, "task")} due today` : "",
@@ -177,9 +176,7 @@ export const morningMessage = ({
         others ? plural(others, "other booking") : "",
       ]
         .filter(Boolean)
-        .join(" and ") +
-      " today" +
-      (unpaid ? `, ${unpaid} without a deposit` : "")
+        .join(" and ") + " today"
     : "Nothing booked today";
 
   return {

@@ -13,7 +13,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
-import { BooleanInput } from "@/components/admin/boolean-input";
 import { DateInput } from "@/components/admin/date-input";
 import { SaveButton } from "@/components/admin/form";
 import { ReferenceInput } from "@/components/admin/reference-input";
@@ -299,7 +298,6 @@ export const AppointmentCreateDialog = ({
                 />
               </div>
               <BookingProducts />
-              <BooleanInput source="deposit_paid" label="$50 deposit paid" />
               <TextInput
                 source="notes"
                 label="Notes"

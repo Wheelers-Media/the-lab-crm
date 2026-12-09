@@ -40,22 +40,13 @@ describe("matchesFilters", () => {
     expect(matchesFilters(appt({ status: "no_show" }), f)).toBe(false);
     expect(matchesFilters(appt({ status: "booked" }), f)).toBe(true);
   });
-
-  it("can show only upcoming bookings still owing a deposit", () => {
-    const f = { ...DEFAULT_FILTERS, noDepositOnly: true };
-    expect(matchesFilters(appt({ deposit_paid: false }), f)).toBe(true);
-    expect(matchesFilters(appt({ deposit_paid: true }), f)).toBe(false);
-    expect(
-      matchesFilters(appt({ deposit_paid: false, status: "completed" }), f),
-    ).toBe(false);
-  });
 });
 
 describe("filtersActive", () => {
   it("counts the switches that differ from the defaults", () => {
     expect(filtersActive(DEFAULT_FILTERS)).toBe(0);
     expect(
-      filtersActive({ ...DEFAULT_FILTERS, eric: false, noDepositOnly: true }),
+      filtersActive({ ...DEFAULT_FILTERS, eric: false, noShow: false }),
     ).toBe(2);
   });
 });

@@ -233,7 +233,7 @@ describe("dashboard numbers", () => {
 });
 
 describe("needs attention", () => {
-  it("lists big abandoned carts, unpaid upcoming bookings, new requests, stale quotes and overdue tasks", () => {
+  it("lists big abandoned carts, new requests, stale quotes and overdue tasks, and never flags a booking for a missing deposit", () => {
     const items = needsAttention({
       now: NOW,
       checkouts: [
@@ -278,13 +278,11 @@ describe("needs attention", () => {
     });
     expect(items.map((i) => [i.kind, i.count])).toEqual([
       ["abandoned-cart", 1],
-      ["no-deposit", 1],
       ["new-requests", 1],
       ["quotes-waiting", 1],
       ["overdue-tasks", 1],
     ]);
     expect(items[0].amount).toBe(2640);
-    expect(items[1].detail).toBe("Highlander");
   });
 
   it("counts requests, quotes and tasks older than 60 days as older, not as today's work", () => {
