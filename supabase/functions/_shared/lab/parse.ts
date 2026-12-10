@@ -362,14 +362,25 @@ const rec = (value: unknown): AnyRecord =>
     ? (value as AnyRecord)
     : {};
 
+/** The first value that formats as a phone number, or "" when none does. */
+const firstPhone = (...values: unknown[]): string =>
+  values.map(formatPhone).find(Boolean) ?? "";
+
 const contactFromShopify = (p: AnyRecord): ContactInput => {
   const customer = rec(p.customer);
   const billing = rec(p.billing_address);
   const shipping = rec(p.shipping_address);
   return {
     email: normalizeEmail(p.email ?? p.contact_email ?? customer.email),
-    phone: formatPhone(
-      p.phone ?? customer.phone ?? billing.phone ?? shipping.phone,
+    // The power package builder on thelabfsj.ca leaves Shopify's phone fields
+    // empty and sends the number as a cart attribute ("Phone"), so fall back
+    // to it when no Shopify field holds a usable number.
+    phone: firstPhone(
+      p.phone,
+      customer.phone,
+      billing.phone,
+      shipping.phone,
+      attributesFrom(p.note_attributes)["Phone"],
     ),
     firstName: capName(
       customer.first_name ?? billing.first_name ?? shipping.first_name,

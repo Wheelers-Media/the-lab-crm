@@ -33,6 +33,22 @@ interface FinishedWork {
   what: string;
 }
 
+/** Orders paid and handed over at the shop, so the work is done when paid. */
+const IN_PERSON_SOURCES = ["pos", "shopify_draft_order"];
+
+/**
+ * Whether the customer has the work in hand. An order tied to a job (parts
+ * shipped to the shop to install) is finished when the job is picked up, so
+ * the job decides, not the order. An online order is finished once Shopify
+ * marks it fulfilled; a paid order that is still waiting to ship is not.
+ */
+export const isOrderWorkDone = (
+  order: Pick<Order, "deal_id" | "source" | "fulfillment_status">,
+): boolean =>
+  order.deal_id == null &&
+  (order.fulfillment_status === "fulfilled" ||
+    IN_PERSON_SOURCES.includes(order.source ?? ""));
+
 const orderWhat = (order: Order): string =>
   order.order_number ? `order ${order.order_number}` : "purchase";
 
@@ -45,6 +61,7 @@ const finishedWork = (
   const out: FinishedWork[] = [];
   for (const order of orders) {
     if (order.cancelled_at || order.is_deposit) continue;
+    if (!isOrderWorkDone(order)) continue;
     out.push({
       at: order.ordered_at,
       names: (order.line_items ?? []).map((line) => line.name),

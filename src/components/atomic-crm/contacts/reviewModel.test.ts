@@ -127,6 +127,75 @@ describe("reviewAskFor", () => {
     expect(plan).toBeNull();
   });
 
+  it("waits for the job when an order's parts are shipping to the shop to install", () => {
+    // Arrange: parts paid online, job still waiting for parts
+    const partsOrder = order({
+      source: "channel:12419166",
+      deal_id: 42,
+      line_items: [
+        {
+          name: '2019-2024 Cummins 6.7L - Polar - 304SS 5" Exhaust',
+          quantity: 1,
+          price: 1436,
+        },
+      ],
+      ordered_at: daysAgo(1),
+    });
+    const waitingJob = deal({
+      id: 42,
+      name: "Install: 2019-2021 6.7L Cummins",
+      stage: "parts_on_the_way",
+      work_status: null,
+      work_status_changed_at: null,
+      updated_at: daysAgo(1),
+    } as Partial<Deal>);
+
+    // Act
+    const plan = ask({ orders: [partsOrder], deals: [waitingJob], now: NOW });
+
+    // Assert
+    expect(plan).toBeNull();
+  });
+
+  it("asks about the install once the job is picked up", () => {
+    const plan = ask({
+      orders: [
+        order({
+          source: "channel:12419166",
+          deal_id: 42,
+          ordered_at: daysAgo(6),
+        }),
+      ],
+      deals: [
+        deal({
+          id: 42,
+          name: "Install: 2019-2021 6.7L Cummins",
+          work_status: "picked_up",
+          work_status_changed_at: daysAgo(1),
+        }),
+      ],
+      now: NOW,
+    });
+
+    expect(plan?.what).toBe("Install: 2019-2021 6.7L Cummins");
+  });
+
+  it("waits until an online order has shipped", () => {
+    const unshipped = order({
+      source: "web",
+      fulfillment_status: null,
+      ordered_at: daysAgo(1),
+    });
+
+    expect(ask({ orders: [unshipped], now: NOW })).toBeNull();
+    expect(
+      ask({
+        orders: [{ ...unshipped, fulfillment_status: "fulfilled" }],
+        now: NOW,
+      }),
+    ).not.toBeNull();
+  });
+
   it("stays quiet once the work is more than 30 days old", () => {
     const plan = ask({
       orders: [order({ ordered_at: daysAgo(40) })],

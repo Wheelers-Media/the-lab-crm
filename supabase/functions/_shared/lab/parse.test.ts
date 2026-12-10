@@ -274,6 +274,36 @@ describe("parseShopifyOrder", () => {
     );
   });
 
+  it("reads the phone from the builder's cart attribute when Shopify's phone fields are empty", () => {
+    // Arrange: a power package builder order, as order #1921 arrived
+    const builderOrder = {
+      ...payload,
+      customer: { first_name: "k-anna", last_name: "jobson", phone: null },
+      phone: null,
+      billing_address: { phone: null },
+      shipping_address: { phone: null },
+      note_attributes: [
+        { name: "Fulfilment", value: "Ship to THE LAB, install at THE LAB" },
+        { name: "Phone", value: "12503297262" },
+      ],
+    };
+
+    // Act
+    const result = parseShopifyOrder(builderOrder);
+
+    // Assert
+    expect(result.ok && result.value.contact.phone).toBe("(250) 329-7262");
+  });
+
+  it("prefers Shopify's own phone over the cart attribute", () => {
+    const result = parseShopifyOrder({
+      ...payload,
+      note_attributes: [{ name: "Phone", value: "12503297262" }],
+    });
+
+    expect(result.ok && result.value.contact.phone).toBe("(250) 555-0199");
+  });
+
   it("adds up refunds", () => {
     const result = parseShopifyOrder({
       ...payload,

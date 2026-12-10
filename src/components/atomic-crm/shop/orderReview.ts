@@ -4,6 +4,7 @@
 import {
   REVIEW_FRESH_START,
   REVIEW_WINDOW_DAYS,
+  isOrderWorkDone,
 } from "../contacts/reviewModel";
 import {
   shopDayKey,
@@ -35,9 +36,13 @@ export const canAskReview = (
     | "refunded_amount"
     | "total"
     | "contact_id"
+    | "deal_id"
+    | "source"
+    | "fulfillment_status"
   >,
 ): boolean =>
   order.contact_id != null &&
+  isOrderWorkDone(order) &&
   !order.is_deposit &&
   !order.cancelled_at &&
   ["Paid", "Part refunded"].includes(orderStatusLabel(order));

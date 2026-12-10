@@ -17,6 +17,9 @@ const paid = {
   refunded_amount: 0,
   total: 100,
   contact_id: 1,
+  deal_id: null,
+  source: "pos",
+  fulfillment_status: null,
 };
 
 describe("canAskReview", () => {
@@ -26,6 +29,19 @@ describe("canAskReview", () => {
     expect(canAskReview({ ...paid, cancelled_at: "2026-11-01" })).toBe(false);
     expect(canAskReview({ ...paid, contact_id: null })).toBe(false);
     expect(canAskReview({ ...paid, financial_status: "pending" })).toBe(false);
+  });
+
+  it("holds back an order until the customer has the work", () => {
+    // Parts shipping to the shop for an install: the job decides
+    expect(
+      canAskReview({ ...paid, source: "channel:12419166", deal_id: 42 }),
+    ).toBe(false);
+    // Online order not shipped yet
+    expect(canAskReview({ ...paid, source: "web" })).toBe(false);
+    // Online order shipped
+    expect(
+      canAskReview({ ...paid, source: "web", fulfillment_status: "fulfilled" }),
+    ).toBe(true);
   });
 });
 
