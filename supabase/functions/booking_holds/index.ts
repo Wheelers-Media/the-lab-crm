@@ -7,9 +7,9 @@
 // it needs no login and a stray or repeated call does nothing new.
 //
 // Function secrets: GOOGLE_SERVICE_ACCOUNT_JSON (shared with
-// google_calendar_sync) and GOOGLE_CALENDAR_HOLDS_ID (the holds calendar's id,
-// shared with the service account with "Make changes to events"). Until the
-// holds calendar id is set, the function does nothing.
+// google_calendar_sync). The holds calendar id is built in; set
+// GOOGLE_CALENDAR_HOLDS_ID only if the calendar is ever replaced. The calendar
+// must be shared with the service account with "Make changes to events".
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   holdEvent,
@@ -31,6 +31,9 @@ import {
 } from "../_shared/lab/googleCalendar.ts";
 
 const SOURCE = "booking_holds";
+// "THE LAB | Booking holds". Calendar ids are not secrets; the env var can override it.
+const HOLDS_CALENDAR_ID =
+  "c_23ae80da571c158820438909a2b5e504627d7667dd43628fdfc8577a64595cef@group.calendar.google.com";
 // Cal.com takes bookings up to 60 days out; a little extra costs nothing
 const DAYS_AHEAD = 65;
 const DAY_MS = 86_400_000;
@@ -45,7 +48,7 @@ const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
 const run = async () => {
-  const holdsId = Deno.env.get("GOOGLE_CALENDAR_HOLDS_ID");
+  const holdsId = Deno.env.get("GOOGLE_CALENDAR_HOLDS_ID") || HOLDS_CALENDAR_ID;
   const account = parseServiceAccount(
     Deno.env.get("GOOGLE_SERVICE_ACCOUNT_JSON"),
   );
