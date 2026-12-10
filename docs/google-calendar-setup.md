@@ -56,7 +56,7 @@ Christine and Eric type most jobs straight into Google as 8 to 9 a.m. If Cal.com
 Setup, once:
 
 1. In Google Calendar, create a calendar called **THE LAB | Booking holds**. Share it with the service account's email with **Make changes to events**, like the other two. Hide it from your own view if you like; it only exists for Cal.com.
-2. In Supabase **Edge Functions** → **Secrets**, add `GOOGLE_CALENDAR_HOLDS_ID` with that calendar's id (**Settings and sharing** → **Integrate calendar** → **Calendar ID**). Until it is set, the function does nothing.
+2. The calendar id is built in. If the calendar is ever replaced, set `GOOGLE_CALENDAR_HOLDS_ID` in Supabase **Edge Functions** → **Secrets** to the new id (**Settings and sharing** → **Integrate calendar** → **Calendar ID**).
 3. In Cal.com, on both **Detailing Drop-off** and **Consultations & Service**, open **Availability** → **Check for conflicts**, keep **Link**, and turn on only **THE LAB | Booking holds**.
 
 Runs that add or remove holds are logged in `integration_events` (source `booking_holds`), with the error if one failed.
