@@ -43,3 +43,20 @@ The calendar ids are built in. If a calendar is ever replaced, set `GOOGLE_CALEN
 | Not connected yet | `GOOGLE_SERVICE_ACCOUNT_JSON` is not set on the Supabase project. |
 | Google refused the service account key | The Google Calendar API is not enabled for that project, or the key was deleted. Make a new JSON key. |
 | Google cannot open this calendar | That calendar is not shared with the service account email, or it was shared as "See all event details" only. Share it with **Make changes to events**. |
+
+## Online booking stops at 2 a day (booking holds)
+
+Christine and Eric type most jobs straight into Google as 8 to 9 a.m. If Cal.com checked those calendars, one such entry would close both drop-off times for the day. Instead, Cal.com checks only a third calendar, **THE LAB | Booking holds**, and the CRM keeps it filled in:
+
+- Every 5 minutes, the `booking_holds` function counts the jobs in the 8 to 9 a.m. window on each department's calendar. Entries typed by hand count, and so do Cal.com bookings.
+- It then adds 15-minute "Booked up" events to the holds calendar, so each department shows just the drop-offs it has left out of 2. Detailing drop-offs are 8:00 and 8:30; Eric's are 8:15 and 8:45.
+- A long entry (4 hours or more, such as "Closed") across the window closes that department for the day. Cancelled entries, whole-day entries and entries marked Free count for nothing.
+- Hand-typed jobs are never changed, and a third job can still be added by hand. The function only adds or removes its own events on the holds calendar.
+
+Setup, once:
+
+1. In Google Calendar, create a calendar called **THE LAB | Booking holds**. Share it with the service account's email with **Make changes to events**, like the other two. Hide it from your own view if you like; it only exists for Cal.com.
+2. In Supabase **Edge Functions** → **Secrets**, add `GOOGLE_CALENDAR_HOLDS_ID` with that calendar's id (**Settings and sharing** → **Integrate calendar** → **Calendar ID**). Until it is set, the function does nothing.
+3. In Cal.com, on both **Detailing Drop-off** and **Consultations & Service**, open **Availability** → **Check for conflicts**, keep **Link**, and turn on only **THE LAB | Booking holds**.
+
+Runs that add or remove holds are logged in `integration_events` (source `booking_holds`), with the error if one failed.
