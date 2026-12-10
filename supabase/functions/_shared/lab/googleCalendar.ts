@@ -146,6 +146,8 @@ export type GoogleEvent = {
   iCalUID?: string;
   /** Where the event opens in Google Calendar. */
   htmlLink?: string;
+  /** "transparent" when the event is marked Free (it blocks no time). */
+  transparency?: string;
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
   extendedProperties?: { private?: Record<string, string> };
