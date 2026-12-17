@@ -82,3 +82,10 @@ html {
   width: 20px;
   height: 20px;
 }
+
+/* A long word in a spread wraps the copy, never widens the page */
+@media (max-width: 767px) {
+  .site-scope .spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

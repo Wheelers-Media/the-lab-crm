@@ -166,6 +166,90 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/site/useSiteData.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/useHeaderMotion.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/siteNav.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/siteIcons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/siteFormat.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/services.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/serviceModel.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/homeSlides.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/Slideshow.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteShell.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteSearch.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteRoutes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteParts.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteHome.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteHeader.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteGroup.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SiteFooter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/ServiceWork.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/ServicePage.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/SearchInterest.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/site/Memberships.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/simple-list/SimpleListLoading.tsx",
           "type": "registry:component"
         },
@@ -1142,10 +1226,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/layout/useRailMotion.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/layout/usePageTransition.ts",
           "type": "registry:component"
         },
@@ -1178,10 +1258,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/layout/Sidebar.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/layout/ScrollMemory.tsx",
           "type": "registry:component"
         },
@@ -1195,10 +1271,6 @@
         },
         {
           "path": "src/components/atomic-crm/layout/MobilePage.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/layout/MobileNavigation.tsx",
           "type": "registry:component"
         },
         {
@@ -1222,11 +1294,11 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/layout/Header.tsx",
+          "path": "src/components/atomic-crm/layout/FormToolbar.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/layout/FormToolbar.tsx",
+          "path": "src/components/atomic-crm/layout/CreateMenu.tsx",
           "type": "registry:component"
         },
         {
