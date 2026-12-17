@@ -33,8 +33,9 @@ describe("the website's menu", () => {
     ["/boutique/detailing", "boutique"],
     ["/diesel", "store"],
     ["/gridiron", "gridiron"],
-    ["/orders/12/show", "about"],
-    ["/contacts/3/show", "contact"],
+    ["/orders/12/show", null],
+    ["/companies/3/show", "contact"],
+    ["/settings", "about"],
   ])("lights up the right item on %s", (path, group) => {
     expect(navGroupOf(path)).toBe(group);
   });

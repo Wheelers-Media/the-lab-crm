@@ -4,7 +4,9 @@ import { useMemo } from "react";
 import {
   type DateRange,
   type Period,
+  formatShopDay,
   previousPeriodRange,
+  shopDayKey,
 } from "../operations/shopTime";
 import { periodBuckets } from "../operations/trendsModel";
 import { useOperationsData } from "../operations/useOperationsData";
@@ -16,30 +18,34 @@ import {
   serviceSales,
 } from "./serviceModel";
 
-/** Sits where the website's CAD / USD switch does. */
 export const PERIODS: Array<{
   value: Period;
   label: string;
   phrase: string;
   before: string;
+  /** "day", for "sales by day". */
+  each: string;
 }> = [
   {
     value: "today",
     label: "Today",
     phrase: "today",
     before: "yesterday at this time",
+    each: "day",
   },
   {
     value: "week",
     label: "Week",
     phrase: "this week",
     before: "last week at this point",
+    each: "week",
   },
   {
     value: "month",
     label: "Month",
     phrase: "this month",
     before: "last month at this point",
+    each: "month",
   },
 ];
 
@@ -67,6 +73,8 @@ export const useSiteData = () => {
   return {
     period,
     shop,
+    /** Orders far enough back for the trends. */
+    orders: history.orders,
     sales,
     current,
     previous,
@@ -85,3 +93,25 @@ export const useSiteData = () => {
 };
 
 export type SiteData = ReturnType<typeof useSiteData>;
+
+const bucketLabel = (start: Date, period: Period): string =>
+  formatShopDay(
+    shopDayKey(start),
+    period === "month"
+      ? { month: "short" }
+      : { month: "short", day: "numeric" },
+  );
+
+/** Sales per day, week or month for the bar chart, each against the last. */
+export const trendPoints = (data: SiteData, services: ServiceId[]) => {
+  const amounts = data.buckets.map(
+    (range) => data.figures(services, range).amount,
+  );
+  // The oldest period is only there to compare the next one with
+  return data.buckets.slice(1).map((range, i) => ({
+    key: shopDayKey(range.start),
+    label: bucketLabel(range.start, data.period.value),
+    value: amounts[i + 1],
+    previous: amounts[i],
+  }));
+};

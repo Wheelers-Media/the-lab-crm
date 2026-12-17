@@ -21,7 +21,6 @@ export interface Slide {
   eyebrow: string;
   title: ReactNode;
   text: ReactNode;
-  chips?: Array<{ to: string; name: string; figure: string }>;
   actions: Array<{ to: string; label: string }>;
 }
 
@@ -122,18 +121,6 @@ export const Slideshow = ({ slides }: { slides: Slide[] }) => {
               <p className="promo-eyebrow">{s.eyebrow}</p>
               <p className="display promo-title">{s.title}</p>
               <p className="promo-text">{s.text}</p>
-              {s.chips?.length ? (
-                <ul className="promo-chips">
-                  {s.chips.map((chip) => (
-                    <li key={chip.name} className="promo-chip">
-                      <Link to={chip.to}>
-                        <span className="promo-chip-name">{chip.name}</span>
-                        <span className="promo-chip-price">{chip.figure}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
               <div className="btns">
                 {s.actions.map((action, k) => (
                   <Link

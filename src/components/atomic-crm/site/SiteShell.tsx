@@ -1,52 +1,46 @@
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useLocation } from "react-router";
-import { useTheme } from "@/components/admin/use-theme";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
+import { CreateProvider } from "./CreateProvider";
+import { PhoneBar } from "./QuickBar";
 import { isSitePage } from "./services";
 import "./site.css";
 import "./site-crm.css";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
+import { useDarkOnly } from "./useDarkOnly";
 
 /**
- * The website around everything: its header above, its footer below. The
- * website's own pages run full width; the CRM's screens sit in `tools`.
+ * The website's header around every screen. Pages of figures bring their own
+ * container; every other screen gets `toolsClassName`.
  */
 export const SiteShell = ({
   children,
   toolsClassName,
-  tools: Tools = "main",
+  main: Main = "main",
 }: {
   children: ReactNode;
-  /** "div" when the screens bring their own <main> (the phone app). */
-  tools?: "main" | "div";
   toolsClassName?: string;
+  /** "div" when the screens bring their own <main> (the phone app). */
+  main?: "main" | "div";
 }) => {
   const { pathname } = useLocation();
-  const { theme, setTheme } = useTheme();
-  // The website has one look, and it is dark
-  useEffect(() => {
-    if (theme !== "dark") setTheme("dark");
-  }, [theme, setTheme]);
-
+  const isMobile = useIsMobile();
+  useDarkOnly();
   return (
-    <>
+    <CreateProvider>
       <SiteHeader />
-      {isSitePage(pathname) ? (
-        <main id="main-content" tabIndex={-1} className="site-scope">
-          <div className="lab-page">{children}</div>
-        </main>
-      ) : (
-        <Tools
-          id={Tools === "main" ? "main-content" : undefined}
-          tabIndex={Tools === "main" ? -1 : undefined}
-          className={cn("site-tools", toolsClassName)}
-        >
-          {children}
-        </Tools>
-      )}
+      <Main
+        id={Main === "main" ? "main-content" : undefined}
+        tabIndex={Main === "main" ? -1 : undefined}
+        className={cn("site-tools", !isSitePage(pathname) && toolsClassName)}
+      >
+        {children}
+      </Main>
       <SiteFooter />
-    </>
+      {isMobile ? <PhoneBar /> : null}
+    </CreateProvider>
   );
 };

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MobileBackButton } from "../misc/MobileBackButton";
-import { CreateMenu } from "./CreateMenu";
 
 interface MobileHeaderProps {
   /** The page's name. */
@@ -26,8 +25,6 @@ interface MobileHeaderProps {
   titleOnScroll?: boolean;
   /** Bar buttons before the + button (Edit, Filter). */
   trailing?: ReactNode;
-  /** Leave the + (new customer, job, ...) button off. */
-  hideCreate?: boolean;
   /** Custom leading content, for a bar that needs more than Back. */
   children?: ReactNode;
 }
@@ -82,7 +79,6 @@ const MobileHeader = ({
   back,
   titleOnScroll,
   trailing,
-  hideCreate,
   children,
 }: MobileHeaderProps) => {
   const isLarge = large ?? (back == null && children == null && title != null);
@@ -112,10 +108,7 @@ const MobileHeader = ({
             <span>{title}</span>
           </TitleTag>
         ) : null}
-        <div className="ios-navbar-trailing">
-          {trailing}
-          {hideCreate ? null : <CreateMenu />}
-        </div>
+        <div className="ios-navbar-trailing">{trailing}</div>
       </header>
       {isLarge ? (
         <div className="ios-large-title-wrap">

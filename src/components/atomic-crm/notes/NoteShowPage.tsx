@@ -48,7 +48,6 @@ export const NoteShowPage = () => {
       />
       <MobileHeader
         back={{ to: `/contacts/${contactId}/show`, label: "Customer" }}
-        hideCreate
         title={
           <ReferenceField
             record={note}

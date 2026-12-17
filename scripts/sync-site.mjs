@@ -25,32 +25,15 @@ const PHOTOS = [
   "boutique-tinting.jpg",
   "bumpers-accessories.jpg",
   "CCV-Reroutes.jpg",
-  "detail-floor-after.jpg",
-  "detail-floor-before.jpg",
-  "detail-trunk-after.jpg",
-  "detail-trunk-before.jpg",
   "egr-block-plate.jpg",
   "exhuast-systems.jpg",
   "gridiron-hero.jpg",
-  "headlight-restoration.jpg",
-  "headrest-after.jpg",
-  "headrest-before.jpg",
   "promo-gift-card-mockup.jpg",
   "promo-gridiron.jpg",
   "promo-power.jpg",
   "promo-winter.jpg",
   "sxs-hero-image.jpg",
   "tuning.jpg",
-  ...[
-    "amex.svg",
-    "apple_pay.svg",
-    "diners-icon-md.png",
-    "discover.png",
-    "google_pay.svg",
-    "mastercard.svg",
-    "shop_pay.webp",
-    "visa.svg",
-  ].map((icon) => `payment-icons/${icon}`),
 ];
 
 /** One selector limited to the scope, or null when it styles the whole page. */
@@ -102,7 +85,7 @@ writeFileSync(
   `/* Generated from the website by scripts/sync-site.mjs. Do not edit. */\n${css}`,
 );
 
-mkdirSync("public/site/payment-icons", { recursive: true });
+mkdirSync("public/site", { recursive: true });
 for (const photo of PHOTOS) {
   copyFileSync(path.join(assets, photo), path.join("public/site", photo));
 }

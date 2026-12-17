@@ -229,7 +229,7 @@ export const PARTS = SERVICES.filter((s) => s.group === "parts");
 export const serviceByPath = (pathname: string): SiteService | undefined =>
   SERVICES.find((s) => s.path === pathname.replace(/\/$/, ""));
 
-/** The pages drawn full-width in the website's own layout. */
+/** The pages of figures, which bring their own container. */
 export const isSitePage = (pathname: string): boolean => {
   const path = pathname.replace(/\/$/, "") || "/";
   return (

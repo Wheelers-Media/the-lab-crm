@@ -17,8 +17,8 @@ export const useHeaderMotion = (
     if (!header) return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => {
-      const bar = header.querySelector<HTMLElement>(".site-drawer");
-      const drawer = bar && !bar.hidden ? bar.offsetHeight : 0;
+      const drawer =
+        header.querySelector<HTMLElement>(".site-drawer")?.offsetHeight ?? 0;
       root.style.setProperty(
         "--site-header-h",
         `${header.offsetHeight - drawer}px`,

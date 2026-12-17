@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { contactName } from "../operations/format";
+import { formatShopDay, shopDayKey } from "../operations/shopTime";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import type { Contact, Deal } from "../types";
+import { formatMoney, orderNet } from "../shop/shopFormat";
+import type { Contact, Deal, Order } from "../types";
 import { CloseIcon } from "./siteIcons";
 import {
   ABOUT_LINKS,
@@ -31,7 +33,7 @@ const usePaused = (value: string): string => {
   return paused;
 };
 
-/** The website's full-screen search, finding customers, jobs and pages. */
+/** The website's full-screen search, finding orders, customers, jobs and pages. */
 export const SiteSearch = ({ onClose }: { onClose: () => void }) => {
   const [text, setText] = useState("");
   const q = usePaused(text.trim());
@@ -44,6 +46,11 @@ export const SiteSearch = ({ onClose }: { onClose: () => void }) => {
   const enabled = q.length >= MIN_LETTERS;
   const contacts = useGetList<Contact>("contacts", options, { enabled });
   const deals = useGetList<Deal>("deals", options, { enabled });
+  const orders = useGetList<Order>(
+    "orders",
+    { ...options, sort: { field: "ordered_at", order: "DESC" } },
+    { enabled },
+  );
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -64,6 +71,11 @@ export const SiteSearch = ({ onClose }: { onClose: () => void }) => {
   const results = enabled
     ? [
         ...pages.map((p) => ({ to: p.to, title: p.label, detail: "Page" })),
+        ...(orders.data ?? []).map((o) => ({
+          to: `/orders/${o.id}/show`,
+          title: `Order #${o.order_number.replace(/^#/, "")}`,
+          detail: `${formatShopDay(shopDayKey(o.ordered_at), { month: "short", day: "numeric", year: "numeric" })} · ${formatMoney(orderNet(o), o.currency)}`,
+        })),
         ...(contacts.data ?? []).map((c) => ({
           to: `/contacts/${c.id}/show`,
           title: contactName(c),
@@ -76,8 +88,9 @@ export const SiteSearch = ({ onClose }: { onClose: () => void }) => {
         })),
       ]
     : [];
-  const failed = contacts.error ?? deals.error;
-  const searching = enabled && (contacts.isFetching || deals.isFetching);
+  const failed = orders.error ?? contacts.error ?? deals.error;
+  const searching =
+    enabled && (orders.isFetching || contacts.isFetching || deals.isFetching);
 
   return (
     <div
@@ -89,12 +102,12 @@ export const SiteSearch = ({ onClose }: { onClose: () => void }) => {
       <div className="site-search-top">
         <div className="site-search-box">
           <label className="sr-only" htmlFor="site-search-input">
-            Search customers and jobs
+            Find an order, customer or job
           </label>
           <input
             type="search"
             id="site-search-input"
-            placeholder="Search customers, jobs and pages..."
+            placeholder="Order number, customer, truck or service..."
             autoComplete="off"
             autoFocus
             value={text}
@@ -132,7 +145,7 @@ export const SiteSearch = ({ onClose }: { onClose: () => void }) => {
               ? "Nothing found."
               : enabled
                 ? ""
-                : "Type a customer's name, a truck or a service."}
+                : "Type an order number or a customer's name."}
       </p>
     </div>
   );

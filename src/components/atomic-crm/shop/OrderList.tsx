@@ -6,6 +6,7 @@ import { List } from "@/components/admin/list";
 import { QuickFilter } from "./QuickFilter";
 import { Badge } from "@/components/ui/badge";
 
+import { SearchInput } from "@/components/admin/search-input";
 import { TopToolbar } from "../layout/TopToolbar";
 import type { Order } from "../types";
 import { ContactLink } from "./ContactLink";
@@ -16,6 +17,9 @@ import {
   orderStatusLabel,
   summarizeLines,
 } from "./shopFormat";
+
+// The order number, or the name of who bought
+const orderFilters = [<SearchInput key="q" source="q" alwaysOn />];
 
 const OrderListActions = () => {
   const translate = useTranslate();
@@ -55,6 +59,7 @@ export const CategoryBadges = ({
 export const OrderList = () => (
   <List
     actions={<OrderListActions />}
+    filters={orderFilters}
     sort={{ field: "ordered_at", order: "DESC" }}
     perPage={50}
   >

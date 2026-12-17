@@ -89,7 +89,6 @@ const ContactShowContentMobile = () => {
         back={{ to: "/contacts", label: "Customers" }}
         title={<RecordRepresentation />}
         titleOnScroll
-        hideCreate
         trailing={
           <button
             type="button"

@@ -547,6 +547,11 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
   },
   {
+    resource: "orders",
+    beforeGetList: async (params, dataProvider) =>
+      searchOrders(params, dataProvider),
+  },
+  {
     resource: "deals",
     beforeGetList: async (params) => {
       return applyFullTextSearch(["name", "category", "description"])(params);
@@ -567,6 +572,37 @@ export const getDataProvider = () => {
     getDataProviderWithCustomMethods(),
     lifeCycleCallbacks,
   ) as CrmDataProvider;
+};
+
+/** Past this many customers a name is too common to narrow orders down. */
+const ORDER_SEARCH_CUSTOMERS = 50;
+
+/** Orders are found by their number or by the name of who bought. */
+const searchOrders = async (
+  params: GetListParams,
+  dataProvider: DataProvider,
+) => {
+  if (!params.filter?.q) return params;
+  const { q, ...filter } = params.filter;
+  const { data: customers } = await dataProvider.getList(
+    "contacts_summary",
+    applyFullTextSearch(["first_name", "last_name", "company_name"])({
+      pagination: { page: 1, perPage: ORDER_SEARCH_CUSTOMERS },
+      sort: { field: "id", order: "DESC" },
+      filter: { q },
+    }),
+  );
+  const ids = customers.map((c) => c.id).join(",");
+  return {
+    ...params,
+    filter: {
+      ...filter,
+      "@or": {
+        "order_number@ilike": String(q).replace(/^#/, ""),
+        ...(ids ? { "contact_id@in": `(${ids})` } : {}),
+      },
+    },
+  };
 };
 
 const applyFullTextSearch = (columns: string[]) => (params: GetListParams) => {

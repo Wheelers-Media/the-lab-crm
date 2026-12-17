@@ -16,7 +16,6 @@ export const ChangelogPage = () => {
         <MobileHeader
           back={{ to: "/settings", label: translate("crm.settings.title") }}
           title={translate("crm.changelog.title")}
-          hideCreate
         />
         <MobileContent>
           <Markdown>{changelogContent}</Markdown>

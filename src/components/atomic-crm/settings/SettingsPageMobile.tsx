@@ -61,7 +61,7 @@ export const SettingsPageMobile = () => {
 
   return (
     <>
-      <MobileHeader title={translate("crm.settings.title")} hideCreate />
+      <MobileHeader title={translate("crm.settings.title")} />
       <MobileContent>
         <div className="flex flex-col">
           <div className="space-y-7">

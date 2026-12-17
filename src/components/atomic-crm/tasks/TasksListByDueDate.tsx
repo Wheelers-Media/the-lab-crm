@@ -1,10 +1,5 @@
 import { useMemo } from "react";
-import {
-  type Identifier,
-  useGetList,
-  useTimeout,
-  useTranslate,
-} from "ra-core";
+import { type Identifier, useGetList, useTimeout, useTranslate } from "ra-core";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { TaskListFilter } from "./TasksListFilter";
@@ -34,17 +29,14 @@ export const TasksListByDueDate = ({
   const isMobile = useIsMobile();
   const translate = useTranslate();
 
-  const { data: tasks, isPending } = useGetList(
-    "tasks",
-    {
-      pagination: { page: 1, perPage: 1000 },
-      sort: { field: "due_date", order: "ASC" },
-      // Without a contact this is the shop's list: automatic tasks have no
-      // owner, so filtering by the signed-in person hid most of them (Home
-      // counts all of them, so the two pages disagreed)
-      filter: filterByContact != null ? { contact_id: filterByContact } : {},
-    },
-  );
+  const { data: tasks, isPending } = useGetList("tasks", {
+    pagination: { page: 1, perPage: 1000 },
+    sort: { field: "due_date", order: "ASC" },
+    // Without a contact this is the shop's list: automatic tasks have no
+    // owner, so filtering by the signed-in person hid most of them (Home
+    // counts all of them, so the two pages disagreed)
+    filter: filterByContact != null ? { contact_id: filterByContact } : {},
+  });
 
   const showContact = filterByContact == null;
 

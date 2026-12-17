@@ -1,7 +1,7 @@
 import { CalendarCheck } from "lucide-react";
 import { useGetIdentity } from "ra-core";
-import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router";
+import { type ReactNode, useMemo } from "react";
+import { Link } from "react-router";
 import { Card } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -39,6 +39,7 @@ import {
 import { ShopFloorSummary } from "../shopfloor/ShopFloorSummary";
 import { PipelineSnapshot } from "./PipelineSnapshot";
 import { RevenueCard } from "./RevenueCard";
+import { useSitePeriod } from "../site/useSiteData";
 import { useOperationsData, useRunAutomations } from "./useOperationsData";
 
 const PERIODS: Array<{
@@ -73,30 +74,20 @@ const PERIODS: Array<{
   },
 ];
 
-const usePeriod = (): [Period, (p: Period) => void] => {
-  const [params, setParams] = useSearchParams();
-  const value = params.get("period");
-  const period: Period =
-    value === "today" || value === "week" || value === "month"
-      ? value
-      : "month";
-  const setPeriod = (p: Period) => {
-    const next = new URLSearchParams(params);
-    next.set("period", p);
-    setParams(next, { replace: true });
-  };
-  return [period, setPeriod];
-};
-
 /** Home screen: the shop's numbers, today's schedule and what needs doing. */
 export const CommandCenter = ({
   variant = "desktop",
+  children,
 }: {
   variant?: "desktop" | "phone";
+  /** Shown under the greeting, above the graphs. */
+  children?: ReactNode;
 }) => {
   useRunAutomations();
   const { identity } = useGetIdentity();
-  const [period, setPeriod] = usePeriod();
+  // Shared with the service pages, so the choice follows from page to page
+  const { period: chosen, setPeriod } = useSitePeriod();
+  const period = chosen.value;
   const data = useOperationsData(period);
   const { now, range, previous } = data;
   const todayKey = shopDayKey(now);
@@ -424,6 +415,7 @@ export const CommandCenter = ({
     return (
       <div className="flex flex-col gap-4 mt-1">
         {headerBlock}
+        {children}
         {revenueCard}
         {goalsCard}
         <Reveal>{attentionCard}</Reveal>
@@ -443,6 +435,7 @@ export const CommandCenter = ({
   return (
     <div className="flex flex-col gap-4 mt-1">
       {headerBlock}
+      {children}
       {/* One grid, three rows. Each rail cell (right) shares a row with a block
           on the left and stretches to the row's height, so the bottoms line up
           and nothing leaves a hole. Below xl the rail drops above the numbers

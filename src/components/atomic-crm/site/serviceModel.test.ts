@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Appointment, Deal, Order } from "../types";
 import {
   openJobs,
+  ordersByWeekday,
   serviceFigures,
   serviceOf,
   serviceSales,
@@ -113,7 +114,7 @@ describe("topSellers", () => {
       order(3, [["De-Luxx detail", 300]]),
     ]);
 
-    expect(topSellers(sales, "detailing", DECEMBER)).toEqual([
+    expect(topSellers(sales, ["detailing"], DECEMBER)).toEqual([
       { name: "Standard detail", amount: 400, units: 2 },
       { name: "De-Luxx detail", amount: 300, units: 1 },
     ]);
@@ -175,5 +176,28 @@ describe("openJobs", () => {
     );
 
     expect(found.map((d) => d.id)).toEqual([1]);
+  });
+});
+
+describe("ordersByWeekday", () => {
+  it("counts each order once on its shop day and hides a quiet weekend", () => {
+    const sales = serviceSales([
+      order(1, [
+        ["De-Luxx detail", 400],
+        ["Headlight Restoration", 100],
+      ]),
+      // 1 a.m. Friday in London is still Thursday in Fort St. John
+      order(2, [["De-Luxx detail", 400]], {
+        ordered_at: "2026-12-11T01:00:00Z",
+      }),
+    ]);
+
+    expect(ordersByWeekday(sales, "detailing")).toEqual([
+      { day: "Mon", orders: 0 },
+      { day: "Tue", orders: 0 },
+      { day: "Wed", orders: 0 },
+      { day: "Thu", orders: 2 },
+      { day: "Fri", orders: 0 },
+    ]);
   });
 });

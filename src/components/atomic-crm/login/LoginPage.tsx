@@ -8,6 +8,8 @@ import { Notification } from "@/components/admin/notification";
 import { useConfigurationContext } from "@/components/atomic-crm/root/ConfigurationContext.tsx";
 // The shop's lockup (mark + LUXX AUTOMOTIVE BOUTIQUE INC.), not a text label
 import wordmark from "../root/logos/the_lab_logo_white.png";
+import { photoUrl } from "../site/services";
+import { useDarkOnly } from "../site/useDarkOnly";
 import { SSOAuthButton } from "./SSOAuthButton";
 import {
   disableEmailPasswordAuthentication,
@@ -25,6 +27,7 @@ import {
  */
 export const LoginPage = (props: { redirectTo?: string }) => {
   const { darkModeLogo, title } = useConfigurationContext();
+  useDarkOnly();
   const { redirectTo } = props;
   const [loading, setLoading] = useState(false);
   const hasDisplayedRecoveryNotification = useRef(false);
@@ -101,9 +104,14 @@ export const LoginPage = (props: { redirectTo?: string }) => {
         {/* The shop's ink, with the lockup large enough to read: the mark alone
             at 40px was a hairline, and the app name was printed beside it. */}
         <div className="relative hidden h-full flex-col justify-between overflow-hidden bg-[var(--lab-bg)] p-10 text-white lg:flex">
+          <img
+            src={photoUrl("HERO-IMAGE.jpg")}
+            alt=""
+            className="absolute inset-0 size-full object-cover"
+          />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-40 -top-40 size-[32rem] rounded-full bg-[var(--lab-blue)]/25 blur-[130px]"
+            className="absolute inset-0 bg-gradient-to-t from-[var(--lab-bg)] to-[var(--lab-bg)]/50"
           />
           <img
             src={wordmark}
@@ -111,11 +119,14 @@ export const LoginPage = (props: { redirectTo?: string }) => {
             className="relative z-20 h-16 w-auto self-start"
           />
           <div className="relative z-20 space-y-3">
-            <p className="max-w-xs text-2xl font-semibold leading-snug">
-              The shop, in one place.
+            <p className="font-display text-7xl font-extrabold uppercase leading-[0.9]">
+              Step into
+              <br />
+              <span className="text-[var(--lab-blue-text)]">THE LAB.</span>
             </p>
-            <p className="max-w-xs text-sm text-white/55">
-              Bookings, customers, jobs and money — from drop-off to pickup.
+            <p className="max-w-sm text-base text-white/80">
+              Orders, bookings, customers and numbers, for Eric and Christine's
+              side of the counter.
             </p>
           </div>
         </div>

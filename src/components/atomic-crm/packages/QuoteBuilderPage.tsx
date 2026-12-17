@@ -418,11 +418,7 @@ const Shell = ({
 }) =>
   isMobile ? (
     <>
-      <MobileHeader
-        back={{ to: back, label: "Back" }}
-        title={title}
-        hideCreate
-      />
+      <MobileHeader back={{ to: back, label: "Back" }} title={title} />
       <MobileContent>{children}</MobileContent>
     </>
   ) : (

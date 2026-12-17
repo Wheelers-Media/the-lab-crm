@@ -4,7 +4,7 @@ import type { Identifier } from "ra-core";
 
 import { isSale, NOT_A_PRODUCT, OPEN_STAGES } from "../operations/metrics";
 import { lineRevenueKind } from "../operations/serviceKinds";
-import { type DateRange, inRange } from "../operations/shopTime";
+import { type DateRange, inRange, shopDayKey } from "../operations/shopTime";
 import { sectionOf } from "../packages/catalogSections";
 import { cleanPurchaseName } from "../shop/purchasesModel";
 import type { Appointment, Deal, Order } from "../types";
@@ -151,12 +151,12 @@ export interface TopSeller {
 /** What sold, biggest first. */
 export const topSellers = (
   sales: ServiceSale[],
-  service: ServiceId,
+  services: ServiceId[],
   range: DateRange,
   limit = 6,
 ): TopSeller[] => {
   const rows = sales
-    .filter((s) => s.service === service && inRange(s.at, range))
+    .filter((s) => services.includes(s.service) && inRange(s.at, range))
     .reduce((byName, sale) => {
       const key = sale.name.toLowerCase();
       const row = byName.get(key) ?? { name: sale.name, amount: 0, units: 0 };
@@ -166,7 +166,10 @@ export const topSellers = (
         units: row.units + sale.units,
       });
     }, new Map<string, TopSeller>());
-  return [...rows.values()].sort((a, b) => b.amount - a.amount).slice(0, limit);
+  return [...rows.values()]
+    .filter((row) => row.amount > 0)
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, limit);
 };
 
 /** Bookings from now on for one page, soonest first. */
@@ -196,3 +199,25 @@ export const openJobs = (deals: Deal[], categories: string[]): Deal[] =>
         !d.archived_at,
     )
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** Orders per weekday, Monday first; weekend days only when something sold. */
+export const ordersByWeekday = (
+  sales: ServiceSale[],
+  service: ServiceId,
+): Array<{ day: string; orders: number }> => {
+  const ordersOn = (weekday: number) =>
+    new Set(
+      sales
+        .filter(
+          (s) =>
+            s.service === service &&
+            new Date(`${shopDayKey(s.at)}T12:00:00Z`).getUTCDay() === weekday,
+        )
+        .map((s) => s.orderId),
+    ).size;
+  return [1, 2, 3, 4, 5, 6, 0]
+    .map((weekday) => ({ day: WEEKDAYS[weekday], orders: ordersOn(weekday) }))
+    .filter((row, i) => i < 5 || row.orders > 0);
+};

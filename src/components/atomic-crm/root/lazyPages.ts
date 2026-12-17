@@ -64,7 +64,6 @@ export const ProductShow = page(
 
 /** Route paths, kept here so the routes need no import of the pages. */
 export const PAGE_PATHS = {
-  overview: "/overview",
   numbers: "/numbers",
   calendar: "/calendar",
   shopFloor: "/shop-floor",

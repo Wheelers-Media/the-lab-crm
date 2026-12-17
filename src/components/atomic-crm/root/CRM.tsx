@@ -17,8 +17,6 @@ import { OAuthConsentPage } from "@/components/supabase/oauth-consent-page";
 
 import companies from "../companies";
 import contacts from "../contacts";
-import { Dashboard } from "../dashboard/Dashboard";
-import { MobileDashboard } from "../dashboard/MobileDashboard";
 import deals from "../deals";
 import { Layout } from "../layout/Layout";
 import { MobileLayout } from "../layout/MobileLayout";
@@ -285,7 +283,6 @@ const DesktopAdmin = (
         <Route path={PAGE_PATHS.reviews} element={<ReviewQueuePage />} />
         <Route path={PAGE_PATHS.numbers} element={<NumbersPage />} />
         <Route path={PAGE_PATHS.quoteBuilder} element={<QuoteBuilderPage />} />
-        <Route path={PAGE_PATHS.overview} element={<Dashboard />} />
         {siteRoutes}
       </CustomRoutes>
       <Resource name="deals" {...deals} />
@@ -363,7 +360,6 @@ const MobileAdmin = (
             path={PAGE_PATHS.quoteBuilder}
             element={<QuoteBuilderPage />}
           />
-          <Route path={PAGE_PATHS.overview} element={<MobileDashboard />} />
           {siteRoutes}
           <Route
             path={PAGE_PATHS.calendar}

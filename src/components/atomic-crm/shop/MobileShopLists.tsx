@@ -3,7 +3,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Card } from "@/components/ui/card";
 
-import { MobileFilterChip, MobileListPage } from "../layout/MobileListPage";
+import {
+  MobileFilterChip,
+  MobileListPage,
+  MobileSearch,
+} from "../layout/MobileListPage";
 import { ActionRow } from "../misc/ActionRow";
 import type { Order, ShopifyCheckout } from "../types";
 import { BIG_CART_THRESHOLD, CartFollowUp } from "./CheckoutList";
@@ -91,12 +95,15 @@ export const MobileOrderList = () => (
     sort={{ field: "ordered_at", order: "DESC" }}
     empty="No Shopify orders yet."
     toolbar={
-      <div className="ios-chips">
-        <MobileFilterChip label="Deposits" value={{ is_deposit: true }} />
-        <MobileFilterChip
-          label="No customer linked"
-          value={{ "contact_id@is": null }}
-        />
+      <div className="flex flex-col gap-3">
+        <MobileSearch placeholder="Order number or customer" />
+        <div className="ios-chips">
+          <MobileFilterChip label="Deposits" value={{ is_deposit: true }} />
+          <MobileFilterChip
+            label="No customer linked"
+            value={{ "contact_id@is": null }}
+          />
+        </div>
       </div>
     }
     renderItem={(order) => <OrderCard order={order} />}
