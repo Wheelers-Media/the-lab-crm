@@ -44,8 +44,8 @@ import {
   trafficTotals,
   trafficTrend,
 } from "./trafficModel";
-import { DonutChart } from "../operations/DonutChart";
-import { sourceKindSlices } from "./donutSlices";
+import { Counter } from "../site/Counter";
+import { RankBars } from "../site/RankBars";
 import { TrendChart } from "./TrendChart";
 import type { Column } from "./widgets";
 import { Delta, SectionCard, StatTable } from "./widgets";
@@ -390,39 +390,41 @@ export const TrafficSection = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
             <SectionCard
               title="Path to a purchase"
-              hint="Each step against all sessions. A visit can go straight to checkout, so a step can be bigger than the one above. Tap a step to chart it."
+              hint="Tap a step to chart it. A visit can go straight to checkout, so a step can be bigger than the one before."
             >
-              <ul className="flex flex-col gap-1">
-                {funnel.map((step) => (
-                  <li key={step.key}>
-                    <button
-                      type="button"
-                      onClick={() => onMetric(step.key)}
-                      aria-pressed={metric === step.key}
-                      className="w-full rounded-md px-1 py-1.5 text-left hover:bg-muted"
-                    >
-                      <span className="flex items-baseline justify-between gap-2 text-sm">
-                        <span
-                          className={metric === step.key ? "font-medium" : ""}
-                        >
-                          {step.label}
+              <ol className="lab-funnel">
+                {funnel.map((step, i) => {
+                  const before = funnel[i - 1];
+                  const kept =
+                    before && before.count
+                      ? Math.round((step.count / before.count) * 100)
+                      : null;
+                  return (
+                    <li key={step.key}>
+                      <button
+                        type="button"
+                        onClick={() => onMetric(step.key)}
+                        aria-pressed={metric === step.key}
+                      >
+                        <span className="lab-funnel-l">{step.label}</span>
+                        <b>
+                          <Counter text={count(step.count)} />
+                        </b>
+                        <span className="lab-funnel-s">
+                          {kept == null
+                            ? "every session"
+                            : `${kept}% of the step before`}
                         </span>
-                        <span className="lab-num text-muted-foreground">
-                          {count(step.count)}, {percentText(step.share)}
-                        </span>
-                      </span>
-                      <span className="mt-1 block h-2 rounded-full bg-muted">
-                        <span
-                          className="block h-2 rounded-full bg-primary"
+                        <i
                           style={{
-                            width: `${Math.min(100, step.share ?? 0)}%`,
+                            height: `${Math.max(2, Math.min(100, step.share ?? 0))}%`,
                           }}
                         />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
             </SectionCard>
             <SectionCard
               title="By device"
@@ -442,12 +444,18 @@ export const TrafficSection = ({
 
           <SectionCard
             title="Where visitors come from"
-            hint="Tap a row to filter the traffic section to that source. thelabfsj.ca is visits that came from the website."
+            hint="Tap a source to see only its visits. thelabfsj.ca means a visit that came from the website."
           >
-            <DonutChart
-              centreLabel="sessions"
-              format={(n) => n.toLocaleString("en-CA")}
-              slices={sourceKindSlices(data.sources)}
+            <RankBars
+              empty="No visits in this period."
+              rows={data.sources.slice(0, 6).map((r) => ({
+                key: r.key,
+                label: r.label,
+                value: r.sessions,
+                figure: count(r.sessions),
+                note: `${r.kind}, ${count(r.completed)} bought`,
+                onPick: () => onSource(r.key),
+              }))}
             />
             <StatTable
               rows={data.sources}

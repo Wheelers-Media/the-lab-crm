@@ -1,5 +1,4 @@
 import { useTranslate } from "ra-core";
-import { Card } from "@/components/ui/card";
 
 import { AddTask } from "./AddTask";
 import { TasksListContent } from "./TasksListContent";
@@ -17,11 +16,9 @@ export const TasksPage = () => {
         <h1 className="text-2xl font-display uppercase tracking-wide">
           {translate("resources.tasks.name", { smart_count: 2 })}
         </h1>
-        <AddTask display="icon" selectContact />
+        <AddTask selectContact />
       </div>
-      <Card className="p-4">
-        <TasksListContent columns />
-      </Card>
+      <TasksListContent columns />
     </div>
   );
 };

@@ -6,5 +6,7 @@ import type { SiteLink } from "./siteNav";
 export const useOpenIntake = () => {
   const [, setStage] = useStore<string>("deals.mobile.stage");
   return ({ label }: Pick<SiteLink, "label">) =>
-    label === "Intake" ? () => setStage("intake") : undefined;
+    label === "Intake" || label === "Jobs"
+      ? () => setStage("intake")
+      : undefined;
 };

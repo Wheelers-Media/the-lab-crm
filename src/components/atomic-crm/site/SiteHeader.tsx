@@ -1,25 +1,19 @@
+import { ListTodo, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 
+import { ActionSheet } from "../misc/ActionSheet";
+import { AccountMenu } from "./AccountMenu";
 import { Count } from "./Count";
 import { type CreateKind, useCreate } from "./createContext";
-import { BOUTIQUE, PARTS, photoUrl } from "./services";
-import { Plus } from "lucide-react";
-import { ActionSheet } from "../misc/ActionSheet";
+import { photoUrl } from "./services";
 import { SearchIcon } from "./siteIcons";
-import { useIsTabbed } from "./useIsTabbed";
-import { NavMenu, ServicePanel, ToolPanel } from "./SiteMenus";
-import {
-  ABOUT_LINKS,
-  CONTACT_LINKS,
-  isCurrent,
-  navGroupOf,
-  QUICK_LINKS,
-} from "./siteNav";
+import { NavMenu, NumbersPanel, PageLinks } from "./SiteMenus";
+import { isCurrent, NAV, navGroupOf } from "./siteNav";
 import { SiteSearch } from "./SiteSearch";
 import { useHeaderMotion } from "./useHeaderMotion";
+import { useIsTabbed } from "./useIsTabbed";
 import { useNavMenus } from "./useNavMenus";
-import { useOpenIntake } from "./useOpenIntake";
 import { useQuickCounts } from "./useQuickCounts";
 
 const NEW: Array<{ kind: CreateKind; label: string }> = [
@@ -30,7 +24,7 @@ const NEW: Array<{ kind: CreateKind; label: string }> = [
   { kind: "note", label: "Note" },
 ];
 
-/** The website's header from the owner's side: one bar, everything in it. */
+/** One bar: the five places the shop works in, then the tools. */
 export const SiteHeader = () => {
   const { pathname } = useLocation();
   const isTabbed = useIsTabbed();
@@ -38,7 +32,6 @@ export const SiteHeader = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const counts = useQuickCounts();
-  const onIntake = useOpenIntake();
   const create = useCreate();
   const group = navGroupOf(pathname);
   const { menu, close } = useNavMenus();
@@ -58,80 +51,32 @@ export const SiteHeader = () => {
             />
           </Link>
           <nav className="site-nav" aria-label="Primary">
-            <NavMenu
-              id="boutique"
-              label="The Boutique"
-              current={group === "boutique"}
-              state={menu("boutique")}
-            >
-              <ServicePanel
-                to="/boutique"
-                title="The Boutique"
-                services={BOUTIQUE}
-                onPick={close}
-              />
-            </NavMenu>
-            <NavMenu
-              id="store"
-              label="The Performance Shop"
-              current={group === "store"}
-              state={menu("store")}
-            >
-              <ServicePanel
-                to="/store"
-                title="The Performance Shop"
-                services={PARTS}
-                onPick={close}
-              />
-            </NavMenu>
-            <Link
-              className="site-nav-link"
-              to="/gridiron"
-              aria-current={group === "gridiron" ? "page" : undefined}
-            >
-              Gridiron
-            </Link>
-            <NavMenu
-              id="about"
-              label="About"
-              current={group === "about"}
-              state={menu("about")}
-            >
-              <ToolPanel
-                account
-                links={ABOUT_LINKS}
+            {NAV.map((g) => (
+              <NavMenu
+                key={g.id}
+                group={g}
+                current={group === g.id}
                 counts={counts}
-                onPick={close}
-              />
-            </NavMenu>
-            <NavMenu
-              id="contact"
-              label="Contact"
-              current={group === "contact"}
-              state={menu("contact")}
-            >
-              <ToolPanel links={CONTACT_LINKS} counts={counts} onPick={close} />
-            </NavMenu>
+                state={menu(g.id)}
+              >
+                {g.id === "numbers" ? (
+                  <NumbersPanel group={g} counts={counts} onPick={close} />
+                ) : (
+                  <PageLinks links={g.links} counts={counts} onPick={close} />
+                )}
+              </NavMenu>
+            ))}
           </nav>
           <div className="site-actions">
-            <nav className="lab-daily" aria-label="Most used">
-              {QUICK_LINKS.map((link) => {
-                const { to, label, Icon, count } = link;
-                return (
-                  <Link
-                    key={label}
-                    to={to}
-                    title={label}
-                    onClick={onIntake(link)}
-                    aria-current={isCurrent(to, pathname) ? "page" : undefined}
-                  >
-                    {Icon ? <Icon aria-hidden="true" /> : null}
-                    <span>{label}</span>
-                    <Count value={counts[count]} />
-                  </Link>
-                );
-              })}
-            </nav>
+            <Link
+              to="/tasks"
+              className="site-icon lab-tasks"
+              aria-label={`Tasks, ${counts.tasks ?? 0} due`}
+              aria-current={isCurrent("/tasks", pathname) ? "page" : undefined}
+            >
+              <ListTodo aria-hidden="true" />
+              <Count value={counts.tasks} />
+            </Link>
             <button
               type="button"
               className="site-icon"
@@ -150,34 +95,37 @@ export const SiteHeader = () => {
                 <Plus aria-hidden="true" />
               </button>
             ) : (
-              <div className="lab-add" data-nav-menu>
-                <button
-                  type="button"
-                  id="nav-add"
-                  className="site-book"
-                  aria-expanded={add.isOpen}
-                  aria-controls="panel-add"
-                  onClick={add.onToggle}
-                >
-                  Add new
-                </button>
-                {add.isOpen ? (
-                  <div id="panel-add" className="lab-add-menu">
-                    {NEW.map(({ kind, label }) => (
-                      <button
-                        key={kind}
-                        type="button"
-                        onClick={() => {
-                          close();
-                          create(kind);
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
+              <>
+                <div className="lab-add" data-nav-menu>
+                  <button
+                    type="button"
+                    id="nav-add"
+                    className="site-book"
+                    aria-expanded={add.isOpen}
+                    aria-controls="panel-add"
+                    onClick={add.onToggle}
+                  >
+                    Add new
+                  </button>
+                  {add.isOpen ? (
+                    <div id="panel-add" className="lab-add-menu">
+                      {NEW.map(({ kind, label }) => (
+                        <button
+                          key={kind}
+                          type="button"
+                          onClick={() => {
+                            close();
+                            create(kind);
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                <AccountMenu state={menu("account")} onPick={close} />
+              </>
             )}
           </div>
         </div>

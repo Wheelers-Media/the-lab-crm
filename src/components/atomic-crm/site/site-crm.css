@@ -125,15 +125,16 @@ html {
   .lab-slider .lab-page .promo[aria-hidden="true"] {
     min-height: clamp(320px, 42vh, 420px);
   }
+  /* The slide's words line up with the logo and the page below */
   .lab-slider .promo .promo-body {
     padding: 28px 0 76px;
-    margin-left: 24px;
+    margin-left: max(24px, calc((100vw - 120rem) / 2 + 24px));
   }
   .lab-slider .promo .promo-title {
     font-size: clamp(44px, 4.4vw, 68px);
   }
   .lab-slider .promo .promo-nav {
-    padding-inline: 24px;
+    padding-inline: max(24px, calc((100vw - 120rem) / 2 + 24px));
     bottom: 14px;
   }
   .lab-slider .promo .promo-ghost {

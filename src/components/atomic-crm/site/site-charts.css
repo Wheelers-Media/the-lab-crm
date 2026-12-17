@@ -155,7 +155,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lab-map span {
+.lab-map a > span {
   flex: none;
   font-size: clamp(13px, 5cqw, 22px);
   font-weight: 600;
@@ -183,9 +183,12 @@
 }
 .lab-map-rest {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 4px 32px;
-  margin-top: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0 40px;
+  margin-top: 20px;
+}
+.lab-map-rest li {
+  border-bottom: 1px solid var(--lab-rule);
 }
 .lab-map-rest a {
   display: flex;
@@ -203,7 +206,11 @@
 .lab-map-rest b {
   color: var(--lab-text);
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 26px;
+}
+.lab-map-rest a {
+  align-items: center;
+  min-height: 56px;
 }
 
 /* ── The Pulse ── */
@@ -278,7 +285,7 @@
   line-height: 1;
   white-space: nowrap;
 }
-.lab-towers span {
+.lab-towers li > span {
   flex: none;
   min-height: 42px;
   padding-top: 8px;
@@ -323,7 +330,7 @@
   inset: 0 auto 0 0;
   background: #1c3f99;
 }
-.lab-board span {
+.lab-board :is(li, a) > span {
   position: relative;
   min-width: 0;
   padding: 8px 0 8px 14px;
@@ -394,4 +401,265 @@
   .lab-nav-btn svg {
     transition: none;
   }
+}
+
+/* Rows that act: the whole bar is the button */
+.lab-board button {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: 60px;
+  color: var(--lab-text);
+  text-align: left;
+  cursor: pointer;
+}
+.lab-board button > span {
+  position: relative;
+  min-width: 0;
+  padding: 8px 0 8px 14px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-board button:hover i {
+  filter: brightness(1.25);
+}
+
+/* Path to a purchase: four steps, each with its count up top */
+.lab-funnel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  height: 300px;
+}
+.lab-funnel button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--lab-text);
+  text-align: left;
+  cursor: pointer;
+}
+.lab-funnel button[aria-pressed="true"] {
+  outline: 2px solid var(--lab-blue-text);
+}
+.lab-funnel i {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--lab-blue);
+  opacity: 0.85;
+}
+.lab-funnel-l,
+.lab-funnel b,
+.lab-funnel-s {
+  position: relative;
+  z-index: 1;
+}
+.lab-funnel-l {
+  font-size: 15px;
+  font-weight: 600;
+}
+.lab-funnel b {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 3.6vw, 64px);
+  font-weight: 800;
+  line-height: 0.9;
+}
+.lab-funnel-s {
+  margin-top: 6px;
+  color: #c9ced6;
+  font-size: 14px;
+}
+@media (max-width: 639px) {
+  .lab-funnel {
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+  }
+  .lab-funnel button {
+    min-height: 150px;
+  }
+}
+
+/* Customers: one row per person, the facts in columns */
+.lab-people-head,
+.lab-person-link {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1.6fr)
+    72px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.lab-people-head {
+  grid-template-columns:
+    44px minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1.6fr)
+    72px minmax(0, 1fr);
+  padding: 0 16px 10px 8px;
+  border-bottom: 1px solid var(--lab-rule);
+  color: #9aa0aa;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab-person {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  padding: 0 16px 0 8px;
+  border-bottom: 1px solid var(--lab-rule);
+  transition: background-color 150ms;
+}
+.lab-person:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+.lab-person-check {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  cursor: pointer;
+}
+.lab-person-link {
+  min-height: 72px;
+  color: var(--lab-text);
+  text-decoration: none;
+}
+.lab-person-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.lab-person-who b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.lab-person-who em {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(255 138 31 / 0.16);
+  color: #ffb067;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.lab-person-who small {
+  display: block;
+  overflow: hidden;
+  color: #9aa0aa;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-person-status [class*="text-xs"] {
+  color: #dadde2;
+  font-size: 15px;
+}
+.lab-person-tags {
+  min-width: 0;
+  overflow: hidden;
+}
+.lab-person-n {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+}
+.lab-person-n i {
+  color: #6f747e;
+  font-family: var(--font-body, inherit);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+}
+.lab-person-seen {
+  color: #c9ced6;
+  font-size: 15px;
+  text-align: right;
+}
+.lab-people-head > :last-child {
+  text-align: right;
+}
+
+/* Filters as chips you tap, in plain case */
+.site-tools .ios-filter-category > h3 {
+  color: #9aa0aa;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+}
+.site-tools .ios-filter-category > div {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 0;
+}
+.site-tools .ios-filter-category button {
+  width: auto !important;
+  height: 36px !important;
+  padding: 0 14px;
+  border: 1px solid #34373d;
+  border-radius: 999px;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.site-tools .ios-filter-category button[data-variant="secondary"] {
+  border-color: var(--lab-blue);
+  background: var(--lab-blue);
+  color: #fff;
+}
+
+/* Tasks: the days as columns, each with how many are in it */
+.lab-task-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.lab-task-group {
+  padding: 16px;
+  border-top: 3px solid var(--lab-rule);
+  border-radius: 4px;
+  background: var(--lab-card);
+}
+.lab-task-group[data-overdue] {
+  border-top-color: var(--lab-neg);
+}
+.lab-task-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.lab-task-head span {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.lab-task-head b {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+.lab-task-group[data-overdue] .lab-task-head b {
+  color: #ff8e91;
 }

@@ -40,14 +40,18 @@ describe("axisSteps", () => {
 describe("the website's menu", () => {
   it.each([
     ["/", null],
-    ["/boutique/detailing", "boutique"],
-    ["/diesel", "store"],
-    ["/gridiron", "gridiron"],
-    ["/orders/12/show", null],
-    ["/companies/3/show", "contact"],
-    ["/contacts/4/show", "contact"],
-    ["/numbers", "about"],
-    ["/settings", "about"],
+    ["/boutique/detailing", "numbers"],
+    ["/diesel", "numbers"],
+    ["/gridiron", "numbers"],
+    ["/orders/12/show", "orders"],
+    ["/shopify_checkouts", "orders"],
+    ["/companies/3/show", "customers"],
+    ["/contacts/4/show", "customers"],
+    ["/deals/9/show", "jobs"],
+    ["/tasks", "jobs"],
+    ["/shop-floor", "calendar"],
+    ["/numbers", "numbers"],
+    ["/settings", null],
   ])("lights up the right item on %s", (path, group) => {
     expect(navGroupOf(path)).toBe(group);
   });

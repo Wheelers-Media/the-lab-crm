@@ -80,13 +80,28 @@ export const ContactListContent = () => {
     return null;
   }
 
+  // The same name twice is usually one person entered twice: say so
+  const sameName = contacts.reduce(
+    (map, c) => map.set(fullName(c), (map.get(fullName(c)) ?? 0) + 1),
+    new Map<string, number>(),
+  );
+
   return (
-    <div className="md:divide-y">
+    <div className="lab-people">
+      <div className="lab-people-head" aria-hidden="true">
+        <span />
+        <span>Customer</span>
+        <span>Status</span>
+        <span>Tags</span>
+        <span>Tasks</span>
+        <span>Last seen</span>
+      </div>
       {contacts.map((contact) => (
         <RecordContextProvider key={contact.id} value={contact}>
           <ContactItemContent
             contact={contact}
             handleToggleItem={handleToggleItem}
+            twins={(sameName.get(fullName(contact)) ?? 1) - 1}
           />
         </RecordContextProvider>
       ))}
@@ -102,14 +117,19 @@ export const ContactListContent = () => {
   );
 };
 
+const fullName = (c: Contact) =>
+  `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim().toLowerCase();
+
 const ContactItemContent = ({
   contact,
   handleToggleItem,
+  twins,
 }: {
   contact: Contact;
   handleToggleItem: (id: Identifier, event: MouseEvent) => void;
+  /** Other customers on this page with the same name. */
+  twins: number;
 }) => {
-  const translate = useTranslate();
   const [locale = "en"] = useLocaleState();
   const { selectedIds } = useListContext<Contact>();
   const lastActivity = contact.last_seen
@@ -117,33 +137,35 @@ const ContactItemContent = ({
     : null;
 
   return (
-    <div className="flex flex-row items-center pl-2 pr-4 py-2 hover:bg-muted transition-colors first:rounded-t-xl last:rounded-b-xl">
+    <div className="lab-person">
       <div
-        className="px-4 py-3 flex items-center cursor-pointer"
+        className="lab-person-check"
         onClick={(e) => handleToggleItem(contact.id, e)}
       >
         <Checkbox
           className="cursor-pointer"
           checked={selectedIds.includes(contact.id)}
+          aria-label={`Select ${contact.first_name} ${contact.last_name ?? ""}`}
         />
       </div>
-      <Link
-        to={`/contacts/${contact.id}/show`}
-        className="flex-1 flex flex-row gap-4 items-center"
-      >
-        <Avatar />
-        <div className="flex-1 min-w-0">
-          <div className="font-medium">
-            {`${contact.first_name} ${contact.last_name ?? ""}`}
-          </div>
-          {contact.vehicle_label ||
-          contact.company_id != null ||
-          contact.nb_tasks ? (
-            <div className="text-sm text-muted-foreground">
-              {contact.vehicle_label
-                ? `${contact.vehicle_label}${contact.company_id != null ? " · " : ""}`
+      <Link to={`/contacts/${contact.id}/show`} className="lab-person-link">
+        <span className="lab-person-who">
+          <Avatar />
+          <span className="min-w-0">
+            <b>
+              {`${contact.first_name} ${contact.last_name ?? ""}`}
+              {twins ? (
+                <em title="Open both and merge them if they are one person">
+                  Possible duplicate
+                </em>
+              ) : null}
+            </b>
+            <small>
+              {contact.vehicle_label ?? null}
+              {contact.vehicle_label && contact.company_id != null
+                ? ", "
                 : null}
-              {contact.company_id != null && (
+              {contact.company_id != null ? (
                 <ReferenceField
                   source="company_id"
                   reference="companies"
@@ -151,30 +173,25 @@ const ContactItemContent = ({
                 >
                   <TextField source="name" />
                 </ReferenceField>
-              )}
-              {contact.nb_tasks
-                ? ` - ${translate("crm.common.task_count", {
-                    smart_count: contact.nb_tasks,
-                  })}`
-                : ""}
-              &nbsp;&nbsp;
-              <TagsList />
-            </div>
-          ) : null}
-        </div>
-        {contact.last_seen && (
-          <div className="text-right ml-4">
-            <div
-              className="text-sm text-muted-foreground"
-              title={contact.last_seen}
-            >
-              {translate("crm.common.last_activity_with_date", {
-                date: lastActivity,
-              })}{" "}
-              <Status status={contact.status} />
-            </div>
-          </div>
-        )}
+              ) : null}
+              {!contact.vehicle_label && contact.company_id == null
+                ? "No vehicle yet"
+                : null}
+            </small>
+          </span>
+        </span>
+        <span className="lab-person-status">
+          <Status status={contact.status} withLabel />
+        </span>
+        <span className="lab-person-tags">
+          <TagsList />
+        </span>
+        <span className="lab-person-n">
+          {contact.nb_tasks ? contact.nb_tasks : <i>None</i>}
+        </span>
+        <span className="lab-person-seen" title={contact.last_seen}>
+          {lastActivity ?? "Never"}
+        </span>
       </Link>
     </div>
   );

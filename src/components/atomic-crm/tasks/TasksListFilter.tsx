@@ -12,6 +12,8 @@ type TaskListProps = {
   title: string;
   showContact?: boolean;
   isMobile: boolean;
+  /** Late: the group says so in red. */
+  overdue?: boolean;
 };
 
 export const TaskListFilter = ({
@@ -19,6 +21,7 @@ export const TaskListFilter = ({
   title,
   showContact,
   isMobile,
+  overdue,
 }: TaskListProps) => {
   const translate = useTranslate();
   const listContext = useList({
@@ -32,10 +35,11 @@ export const TaskListFilter = ({
   if (!tasks?.length || !total) return null;
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-2">
-        {title}
-      </p>
+    <section className="lab-task-group" data-overdue={overdue ? "" : undefined}>
+      <h2 className="lab-task-head">
+        <span>{title}</span>
+        <b>{total}</b>
+      </h2>
       <ResourceContextProvider value="tasks">
         <ListContextProvider value={listContext}>
           <TasksIterator showContact={showContact} />
@@ -55,6 +59,6 @@ export const TaskListFilter = ({
           </a>
         </div>
       )}
-    </div>
+    </section>
   );
 };

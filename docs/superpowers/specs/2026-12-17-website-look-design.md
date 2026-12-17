@@ -50,3 +50,16 @@ Agreed with Nathan on 2026-12-17, after a first preview.
 - Sales are sorted by one ordered list of words built from every line the shop
   has sold (`site/serviceRules.ts`): Gridiron before lighting, headlight bulbs
   as lighting, restorations as detailing. Google searches count on one page.
+
+## Fourth pass: the bar named for the work
+
+- Top bar: Calendar, Jobs, Orders, Customers, Numbers, each with its count; a
+  click on the name opens the page, the arrow or a rest on it opens the rest.
+  Tasks, search, Add new and the account menu on the right. "About" and
+  "Contact" are gone: website words that did not say what was inside.
+- The Boutique and The Performance Shop live inside Numbers, as two columns of
+  sales by service. Phone tabs follow the bar: Home, Calendar, Jobs, Orders, More.
+- Customers: one row per person with vehicle, status, tags, open tasks and last
+  seen, and a "Possible duplicate" mark when a name appears twice. Filters are
+  chips. Tasks: each day is a column with its count. Traffic: the purchase path
+  as four steps with big counts, visitor sources as a leaderboard.

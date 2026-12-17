@@ -9,6 +9,8 @@ export interface RankRow {
   /** Quieter, under the name: "2 sold". */
   note?: string;
   to?: string;
+  /** Instead of a link: what a tap on the row does. */
+  onPick?: () => void;
 }
 
 /**
@@ -26,7 +28,7 @@ export const RankBars = ({
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <ol className="lab-board">
-      {rows.map(({ key, label, value, figure, note, to }) => {
+      {rows.map(({ key, label, value, figure, note, to, onPick }) => {
         const body = (
           <>
             <i style={{ width: `${(value / max) * 100}%` }} />
@@ -39,7 +41,19 @@ export const RankBars = ({
             </b>
           </>
         );
-        return <li key={key}>{to ? <Link to={to}>{body}</Link> : body}</li>;
+        return (
+          <li key={key}>
+            {to ? (
+              <Link to={to}>{body}</Link>
+            ) : onPick ? (
+              <button type="button" onClick={onPick}>
+                {body}
+              </button>
+            ) : (
+              body
+            )}
+          </li>
+        );
       })}
     </ol>
   );

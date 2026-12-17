@@ -15,56 +15,61 @@
     padding-inline: 24px;
   }
 }
-.lab-nav-btn {
-  gap: 6px;
-  border: 0;
-  background: none;
+.lab-nav-item {
+  display: flex;
+  align-items: center;
+}
+.site-scope .site-nav-link.lab-nav-link {
+  gap: 8px;
+  padding-right: 4px;
+}
+.site-scope .site-nav-link.lab-nav-link::after {
+  right: 4px;
+}
+.lab-nav-more {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  margin-right: 8px;
+  border-radius: 8px;
+  color: #8b909a;
   cursor: pointer;
 }
-.lab-nav-btn svg {
+.lab-nav-more:hover,
+.lab-nav-more[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--lab-text);
+}
+.lab-nav-more svg {
   width: 16px;
   height: 16px;
   transition: rotate 200ms ease-out;
 }
-.lab-nav-btn[aria-expanded="true"] svg {
+.lab-nav-more[aria-expanded="true"] svg {
   rotate: 180deg;
 }
-.site-scope .site-nav-link.lab-nav-btn[aria-expanded="true"] {
+.lab-nav-item:has([aria-expanded="true"]) .site-nav-link {
   color: var(--lab-text);
-}
-.site-scope .site-nav-link.lab-nav-btn[aria-expanded="true"]::after {
-  clip-path: inset(0);
 }
 .site-scope .site-nav-link {
   white-space: nowrap;
 }
-@media (min-width: 1024px) and (max-width: 1439px) {
-  .site-scope .site-bar {
-    gap: 8px;
-  }
+@media (min-width: 1024px) and (max-width: 1279px) {
   .site-scope .site-nav {
     margin-left: 4px;
     gap: 0;
   }
   .site-scope:not(x) .site-nav-link {
-    padding-inline: 9px;
-    letter-spacing: 0.02em;
-  }
-  .site-scope .site-nav-link::after {
-    inset-inline: 9px;
-  }
-}
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .site-scope:not(x) .site-nav-link {
-    padding-inline: 6px;
+    padding-left: 8px;
     font-size: 14px;
-    letter-spacing: 0;
-  }
-  .lab-nav-btn {
-    gap: 2px;
+    letter-spacing: 0.04em;
   }
   .site-scope .site-nav-link::after {
-    inset-inline: 6px;
+    left: 8px;
+  }
+  .lab-nav-more {
+    margin-right: 2px;
   }
 }
 
@@ -103,6 +108,9 @@
   flex-direction: column;
   align-items: flex-start;
 }
+.lab-panel-in:has(> .lab-panel-pages) {
+  grid-template-columns: 1fr;
+}
 .lab-panel-title {
   font-size: 17px;
   font-weight: 600;
@@ -129,39 +137,54 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.lab-panel-grid {
+.lab-panel-cols {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  align-content: start;
-  gap: 4px;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
 }
-.lab-panel-grid a {
+.lab-panel-colhead {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--lab-rule);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.lab-panel-col ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.lab-panel-col li a {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
+  gap: 2px;
+  padding: 12px 16px;
   border-radius: 10px;
 }
-.lab-panel-grid span {
+.lab-panel-name {
   color: #c9ced6;
   font-size: 15px;
   font-weight: 600;
 }
-.lab-panel-grid b {
+.lab-panel-col li b {
   font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 700;
+  font-size: 36px;
+  font-weight: 800;
   line-height: 1;
 }
-.lab-panel-grid a[data-quiet="true"] b {
-  color: #8b909a;
+.lab-panel-col a[data-quiet="true"] b {
+  color: #6f747e;
 }
 .lab-panel a:hover,
 .lab-panel button:hover {
   background: rgb(255 255 255 / 0.06);
 }
-.lab-panel .lab-panel-lead:hover {
-  background: none;
+.lab-panel-lead .lab-panel-pages {
+  grid-template-columns: 1fr;
+  margin: 24px 0 0 -16px;
 }
 .lab-panel-tools {
   display: grid;
@@ -228,67 +251,56 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Orders, Calendar and Intake sit where the website keeps its cart */
-.lab-daily {
-  display: none;
-}
-@media (min-width: 768px) {
-  .lab-daily {
-    display: flex;
-  }
-}
-.lab-daily a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 48px;
-  padding: 0 10px;
-  border-radius: 10px;
-  color: var(--lab-text);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.lab-daily a:hover {
-  background: rgb(255 255 255 / 0.06);
-}
-.lab-daily a[aria-current="page"] {
-  background: rgb(255 255 255 / 0.1);
-}
-.lab-daily svg {
-  width: 22px;
-  height: 22px;
-}
-.lab-daily .lab-count {
+.site-scope .lab-tasks .lab-count {
   position: absolute;
-  top: 3px;
+  top: 4px;
   right: 0;
   min-width: 18px;
   padding: 0 5px;
   font-size: 11px;
   line-height: 18px;
 }
-@media (max-width: 1599px) {
-  .lab-daily a > span:not(.lab-count) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+.site-scope .lab-tasks[aria-current="page"] {
+  background: rgb(255 255 255 / 0.1);
 }
-@media (min-width: 1600px) {
-  .lab-daily svg {
-    display: none;
-  }
-  .lab-daily .lab-count {
-    position: static;
-    font-size: 12px;
-    line-height: 20px;
-  }
+.lab-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 8px;
+  border: 1px solid #3a3d43;
+  border-radius: 999px;
+  background: #1b1c1f;
+  color: var(--lab-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lab-avatar:hover,
+.lab-avatar[aria-expanded="true"] {
+  border-color: #fff;
+}
+.lab-add-menu p {
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--lab-rule);
+  margin-bottom: 4px;
+  color: #9aa0aa;
+  font-size: 14px;
+}
+.lab-add-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--lab-text);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lab-add-menu a:hover {
+  background: rgb(255 255 255 / 0.06);
 }
 .lab-add {
   position: relative;
@@ -321,7 +333,6 @@
 
 /* The app's header: no menu bar, so Orders and friends live in the tab bar */
 @media (max-width: 1023px) {
-  .lab-daily,
   .site-scope .site-burger {
     display: none !important;
   }
@@ -364,13 +375,13 @@
   color: inherit;
   text-decoration: none;
 }
-.lab-more nav > div {
+.lab-more-group > div {
   overflow: hidden;
   border-radius: 14px;
   background: var(--lab-card);
 }
-.lab-more nav > div > a,
-.lab-more nav > div > button {
+.lab-more-group > div > a,
+.lab-more-group > div > button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -384,13 +395,13 @@
   text-align: left;
   text-decoration: none;
 }
-.lab-more nav > div > :last-child {
+.lab-more-group > div > :last-child {
   border-bottom: 0;
 }
-.lab-more nav > div > a b {
+.lab-more-group > div > a b {
   font-family: var(--font-display);
   font-size: 24px;
 }
-.lab-more nav > div > button {
+.lab-more-group > div > button {
   color: var(--lab-neg);
 }

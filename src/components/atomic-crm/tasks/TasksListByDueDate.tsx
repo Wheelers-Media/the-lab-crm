@@ -91,15 +91,10 @@ export const TasksListByDueDate = ({
   }
 
   return (
-    <div
-      className={
-        columns
-          ? "flex flex-col gap-4 xl:block xl:columns-2 xl:gap-10 2xl:columns-3 [&>*]:break-inside-avoid xl:[&>*]:mb-6"
-          : "flex flex-col gap-4"
-      }
-    >
+    <div className={columns ? "lab-task-board" : "flex flex-col gap-4"}>
       <TaskListFilter
         tasks={overdueTasks}
+        overdue
         title={translate("resources.tasks.filters.overdue")}
         showContact={showContact}
         isMobile={isMobile}

@@ -1,5 +1,6 @@
-// What sits behind each item of the website's menu, and the pages used all
-// day that stay one tap away on every screen.
+// The owner's top bar, named for the daily work: where each page lives, and
+// the counts beside the busiest ones. The website's own words (The Boutique,
+// The Performance Shop) stay, inside Numbers, where they are sales by service.
 import { type NavIcon, PAGES } from "../layout/navigation";
 
 export type CountKey = "orders" | "bookings" | "intake" | "tasks" | "carts";
@@ -13,6 +14,17 @@ export interface SiteLink {
   count?: CountKey;
 }
 
+export interface NavGroup {
+  id: "calendar" | "jobs" | "orders" | "customers" | "numbers";
+  /** Where a click on the name goes. */
+  to: string;
+  label: string;
+  count?: CountKey;
+  links: SiteLink[];
+  /** Addresses that light this item up besides its links. */
+  also?: string[];
+}
+
 const page = ({ to, label, hint, Icon }: SiteLink): SiteLink => ({
   to,
   label,
@@ -20,57 +32,79 @@ const page = ({ to, label, hint, Icon }: SiteLink): SiteLink => ({
   Icon,
 });
 
-/** About: how the shop is doing and how the CRM is set up. */
-export const ABOUT_LINKS: SiteLink[] = [
-  page(PAGES.numbers),
-  page(PAGES.allCharts),
-  page(PAGES.shopFloor),
-  page(PAGES.packages),
-  page(PAGES.reviews),
-  page(PAGES.settings),
+export const NAV: NavGroup[] = [
+  {
+    id: "calendar",
+    to: "/calendar",
+    label: "Calendar",
+    count: "bookings",
+    links: [page(PAGES.calendar), page(PAGES.shopFloor)],
+    also: ["/appointments"],
+  },
+  {
+    id: "jobs",
+    to: "/deals",
+    label: "Jobs",
+    count: "intake",
+    links: [
+      { ...page(PAGES.jobs), label: "Jobs board", count: "intake" },
+      { ...page(PAGES.tasks), count: "tasks" },
+    ],
+    also: ["/quotes"],
+  },
+  {
+    id: "orders",
+    to: "/orders",
+    label: "Orders",
+    count: "orders",
+    links: [
+      page(PAGES.orders),
+      { ...page(PAGES.carts), count: "carts" },
+      { ...page(PAGES.packages), label: "Products" },
+    ],
+  },
+  {
+    id: "customers",
+    to: "/contacts",
+    label: "Customers",
+    links: [page(PAGES.customers), page(PAGES.businesses), page(PAGES.reviews)],
+  },
+  {
+    id: "numbers",
+    to: "/numbers",
+    label: "Numbers",
+    links: [
+      page(PAGES.numbers),
+      { ...page(PAGES.allCharts), label: "Goals and trends" },
+    ],
+    also: ["/boutique", "/store", "/diesel", "/gridiron", "/overview"],
+  },
 ];
 
 export const ACCOUNT_LINKS: SiteLink[] = [
+  { to: "/settings", label: "Settings" },
   { to: "/profile", label: "My profile" },
   { to: "/sales", label: "Team" },
   { to: "/import", label: "Import data" },
 ];
 
-/** Contact: the people and what is owed to them. */
-export const CONTACT_LINKS: SiteLink[] = [
-  page(PAGES.customers),
-  page(PAGES.businesses),
-  page(PAGES.jobs),
-  { ...page(PAGES.tasks), count: "tasks" },
-  { ...page(PAGES.carts), count: "carts" },
-];
+/** Every page, for the search. */
+export const ALL_LINKS: SiteLink[] = NAV.flatMap((g) => g.links);
 
-/** The most-used pages: beside the search, and on the phone's bottom bar. */
+/** The phone's tabs, in the same order as the bar. */
 export const QUICK_LINKS: Array<SiteLink & { count: CountKey }> = [
-  { ...page(PAGES.orders), count: "orders" },
   { ...page(PAGES.calendar), count: "bookings" },
-  { ...page(PAGES.jobs), label: "Intake", count: "intake" },
+  { ...page(PAGES.jobs), count: "intake" },
+  { ...page(PAGES.orders), count: "orders" },
 ];
-
-const isUnder = (list: SiteLink[], pathname: string) =>
-  list.some((l) => isCurrent(l.to, pathname));
 
 export const isCurrent = (to: string, pathname: string): boolean =>
   pathname === to || (to !== "/" && pathname.startsWith(`${to}/`));
 
 /** Which top item lights up for an address. */
-export const navGroupOf = (
-  pathname: string,
-): "boutique" | "store" | "gridiron" | "about" | "contact" | null => {
-  if (isCurrent("/boutique", pathname)) return "boutique";
-  if (isCurrent("/gridiron", pathname)) return "gridiron";
-  if (isCurrent("/store", pathname) || isCurrent("/diesel", pathname)) {
-    return "store";
-  }
-  // These have their own place beside the search
-  if (isUnder(QUICK_LINKS, pathname)) return null;
-  if (isUnder(ABOUT_LINKS, pathname) || isUnder(ACCOUNT_LINKS, pathname)) {
-    return "about";
-  }
-  return isUnder(CONTACT_LINKS, pathname) ? "contact" : null;
-};
+export const navGroupOf = (pathname: string): NavGroup["id"] | null =>
+  NAV.find((g) =>
+    [...g.links.map((l) => l.to), ...(g.also ?? [])].some((to) =>
+      isCurrent(to, pathname),
+    ),
+  )?.id ?? null;

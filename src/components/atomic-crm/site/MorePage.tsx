@@ -4,12 +4,7 @@ import { money } from "../operations/format";
 import { Count } from "./Count";
 import { BOUTIQUE, PARTS, type SiteService } from "./services";
 import { LogoutLink } from "./SiteMenus";
-import {
-  ABOUT_LINKS,
-  ACCOUNT_LINKS,
-  CONTACT_LINKS,
-  type SiteLink,
-} from "./siteNav";
+import { ACCOUNT_LINKS, NAV, type SiteLink } from "./siteNav";
 import { useQuickCounts } from "./useQuickCounts";
 import { useServiceMenuFigures } from "./useServiceMenuFigures";
 
@@ -26,7 +21,7 @@ const Services = ({ services }: { services: SiteService[] }) => {
   });
 };
 
-/** The app's More tab: the CRM's pages, then both sides of the shop. */
+/** The app's More tab: every page, grouped as in the top bar. */
 export const MorePage = () => {
   const counts = useQuickCounts();
   const pages = (links: SiteLink[]) =>
@@ -40,26 +35,34 @@ export const MorePage = () => {
     <div className="lab-more">
       <h1>More</h1>
       <nav aria-label="All pages">
-        <h2>Contact</h2>
-        <div>{pages(CONTACT_LINKS)}</div>
-        <h2>About</h2>
-        <div>{pages(ABOUT_LINKS)}</div>
-        <h2>
-          <Link to="/boutique">The Boutique</Link>
-        </h2>
-        <div>
-          <Services services={BOUTIQUE} />
+        {NAV.map((group) => (
+          <div key={group.id} className="lab-more-group">
+            <h2>{group.label}</h2>
+            <div>{pages(group.links)}</div>
+          </div>
+        ))}
+        <div className="lab-more-group">
+          <h2>
+            <Link to="/boutique">The Boutique</Link>
+          </h2>
+          <div>
+            <Services services={BOUTIQUE} />
+          </div>
         </div>
-        <h2>
-          <Link to="/store">The Performance Shop</Link>
-        </h2>
-        <div>
-          <Services services={PARTS} />
+        <div className="lab-more-group">
+          <h2>
+            <Link to="/store">The Performance Shop</Link>
+          </h2>
+          <div>
+            <Services services={PARTS} />
+          </div>
         </div>
-        <h2>Account</h2>
-        <div>
-          {pages(ACCOUNT_LINKS)}
-          <LogoutLink />
+        <div className="lab-more-group">
+          <h2>Account</h2>
+          <div>
+            {pages(ACCOUNT_LINKS)}
+            <LogoutLink />
+          </div>
         </div>
       </nav>
     </div>
