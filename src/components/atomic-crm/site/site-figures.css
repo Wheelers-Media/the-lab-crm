@@ -358,7 +358,7 @@
 .lab-counter {
   font-variant-numeric: tabular-nums;
 }
-.lab-counter > [data-up] {
+.lab-counter[data-up] {
   animation: lab-up 1.2s ease-out;
 }
 @keyframes lab-up {

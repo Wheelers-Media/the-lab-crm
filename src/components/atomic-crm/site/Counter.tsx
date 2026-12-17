@@ -64,12 +64,16 @@ export const Counter = ({ text }: { text: string | number }) => {
     };
   }, [shown, inView]);
 
+  // One span: it settles on the real figure within a second of being seen
   return (
-    <span className="lab-counter" ref={watch}>
-      <span ref={ref} aria-hidden="true">
-        {startText(shown, inView)}
-      </span>
-      <span className="sr-only">{shown}</span>
+    <span
+      className="lab-counter"
+      ref={(node) => {
+        ref.current = node;
+        watch(node);
+      }}
+    >
+      {startText(shown, inView)}
     </span>
   );
 };
