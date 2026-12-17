@@ -276,6 +276,7 @@
 @media (max-width: 1023px) {
   .lab-wall {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding-inline: 16px;
   }
   .lab-wall > * {
     grid-column: span 2;
@@ -351,4 +352,98 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     gap: 64px;
   }
+}
+
+/* Counting figures */
+.lab-counter {
+  font-variant-numeric: tabular-nums;
+}
+.lab-counter > [data-up] {
+  animation: lab-up 1.2s ease-out;
+}
+@keyframes lab-up {
+  0%,
+  40% {
+    color: var(--lab-pos);
+  }
+}
+.lab-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: rgb(229 72 77 / 0.16);
+  color: #ff8e91;
+  font-size: 20px;
+  font-weight: 700;
+}
+.lab-move[data-up] {
+  background: rgb(63 178 127 / 0.16);
+  color: #5fd39f;
+}
+.lab-move svg {
+  width: 20px;
+  height: 20px;
+}
+.lab-move span:last-child {
+  color: #dadde2;
+  font-size: 16px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-move {
+    animation: lab-rise 600ms 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes lab-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The old pages: their name and their numbers, then the page */
+.lab-tooltop {
+  margin: 0 -24px 24px;
+}
+.lab-tooltop h1 {
+  padding: 0 24px;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 5vw, 84px);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.lab-tooltop .lab-wall {
+  border-bottom: 1px solid var(--lab-rule);
+}
+@media (max-width: 767px) {
+  .lab-tooltop {
+    margin: 8px 0 12px;
+  }
+  .lab-tooltop h1 {
+    padding: 0 16px;
+  }
+}
+
+/* The old tiles, in the new type */
+.lab-tile-label {
+  color: #c9ced6;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lab-tile-value {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 3.4vw, 56px);
+  font-weight: 800;
+  line-height: 0.9;
+}
+.lab-card-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
 }

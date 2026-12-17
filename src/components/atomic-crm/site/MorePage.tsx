@@ -8,9 +8,9 @@ import {
   ABOUT_LINKS,
   ACCOUNT_LINKS,
   CONTACT_LINKS,
-  type CountKey,
   type SiteLink,
 } from "./siteNav";
+import { useQuickCounts } from "./useQuickCounts";
 import { useServiceMenuFigures } from "./useServiceMenuFigures";
 
 const Services = ({ services }: { services: SiteService[] }) => {
@@ -26,12 +26,9 @@ const Services = ({ services }: { services: SiteService[] }) => {
   });
 };
 
-/** The phone's menu: the CRM's pages, then both sides of the shop. */
-export const SiteDrawer = ({
-  counts,
-}: {
-  counts: Partial<Record<CountKey, number>>;
-}) => {
+/** The app's More tab: the CRM's pages, then both sides of the shop. */
+export const MorePage = () => {
+  const counts = useQuickCounts();
   const pages = (links: SiteLink[]) =>
     links.map(({ to, label, count }) => (
       <Link key={to} to={to}>
@@ -40,32 +37,31 @@ export const SiteDrawer = ({
       </Link>
     ));
   return (
-    <div id="mob-menu" className="site-drawer">
-      <div className="site-drawer-inner lab-drawer">
-        <nav aria-label="All pages">
-          <h2>Contact</h2>
-          <div>{pages(CONTACT_LINKS)}</div>
-          <h2>About</h2>
-          <div>{pages(ABOUT_LINKS)}</div>
-          <h2>
-            <Link to="/boutique">The Boutique</Link>
-          </h2>
-          <div>
-            <Services services={BOUTIQUE} />
-          </div>
-          <h2>
-            <Link to="/store">The Performance Shop</Link>
-          </h2>
-          <div>
-            <Services services={PARTS} />
-          </div>
-          <h2>Account</h2>
-          <div>
-            {pages(ACCOUNT_LINKS)}
-            <LogoutLink />
-          </div>
-        </nav>
-      </div>
+    <div className="lab-more">
+      <h1>More</h1>
+      <nav aria-label="All pages">
+        <h2>Contact</h2>
+        <div>{pages(CONTACT_LINKS)}</div>
+        <h2>About</h2>
+        <div>{pages(ABOUT_LINKS)}</div>
+        <h2>
+          <Link to="/boutique">The Boutique</Link>
+        </h2>
+        <div>
+          <Services services={BOUTIQUE} />
+        </div>
+        <h2>
+          <Link to="/store">The Performance Shop</Link>
+        </h2>
+        <div>
+          <Services services={PARTS} />
+        </div>
+        <h2>Account</h2>
+        <div>
+          {pages(ACCOUNT_LINKS)}
+          <LogoutLink />
+        </div>
+      </nav>
     </div>
   );
 };

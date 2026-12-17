@@ -1,3 +1,4 @@
+import { Counter } from "./Counter";
 // The next five open days in the shop: who is in, and the spots still to sell.
 import { Plus } from "lucide-react";
 import { useMemo } from "react";
@@ -60,7 +61,7 @@ export const WeekBoard = ({ data }: { data: SiteData }) => {
       <div className="lab-block-head">
         <h2>Coming in</h2>
         <p className="lab-read">
-          <b>{data.isPending ? "..." : free}</b>
+          <b>{data.isPending ? "..." : <Counter text={free} />}</b>
           <span>
             of {days.length * BAY_SLOTS_PER_DAY} detailing spots still open
           </span>

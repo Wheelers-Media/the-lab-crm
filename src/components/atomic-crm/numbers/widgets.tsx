@@ -57,7 +57,7 @@ export const SectionCard = ({
   <Card className="p-4 gap-3 min-w-0">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+        <h2 className="lab-card-title">{title}</h2>
         {hint ? (
           <p className="hidden text-xs text-muted-foreground sm:block">
             {hint}

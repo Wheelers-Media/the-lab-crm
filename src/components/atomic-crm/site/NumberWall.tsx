@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
+import { Counter } from "./Counter";
+
 export interface WallNumber {
   label: string;
   value: string | number | undefined;
@@ -26,7 +28,9 @@ export const NumberWall = ({
       const body: ReactNode = (
         <>
           <span className="lab-wall-l">{name}</span>
-          <span className="lab-wall-n">{value ?? "..."}</span>
+          <span className="lab-wall-n">
+            {value == null ? "..." : <Counter text={value} />}
+          </span>
           <span className="lab-wall-s">{note}</span>
         </>
       );

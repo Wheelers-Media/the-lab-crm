@@ -319,35 +319,78 @@
   color: #fff;
 }
 
-/* The phone's menu */
-.lab-drawer h2 {
-  margin-top: 24px;
+/* The app's header: no menu bar, so Orders and friends live in the tab bar */
+@media (max-width: 1023px) {
+  .lab-daily,
+  .site-scope .site-burger {
+    display: none !important;
+  }
+}
+.site-scope .lab-add-icon {
+  border-radius: 999px;
+  background: var(--lab-blue);
+  width: 40px;
+  height: 40px;
+  margin-left: 6px;
+}
+.site-scope .lab-add-icon:hover {
+  background: var(--lab-blue-hover);
+}
+.site-scope .lab-add-icon svg {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+
+/* The More tab: grouped lists, as in Settings */
+.lab-more {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+.lab-more h1 {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 44px;
   font-weight: 800;
   text-transform: uppercase;
 }
-.lab-drawer h2 a {
+.lab-more h2 {
+  margin: 28px 0 8px 16px;
+  color: #9aa0aa;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab-more h2 a {
   color: inherit;
   text-decoration: none;
 }
-.lab-drawer nav > h2:first-child {
-  margin-top: 0;
+.lab-more nav > div {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--lab-card);
 }
-.lab-drawer div > a,
-.lab-drawer div > button {
+.lab-more nav > div > a,
+.lab-more nav > div > button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  min-height: 48px;
-  color: #dadde2;
+  min-height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--lab-rule);
+  color: var(--lab-text);
   font-size: 17px;
-  font-weight: 600;
+  text-align: left;
   text-decoration: none;
 }
-.lab-drawer div > a b {
-  color: var(--lab-text);
+.lab-more nav > div > :last-child {
+  border-bottom: 0;
+}
+.lab-more nav > div > a b {
   font-family: var(--font-display);
   font-size: 24px;
+}
+.lab-more nav > div > button {
+  color: var(--lab-neg);
 }

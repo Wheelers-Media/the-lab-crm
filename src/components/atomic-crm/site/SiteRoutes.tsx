@@ -1,6 +1,7 @@
 import { Route } from "react-router";
 
 import { GroupPage } from "./GroupPage";
+import { MorePage } from "./MorePage";
 import { OverviewPage } from "./OverviewPage";
 import { ServicePage } from "./ServicePage";
 import { SERVICES } from "./services";
@@ -24,5 +25,6 @@ export const siteRoutes = [
       element={<ServicePage key={service.id} service={service} />}
     />
   )),
+  <Route key="/more" path="/more" element={<MorePage />} />,
   <Route key="/overview" path="/overview" element={<OverviewPage />} />,
 ];

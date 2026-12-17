@@ -6,6 +6,7 @@ import { isSale, NOT_A_PRODUCT, OPEN_STAGES } from "../operations/metrics";
 import { lineRevenueKind } from "../operations/serviceKinds";
 import { type DateRange, inRange, shopDayKey } from "../operations/shopTime";
 import { sectionOf } from "../packages/catalogSections";
+import { ruleFor } from "./serviceRules";
 import { cleanPurchaseName } from "../shop/purchasesModel";
 import type { Appointment, Deal, Order } from "../types";
 
@@ -60,6 +61,9 @@ export const serviceOf = (
   name: string,
   categories: string[] = [],
 ): ServiceId | null => {
+  const ruled = ruleFor(name);
+  if (ruled !== undefined) return ruled;
+  // Nothing in the name: fall back on the order's Shopify category
   if (GIFT_CARD.test(name)) return null;
   const kind = lineRevenueKind({ name }, { categories });
   if (SXS.test(name)) return "sxs";

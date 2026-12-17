@@ -8,6 +8,8 @@ import { type Block, blocksIn, totalOf } from "./blocks";
 import { PeriodToggle } from "./FigurePage";
 import { photoUrl } from "./services";
 import { changePhrase } from "./siteFormat";
+import { Counter } from "./Counter";
+import { Movement } from "./Movement";
 import { Strip } from "./Strip";
 import type { SiteData } from "./useSiteData";
 
@@ -74,7 +76,10 @@ export const Headline = ({
           <h1>{title}</h1>
           <PeriodToggle />
         </div>
-        <p className="lab-headline-n">{isPending ? "..." : money(total)}</p>
+        <p className="lab-headline-n">
+          {isPending ? "..." : <Counter text={money(total)} />}
+        </p>
+        {isPending ? null : <Movement now={total} before={beforeToDate} />}
         <p className="lab-headline-s">
           {isPending ? (
             "Adding up the orders."

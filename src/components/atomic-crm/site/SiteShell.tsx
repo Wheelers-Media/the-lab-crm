@@ -1,10 +1,12 @@
 import { type ReactNode, useEffect } from "react";
 import { useLocation, useNavigationType } from "react-router";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 import { CreateProvider } from "./CreateProvider";
-import { PhoneBar } from "./PhoneBar";
+import { TabBar } from "./TabBar";
+import { ToolTop } from "./ToolTop";
+import { useIsTabbed } from "./useIsTabbed";
+import { usePageEnter } from "./usePageEnter";
 import { isSitePage } from "./services";
 import "./site.css";
 import "./site-crm.css";
@@ -30,7 +32,8 @@ export const SiteShell = ({
   main?: "main" | "div";
 }) => {
   const { pathname } = useLocation();
-  const isMobile = useIsMobile();
+  const isTabbed = useIsTabbed();
+  const enter = usePageEnter(pathname);
   useDarkOnly();
   // A new page starts at its top; Back keeps the place the browser restores
   const arrival = useNavigationType();
@@ -41,14 +44,16 @@ export const SiteShell = ({
     <CreateProvider>
       <SiteHeader />
       <Main
+        ref={enter}
         id={Main === "main" ? "main-content" : undefined}
         tabIndex={Main === "main" ? -1 : undefined}
         className={cn("site-tools", !isSitePage(pathname) && toolsClassName)}
       >
+        <ToolTop />
         {children}
       </Main>
       <SiteFooter />
-      {isMobile ? <PhoneBar /> : null}
+      {isTabbed ? <TabBar /> : null}
     </CreateProvider>
   );
 };

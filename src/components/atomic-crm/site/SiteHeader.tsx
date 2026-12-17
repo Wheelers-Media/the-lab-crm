@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Count } from "./Count";
 import { type CreateKind, useCreate } from "./createContext";
 import { BOUTIQUE, PARTS, photoUrl } from "./services";
-import { SiteDrawer } from "./SiteDrawer";
-import { CloseIcon, MenuIcon, SearchIcon } from "./siteIcons";
+import { Plus } from "lucide-react";
+import { ActionSheet } from "../misc/ActionSheet";
+import { SearchIcon } from "./siteIcons";
+import { useIsTabbed } from "./useIsTabbed";
 import { NavMenu, ServicePanel, ToolPanel } from "./SiteMenus";
 import {
   ABOUT_LINKS,
@@ -32,8 +33,8 @@ const NEW: Array<{ kind: CreateKind; label: string }> = [
 /** The website's header from the owner's side: one bar, everything in it. */
 export const SiteHeader = () => {
   const { pathname } = useLocation();
-  const isMobile = useIsMobile();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const isTabbed = useIsTabbed();
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const counts = useQuickCounts();
@@ -41,8 +42,7 @@ export const SiteHeader = () => {
   const create = useCreate();
   const group = navGroupOf(pathname);
   const { menu, close } = useNavMenus();
-  useHeaderMotion(ref, drawerOpen || !isMobile);
-  useEffect(() => setDrawerOpen(false), [pathname]);
+  useHeaderMotion(ref, !isTabbed);
   const add = menu("add");
 
   return (
@@ -140,49 +140,58 @@ export const SiteHeader = () => {
             >
               <SearchIcon />
             </button>
-            <div className="lab-add" data-nav-menu>
+            {isTabbed ? (
               <button
                 type="button"
-                id="nav-add"
-                className="site-book"
-                aria-expanded={add.isOpen}
-                aria-controls="panel-add"
-                onClick={add.onToggle}
+                className="site-icon lab-add-icon"
+                aria-label="Add new"
+                onClick={() => setSheetOpen(true)}
               >
-                Add new
+                <Plus aria-hidden="true" />
               </button>
-              {add.isOpen ? (
-                <div id="panel-add" className="lab-add-menu">
-                  {NEW.map(({ kind, label }) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      onClick={() => {
-                        close();
-                        create(kind);
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              className="site-icon site-burger"
-              aria-expanded={drawerOpen}
-              aria-controls="mob-menu"
-              aria-label={drawerOpen ? "Close menu" : "Open menu"}
-              onClick={() => setDrawerOpen((isOpen) => !isOpen)}
-            >
-              {drawerOpen ? <CloseIcon /> : <MenuIcon />}
-            </button>
+            ) : (
+              <div className="lab-add" data-nav-menu>
+                <button
+                  type="button"
+                  id="nav-add"
+                  className="site-book"
+                  aria-expanded={add.isOpen}
+                  aria-controls="panel-add"
+                  onClick={add.onToggle}
+                >
+                  Add new
+                </button>
+                {add.isOpen ? (
+                  <div id="panel-add" className="lab-add-menu">
+                    {NEW.map(({ kind, label }) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        onClick={() => {
+                          close();
+                          create(kind);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )}
           </div>
         </div>
-        {drawerOpen ? <SiteDrawer counts={counts} /> : null}
       </header>
       {searchOpen ? <SiteSearch onClose={() => setSearchOpen(false)} /> : null}
+      <ActionSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        title="Add new"
+        actions={NEW.map(({ kind, label }) => ({
+          label,
+          onSelect: () => create(kind),
+        }))}
+      />
     </div>
   );
 };

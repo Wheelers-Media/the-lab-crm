@@ -36,3 +36,17 @@ Agreed with Nathan on 2026-12-17, after a first preview.
   - **Pulse**: daily sales, The Boutique up and The Performance Shop down.
 - Colour: blue is The Boutique, steel is The Performance Shop, everywhere.
 - The earlier dashboard is kept whole at `/overview` ("All charts" in About).
+
+## Third pass: the app, the old pages, moving numbers, cleaner sorting
+
+- iPhone and iPad (under 1024 px) run as an app: a tab bar of places only
+  (Home, Orders, Calendar, Intake, More), a round plus in the header that opens
+  an Add new sheet, a More tab laid out like iOS Settings, pages that slide in,
+  and presses that give way under a finger.
+- Orders, Calendar, Jobs, Customers, Tasks, Shop floor and Abandoned carts open
+  on their name and their own big numbers. The old tiles use the new type.
+- Figures count up as they come into view and flash green when they rise; the
+  headline carries a movement badge against the same point last period.
+- Sales are sorted by one ordered list of words built from every line the shop
+  has sold (`site/serviceRules.ts`): Gridiron before lighting, headlight bulbs
+  as lighting, restorations as detailing. Google searches count on one page.

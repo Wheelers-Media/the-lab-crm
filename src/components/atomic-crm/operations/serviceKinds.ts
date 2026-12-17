@@ -14,12 +14,14 @@ export type ServiceKind =
   | "membership";
 
 const MEMBERSHIP_LINE = /membership|monthly signature|syndicate/i;
-const DETAIL_LINE = /detail|signature|de-luxx|headlight|ozone|odour|odor/i;
+const DETAIL_LINE =
+  /detail|signature|de-?luxx|head ?light restor|ozone|odour|odor|wash|decontamination/i;
 const TINT_LINE = /tint/i;
 const PARTS_LINE =
   /exhaust|duramax|cummins|powerstroke|delete|intake|turbo|polar|dieselr/i;
 const TUNE_LINE = /tun(e|ing)|ez ?lynk|hp tuners/i;
-const LIGHTING_LINE = /light|\bled\b|lamp/i;
+// "clamp" is not a lamp and a "light truck rotate" is a tire job
+const LIGHTING_LINE = /light(?! truck)|\bled\b|\blamps?\b|bulbs?\b/i;
 
 /** The kinds of work one line is, from its name. Usually one, sometimes none. */
 export const lineKinds = (name: string): ServiceKind[] => {
@@ -29,7 +31,7 @@ export const lineKinds = (name: string): ServiceKind[] => {
   else if (DETAIL_LINE.test(name)) kinds.push("detail");
   if (TUNE_LINE.test(name)) kinds.push("tune");
   else if (PARTS_LINE.test(name)) kinds.push("parts");
-  if (LIGHTING_LINE.test(name) && !/headlight/i.test(name)) {
+  if (LIGHTING_LINE.test(name) && !/head ?light restor/i.test(name)) {
     kinds.push("lighting");
   }
   return kinds;

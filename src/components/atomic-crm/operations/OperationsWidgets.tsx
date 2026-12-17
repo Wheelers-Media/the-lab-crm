@@ -10,6 +10,7 @@ import { type ComponentType, useState } from "react";
 import { DrillSheet, type DrillContent } from "./DrillSheet";
 import { Link } from "react-router";
 import { Card } from "@/components/ui/card";
+import { Counter } from "../site/Counter";
 import { cn } from "@/lib/utils";
 
 import { AppointmentDetail } from "../calendar/AppointmentDetail";
@@ -94,9 +95,9 @@ export const KpiTile = ({
         selected && "border-primary ring-1 ring-primary",
       )}
     >
-      <p className="lab-eyebrow truncate">{label}</p>
-      <p className="mt-3 truncate text-[1.75rem] leading-none font-semibold tracking-tight lab-num">
-        {value}
+      <p className="lab-tile-label truncate">{label}</p>
+      <p className="lab-tile-value mt-3 truncate">
+        <Counter text={value} />
       </p>
       <div className="mt-3 flex min-h-8 flex-col gap-0.5 text-xs leading-4 text-muted-foreground lab-num">
         {trend != null ? (

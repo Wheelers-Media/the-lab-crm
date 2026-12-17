@@ -5,6 +5,7 @@ import { useLogout } from "ra-core";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
+import { Counter } from "./Counter";
 import { money } from "../operations/format";
 import { Count } from "./Count";
 import type { SiteService } from "./services";
@@ -75,7 +76,7 @@ export const ServicePanel = ({
       <Link to={to} className="lab-panel-lead" onClick={onPick}>
         <span className="lab-panel-title">{title}</span>
         <span className="lab-panel-total">
-          {total == null ? "..." : money(total)}
+          {total == null ? "..." : <Counter text={money(total)} />}
         </span>
         <span className="lab-panel-note">Sold {period.phrase}</span>
         <span className="lab-panel-all">See all of it</span>
@@ -87,7 +88,15 @@ export const ServicePanel = ({
             <li key={path}>
               <Link to={path} onClick={onPick} data-quiet={!amount}>
                 <span>{name}</span>
-                <b>{soon ? "Soon" : amount == null ? "..." : money(amount)}</b>
+                <b>
+                  {soon ? (
+                    "Soon"
+                  ) : amount == null ? (
+                    "..."
+                  ) : (
+                    <Counter text={money(amount)} />
+                  )}
+                </b>
               </Link>
             </li>
           );

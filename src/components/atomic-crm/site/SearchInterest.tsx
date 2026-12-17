@@ -6,7 +6,13 @@ import { SectionCard } from "../numbers/widgets";
 import { addDays, shopDayKey, startOfShopDay } from "../operations/shopTime";
 import { RankBars } from "./RankBars";
 import { plural } from "./siteFormat";
-import type { SiteService } from "./services";
+import { SERVICES, type SiteService } from "./services";
+import { searchPageOf } from "./serviceRules";
+import type { ServiceId } from "./serviceModel";
+
+const SEARCHES = Object.fromEntries(
+  SERVICES.map((s) => [s.id, s.searches]),
+) as Record<ServiceId, RegExp>;
 
 const DAYS = 28;
 const SHOWN = 6;
@@ -28,9 +34,9 @@ export const SearchInterest = ({ service }: { service: SiteService }) => {
   const rows = useMemo(
     () =>
       searchGroups(data ?? [], range, (r) => r.query)
-        .filter((g) => service.searches.test(g.label))
+        .filter((g) => searchPageOf(g.label, SEARCHES) === service.id)
         .sort((a, b) => b.impressions - a.impressions),
-    [data, range, service.searches],
+    [data, range, service.id],
   );
   return (
     <SectionCard

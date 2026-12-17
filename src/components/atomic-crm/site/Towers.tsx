@@ -1,5 +1,6 @@
 import { useIsMobile } from "@/hooks/use-mobile";
 
+import { Counter } from "./Counter";
 import { useInView } from "../operations/useInView";
 
 export interface Tower {
@@ -39,7 +40,9 @@ export const Towers = ({
           const running = isRunning && i === towers.length - 1;
           return (
             <li key={key} data-running={running ? "" : undefined}>
-              <b>{say(value)}</b>
+              <b>
+                <Counter text={say(value)} />
+              </b>
               <i
                 data-side={side}
                 style={{ height: `${(value / max) * 100}%` }}

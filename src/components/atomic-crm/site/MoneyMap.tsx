@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Link } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+import { Counter } from "./Counter";
 import { money } from "../operations/format";
 import { photoUrl, type SiteService } from "./services";
 import { treemap } from "./treemap";
@@ -83,7 +84,9 @@ export const MoneyMap = ({
                   {tiny.has(t.id) ? null : (
                     <>
                       <span>{service.name}</span>
-                      <b>{figure}</b>
+                      <b>
+                        <Counter text={figure} />
+                      </b>
                       <small>{Math.round((amount / total) * 100)}%</small>
                     </>
                   )}

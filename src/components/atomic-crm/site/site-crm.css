@@ -8,20 +8,28 @@ html {
   scroll-padding-top: calc(var(--site-header-h) + 16px);
 }
 
-/* ── Phone: the same bar at the thumb ── */
-.lab-phonebar {
+/* ── iPhone and iPad: the app's tab bar ── */
+.lab-tabbar {
   position: fixed;
   inset: auto 0 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: center;
-  height: calc(var(--lab-phonebar-h) + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  border-top: 1px solid var(--lab-rule);
-  background: var(--lab-bg);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0 max(8px, env(safe-area-inset-left, 0px))
+    env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-right, 0px));
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(16 17 19 / 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
 }
-.lab-phonebar a {
+@media (prefers-reduced-transparency: reduce) {
+  .lab-tabbar {
+    background: #101113;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.lab-tabbar a {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -29,38 +37,74 @@ html {
   justify-content: center;
   gap: 3px;
   height: var(--lab-phonebar-h);
-  color: #b4b8bf;
+  color: #8b909a;
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.lab-phonebar a svg {
-  width: 22px;
-  height: 22px;
+.lab-tabbar a svg {
+  width: 25px;
+  height: 25px;
 }
-.lab-phonebar a[aria-current="page"] {
-  color: var(--lab-text);
-  box-shadow: inset 0 3px 0 var(--lab-blue);
+.lab-tabbar a[aria-current="page"] {
+  color: var(--lab-blue-text);
 }
-.lab-phonebar .lab-count {
+.lab-tabbar .lab-count {
   position: absolute;
-  top: 5px;
-  left: calc(50% + 6px);
+  top: 4px;
+  left: calc(50% + 7px);
   min-width: 18px;
   padding: 0 5px;
   font-size: 11px;
   line-height: 18px;
 }
-.lab-phonebar button {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 44px;
-  margin: 0 auto;
-  border-radius: 12px;
-  background: var(--lab-blue);
-  color: #fff;
+@media (min-width: 768px) {
+  .lab-tabbar {
+    --lab-phonebar-h: 56px;
+    padding-inline: max(15%, env(safe-area-inset-left, 0px));
+  }
+  .lab-tabbar a {
+    flex-direction: row;
+    gap: 8px;
+    font-size: 14px;
+  }
 }
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(
+      var(--lab-phonebar-h) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+
+/* A press answers the finger, as a native button does */
+@media (hover: none) {
+  .lab-wall a,
+  .lab-map a,
+  .lab-spot,
+  .lab-board a,
+  .lab-panel a,
+  .lab-more a,
+  .lab-tabbar a,
+  .site-scope .site-icon,
+  .lab-period-i {
+    transition:
+      scale 120ms ease-out,
+      opacity 120ms ease-out;
+  }
+  .lab-wall a:active,
+  .lab-map a:active,
+  .lab-spot:active,
+  .lab-board a:active,
+  .lab-more a:active,
+  .lab-tabbar a:active,
+  .site-scope .site-icon:active {
+    scale: 0.96;
+    opacity: 0.8;
+  }
+}
+
 /* ── Home slider: the website's, at a height that leaves room for the shop ── */
 .lab-slider .lab-page .promo[aria-hidden="true"] {
   min-height: 340px;
@@ -170,8 +214,7 @@ html {
 }
 @media (max-width: 767px) {
   .lab-foot {
-    padding: 16px 16px
-      calc(var(--lab-phonebar-h) + env(safe-area-inset-bottom, 0px) + 20px);
+    padding: 16px;
   }
 }
 
@@ -197,4 +240,10 @@ html {
 .site-tools .ios-content {
   min-height: 60dvh;
   padding-top: 1rem;
+}
+
+/* The old pages' own big title steps aside for the new top */
+.site-tools:has(.lab-tooltop) .ios-large-title-wrap,
+.site-tools:has(.lab-tooltop) h1:not(.lab-tooltop h1) {
+  display: none;
 }

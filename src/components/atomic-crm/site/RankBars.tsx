@@ -1,3 +1,4 @@
+import { Counter } from "./Counter";
 import { Link } from "react-router";
 
 export interface RankRow {
@@ -33,7 +34,9 @@ export const RankBars = ({
               {label}
               {note ? <small>{note}</small> : null}
             </span>
-            <b>{figure}</b>
+            <b>
+              <Counter text={figure} />
+            </b>
           </>
         );
         return <li key={key}>{to ? <Link to={to}>{body}</Link> : body}</li>;
