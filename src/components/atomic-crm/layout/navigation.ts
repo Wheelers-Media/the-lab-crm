@@ -1,5 +1,5 @@
-// One map of the app's pages, shared by the desktop header and the phone tab
-// bar, so the two can never disagree about what is where or what is active.
+// One map of the CRM's own pages. The website's menu (site/siteNav.ts) links to
+// them by the names given here.
 //
 // The order follows the shop's day: what is on today (Home, Calendar, Shop
 // floor), the work in progress (Jobs), the people (Customers), then the store
@@ -20,7 +20,6 @@ import {
   Wrench,
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
-import { matchPath } from "react-router";
 
 export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -32,11 +31,6 @@ export interface NavPage {
   Icon: NavIcon;
   /** Route patterns that count as being on this page. */
   match: string[];
-}
-
-export interface NavGroup {
-  label: string;
-  pages: NavPage[];
 }
 
 export const PAGES = {
@@ -132,88 +126,3 @@ export const PAGES = {
     match: ["/settings", "/profile", "/sales/*"],
   },
 } satisfies Record<string, NavPage>;
-
-export const isOnPage = (page: NavPage, pathname: string): boolean =>
-  page.match.some((pattern) => matchPath(pattern, pathname) != null);
-
-export const isInGroup = (group: NavGroup, pathname: string): boolean =>
-  group.pages.some((page) => isOnPage(page, pathname));
-
-/**
- * What an area of the shop is called in colour. One hue per area, used for the
- * sidebar icons, the active bar and the header label, so Eric learns "green is
- * the bay, orange is money" once and it holds on every screen. The values are
- * the --area-* tokens in index.css.
- */
-export type Area = "shop" | "sales" | "people" | "store" | "insights" | "admin";
-
-export interface SidebarGroup {
-  id: string;
-  label: string;
-  area: Area;
-  pages: NavPage[];
-}
-
-/** Always visible at the top of the sidebar: the two pages used all day. */
-export const SIDEBAR_PINNED: NavPage[] = [PAGES.home, PAGES.calendar];
-
-/** Drawers, in the order the shop's day runs. Each opens and closes. */
-export const SIDEBAR_GROUPS: SidebarGroup[] = [
-  {
-    id: "shop",
-    label: "In the shop",
-    area: "shop",
-    pages: [PAGES.shopFloor, PAGES.tasks],
-  },
-  { id: "sales", label: "Sales", area: "sales", pages: [PAGES.jobs] },
-  {
-    id: "people",
-    label: "Customers",
-    area: "people",
-    pages: [PAGES.customers, PAGES.businesses],
-  },
-  {
-    id: "store",
-    label: "Store",
-    area: "store",
-    pages: [PAGES.orders, PAGES.reviews, PAGES.carts, PAGES.packages],
-  },
-  {
-    id: "insights",
-    label: "Insights",
-    area: "insights",
-    pages: [PAGES.numbers],
-  },
-];
-
-/** Settings sits apart at the foot of the sidebar. */
-export const SIDEBAR_FOOT: NavPage = PAGES.settings;
-
-/** The area a path belongs to, for the header label and colour. */
-export const areaOf = (pathname: string): { area: Area; label: string } => {
-  if (isOnPage(PAGES.home, pathname)) return { area: "shop", label: "Home" };
-  if (isOnPage(PAGES.calendar, pathname))
-    return { area: "shop", label: "Calendar" };
-  const group = SIDEBAR_GROUPS.find((g) => isInGroup(g, pathname));
-  if (group) return { area: group.area, label: group.label };
-  return { area: "admin", label: "Settings" };
-};
-
-/** The phone's tab bar: four pages and More. Calendar is always a tap away. */
-export const PHONE_TABS: NavPage[] = [
-  PAGES.home,
-  PAGES.calendar,
-  PAGES.jobs,
-  PAGES.customers,
-];
-
-/** Everything else, grouped the way the work is, in the More sheet. */
-export const PHONE_MORE: NavGroup[] = [
-  { label: "In the shop", pages: [PAGES.shopFloor, PAGES.tasks] },
-  { label: "Insights", pages: [PAGES.numbers] },
-  {
-    label: "Store",
-    pages: [PAGES.orders, PAGES.reviews, PAGES.carts, PAGES.packages],
-  },
-  { label: "Accounts", pages: [PAGES.businesses, PAGES.settings] },
-];

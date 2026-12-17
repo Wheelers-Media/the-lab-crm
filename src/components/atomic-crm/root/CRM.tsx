@@ -76,6 +76,8 @@ import {
   ReviewQueuePage,
   ShopFloorPage,
 } from "./lazyPages";
+import { SiteHome } from "../site/SiteHome";
+import { siteRoutes } from "../site/SiteRoutes";
 
 const defaultStore = localStorageStore(undefined, "CRM");
 
@@ -256,7 +258,7 @@ const DesktopAdmin = (
   return (
     <Admin
       layout={props.layout ?? Layout}
-      dashboard={props.dashboard ?? Dashboard}
+      dashboard={props.dashboard ?? SiteHome}
       {...props}
     >
       <CustomRoutes noLayout>
@@ -283,6 +285,8 @@ const DesktopAdmin = (
         <Route path={PAGE_PATHS.reviews} element={<ReviewQueuePage />} />
         <Route path={PAGE_PATHS.numbers} element={<NumbersPage />} />
         <Route path={PAGE_PATHS.quoteBuilder} element={<QuoteBuilderPage />} />
+        <Route path={PAGE_PATHS.overview} element={<Dashboard />} />
+        {siteRoutes}
       </CustomRoutes>
       <Resource name="deals" {...deals} />
       <Resource name="contacts" {...contacts} />
@@ -336,7 +340,7 @@ const MobileAdmin = (
       <Admin
         queryClient={queryClient}
         layout={props.layout ?? MobileLayout}
-        dashboard={props.dashboard ?? MobileDashboard}
+        dashboard={props.dashboard ?? SiteHome}
         {...props}
       >
         <CustomRoutes noLayout>
@@ -359,6 +363,8 @@ const MobileAdmin = (
             path={PAGE_PATHS.quoteBuilder}
             element={<QuoteBuilderPage />}
           />
+          <Route path={PAGE_PATHS.overview} element={<MobileDashboard />} />
+          {siteRoutes}
           <Route
             path={PAGE_PATHS.calendar}
             element={

@@ -520,7 +520,7 @@ export const CalendarPage = () => {
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
         <aside
           aria-label="Calendar tools"
-          className="sticky top-20 hidden max-h-[calc(100svh-6rem)] flex-col gap-5 overflow-y-auto pb-4 lg:flex"
+          className="sticky top-[calc(var(--site-header-h)+1rem)] hidden max-h-[calc(100svh-var(--site-header-h)-2rem)] flex-col gap-5 overflow-y-auto pb-4 lg:flex"
         >
           <AddAppointment defaultDay={date} />
           <MiniMonth

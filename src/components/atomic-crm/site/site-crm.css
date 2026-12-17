@@ -1,0 +1,84 @@
+/* What the CRM adds to the website's styles (site.css is generated). */
+:root {
+  --site-header-h: 64px;
+}
+html {
+  scroll-padding-top: calc(var(--site-header-h) + 16px);
+}
+
+/* Installed on an iPhone the page runs under the status bar */
+.site-scope .site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.site-scope .site-footer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* The CRM's phone rule makes every button 44px tall; this one is the site's 32 */
+.site-scope .site-cur-mini {
+  min-height: 0;
+  height: 32px;
+}
+
+/* The one new piece: a live figure, in the website's headline type */
+.site-scope .site-figure {
+  margin: 0 0 6px;
+  font-size: clamp(2.5rem, 9vw, 3.5rem);
+  font-variant-numeric: tabular-nums;
+}
+.site-scope a.film {
+  text-decoration: none;
+  color: inherit;
+}
+.site-scope .promo[aria-hidden="true"] {
+  min-height: 480px;
+}
+
+/* ── The CRM's own screens on a phone, under the website's header ──
+   Their title bar scrolls with the page instead of being a second fixed bar,
+   and there is no tab bar to leave room for. */
+.site-tools {
+  --ios-tabbar-h: 0px;
+  --ios-tabbar-gap: 0px;
+}
+.site-tools .ios-navbar {
+  position: static;
+  height: var(--ios-nav);
+  padding-top: 0;
+  box-shadow: none;
+}
+.site-tools .ios-large-title-wrap {
+  padding-top: 0;
+}
+.site-tools .ios-content {
+  min-height: 60dvh;
+  padding-top: 0.5rem;
+}
+
+/* "Add new" sits where the website's "Text us" pill does, and looks like it */
+.site-create {
+  position: fixed;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--lab-blue);
+  color: #fff;
+  font:
+    800 14px "Barlow",
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 10px 30px rgb(0 0 0 / 0.45);
+}
+.site-create svg {
+  width: 20px;
+  height: 20px;
+}

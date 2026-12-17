@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MobileBackButton } from "../misc/MobileBackButton";
-import { CreateMenu } from "./MobileNavigation";
+import { CreateMenu } from "./CreateMenu";
 
 interface MobileHeaderProps {
   /** The page's name. */

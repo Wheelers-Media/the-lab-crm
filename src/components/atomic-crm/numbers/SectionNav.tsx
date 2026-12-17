@@ -31,7 +31,7 @@ export const SectionNav = ({
   return (
     <nav
       aria-label="Parts of Numbers"
-      className="sticky top-0 md:top-14 z-30 -mx-4 border-b border-border/60 bg-background/90 px-4 backdrop-blur-xl md:mx-0 md:px-0"
+      className="sticky top-0 md:top-[var(--site-header-h)] z-30 -mx-4 border-b border-border/60 bg-background/90 px-4 backdrop-blur-xl md:mx-0 md:px-0"
     >
       <div ref={bar} role="tablist" className="lab-scroll-x flex gap-5">
         {sections.map(({ id, label }) => {
