@@ -11,6 +11,7 @@ import {
 import { periodBuckets } from "../operations/trendsModel";
 import { useOperationsData } from "../operations/useOperationsData";
 import { useTrendsData } from "../operations/useTrendsData";
+import { type Block, blocksIn, orderBlocks, totalOf } from "./blocks";
 import {
   type ServiceFigures,
   serviceFigures,
@@ -23,6 +24,8 @@ export const PERIODS: Array<{
   label: string;
   phrase: string;
   before: string;
+  /** The whole period before: "All of last month". */
+  last: string;
   /** "day", for "sales by day". */
   each: string;
 }> = [
@@ -31,6 +34,7 @@ export const PERIODS: Array<{
     label: "Today",
     phrase: "today",
     before: "yesterday at this time",
+    last: "yesterday",
     each: "day",
   },
   {
@@ -38,6 +42,7 @@ export const PERIODS: Array<{
     label: "Week",
     phrase: "this week",
     before: "last week at this point",
+    last: "last week",
     each: "week",
   },
   {
@@ -45,6 +50,7 @@ export const PERIODS: Array<{
     label: "Month",
     phrase: "this month",
     before: "last month at this point",
+    last: "last month",
     each: "month",
   },
 ];
@@ -70,9 +76,16 @@ export const useSiteData = () => {
     };
   }, [period.value, shop.now]);
 
+  const blocks = useMemo(
+    () => orderBlocks(history.orders, sales),
+    [history.orders, sales],
+  );
+
   return {
     period,
     shop,
+    /** Every order of the shop as a block. */
+    blocks,
     /** Orders far enough back for the trends. */
     orders: history.orders,
     sales,
@@ -102,16 +115,10 @@ const bucketLabel = (start: Date, period: Period): string =>
       : { month: "short", day: "numeric" },
   );
 
-/** Sales per day, week or month for the bar chart, each against the last. */
-export const trendPoints = (data: SiteData, services: ServiceId[]) => {
-  const amounts = data.buckets.map(
-    (range) => data.figures(services, range).amount,
-  );
-  // The oldest period is only there to compare the next one with
-  return data.buckets.slice(1).map((range, i) => ({
+/** Sales per day, week or month, oldest first; the last one is still running. */
+export const salesByPeriod = (data: SiteData, blocks: Block[]) =>
+  data.buckets.map((range) => ({
     key: shopDayKey(range.start),
     label: bucketLabel(range.start, data.period.value),
-    value: amounts[i + 1],
-    previous: amounts[i],
+    value: totalOf(blocksIn(blocks, range)),
   }));
-};

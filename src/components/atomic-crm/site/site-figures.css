@@ -1,0 +1,354 @@
+/* Pages of figures: the headline, the Strip and the wall of counts. */
+/* ── Figures: the words are quiet so the numbers are not ── */
+.lab-headline,
+.lab-wall,
+.lab-block {
+  --side-boutique: var(--lab-blue);
+  --side-parts: #c9ced6;
+  --side-other: #676c76;
+}
+.lab-headline [data-side="boutique"],
+.lab-block [data-side="boutique"] {
+  background: var(--side-boutique);
+}
+.lab-headline [data-side="parts"],
+.lab-block [data-side="parts"] {
+  background: var(--side-parts);
+}
+.lab-headline [data-side="other"],
+.lab-block [data-side="other"] {
+  background: var(--side-other);
+}
+
+/* The figure the page is about */
+.lab-headline {
+  position: relative;
+  background-position: 50% 45%;
+  background-size: cover;
+}
+.lab-headline[data-photo]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--lab-bg) 18%,
+    rgb(10 10 11 / 0.72) 100%
+  );
+}
+.lab-headline-in {
+  position: relative;
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: 48px 24px 24px;
+}
+.lab-headline-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lab-headline h1 {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.lab-headline-n {
+  margin: 12px 0 0 -0.02em;
+  color: var(--lab-text);
+  font-family: var(--font-display);
+  font-size: clamp(88px, 15vw, 272px);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+}
+.lab-headline-s {
+  max-width: 72ch;
+  margin-top: 20px;
+  color: #dadde2;
+  font-size: clamp(17px, 1.4vw, 22px);
+  line-height: 1.45;
+}
+.lab-headline a,
+.lab-strip-head a {
+  color: var(--lab-blue-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab-period {
+  border: 0;
+  box-shadow: none !important;
+}
+.lab-period .lab-period-i {
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #b4b8bf;
+  font-size: 17px;
+  font-weight: 600;
+}
+.lab-period .lab-period-i[data-state="on"] {
+  background: var(--lab-text);
+  color: var(--lab-bg);
+}
+
+/* ── The Strip ── */
+.lab-strip {
+  margin-top: 36px;
+}
+.lab-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 34px;
+  margin-bottom: 12px;
+  color: #b4b8bf;
+  font-size: 15px;
+}
+.lab-strip-head b {
+  color: var(--lab-text);
+  font-size: 20px;
+}
+.lab-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: #dadde2;
+}
+.lab-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lab-key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.lab-strip-track {
+  position: relative;
+}
+.lab-strip-track.has-goal {
+  padding-top: 34px;
+}
+.lab-strip-hit {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.lab-strip-hit:focus-visible,
+.lab-pulse:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.lab-lane {
+  position: relative;
+  height: clamp(64px, 7vw, 112px);
+  background: rgb(255 255 255 / 0.05);
+}
+.lab-strip-hit + .lab-lane {
+  height: 28px;
+  margin-top: 6px;
+}
+.lab-lane i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 1px;
+  /* the gap between orders comes off the block, never off its neighbour */
+  border-right: 2px solid var(--lab-bg);
+}
+.lab-strip-hit + .lab-lane i {
+  opacity: 0.6;
+}
+.lab-strip-hit + .lab-lane i[data-dim] {
+  opacity: 0.25;
+}
+.lab-lane i {
+  transition: filter 120ms;
+}
+.lab-lane i[data-active] {
+  filter: brightness(1.45);
+}
+.lab-lane i[data-active][data-side="parts"] {
+  filter: brightness(1.25);
+}
+.lab-lane .lab-lane-ghost {
+  background: repeating-linear-gradient(
+    115deg,
+    rgb(127 166 255 / 0.3) 0 2px,
+    transparent 2px 9px
+  );
+}
+.lab-strip-goal {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--goal);
+  padding-left: 10px;
+  border-left: 3px solid #fff;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lab-strip-goal[data-flip] {
+  right: calc(100% - var(--goal));
+  left: auto;
+  padding: 0 10px 0 0;
+  border-right: 3px solid #fff;
+  border-left: 0;
+}
+.lab-axis {
+  position: relative;
+  height: 28px;
+  margin-top: 8px;
+  overflow: hidden;
+  color: #9aa0aa;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-axis span {
+  position: absolute;
+  white-space: nowrap;
+}
+.lab-strip-last {
+  color: #b4b8bf;
+  font-size: 15px;
+}
+.lab-strip-last b {
+  color: var(--lab-text);
+}
+.lab-strip-wait {
+  height: 220px;
+  margin-top: 36px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+/* ── The wall of counts ── */
+.lab-wall {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.lab-wall > * {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px 16px 28px 24px;
+  border-left: 1px solid var(--lab-rule);
+  color: var(--lab-text);
+  text-decoration: none;
+}
+.lab-wall > :first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.lab-wall-l {
+  font-size: 17px;
+  font-weight: 600;
+}
+.lab-wall-n {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 5.6vw, 112px);
+  font-weight: 800;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.lab-wall a:hover .lab-wall-n {
+  color: var(--lab-blue-text);
+}
+.lab-wall-s {
+  color: #b4b8bf;
+  font-size: 15px;
+}
+@media (max-width: 1023px) {
+  .lab-wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .lab-wall > * {
+    grid-column: span 2;
+    padding: 18px 8px 18px 14px;
+  }
+}
+@media (max-width: 639px) {
+  .lab-wall {
+    padding: 0 16px;
+  }
+  .lab-wall > * {
+    grid-column: span 3;
+    padding: 18px 8px 18px 0;
+    border-left: 0;
+  }
+  .lab-wall > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .lab-headline-in {
+    padding: 28px 16px 16px;
+  }
+  .lab-headline-n {
+    font-size: clamp(72px, 24vw, 120px);
+  }
+}
+
+/* ── A block of the page: a heading and its chart, no box around it ── */
+.lab-block {
+  min-width: 0;
+}
+.lab-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-bottom: 20px;
+}
+.lab-block-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 3.4vw, 60px);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.lab-read {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  color: #b4b8bf;
+  font-size: 16px;
+}
+.lab-read b {
+  color: var(--lab-text);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 3.4vw, 60px);
+  font-weight: 800;
+  line-height: 0.95;
+}
+.lab-empty {
+  padding: 28px 0;
+  color: #b4b8bf;
+  font-size: 17px;
+}
+.lab-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+}
+@media (min-width: 1024px) {
+  .lab-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 64px;
+  }
+}

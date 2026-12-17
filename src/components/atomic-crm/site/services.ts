@@ -233,7 +233,7 @@ export const serviceByPath = (pathname: string): SiteService | undefined =>
 export const isSitePage = (pathname: string): boolean => {
   const path = pathname.replace(/\/$/, "") || "/";
   return (
-    ["/", "/boutique", "/store"].includes(path) ||
+    ["/", "/boutique", "/store", "/overview"].includes(path) ||
     serviceByPath(path) !== undefined
   );
 };

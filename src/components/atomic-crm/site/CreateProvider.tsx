@@ -7,18 +7,24 @@ import { ContactCreateSheet } from "../contacts/ContactCreateSheet";
 import { NoteCreateSheet } from "../notes/NoteCreateSheet";
 import { shopDayKey } from "../operations/shopTime";
 import { TaskCreateSheet } from "../tasks/TaskCreateSheet";
-import { CreateContext, type CreateKind } from "./createContext";
+import {
+  CreateContext,
+  type CreateKind,
+  type CreateOptions,
+} from "./createContext";
 
 /** Holds the "new customer, booking, task, note" forms, one open at a time. */
 export const CreateProvider = ({ children }: { children: ReactNode }) => {
   const [open, setOpen] = useState<CreateKind | null>(null);
+  const [day, setDay] = useState<string>();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   // On a customer's page a new task, note or booking is for that customer
   const id = useMatch("/contacts/:id/*")?.params.id;
   const contact_id = id === "create" ? undefined : id;
 
-  const create = (kind: CreateKind) => {
+  const create = (kind: CreateKind, options?: CreateOptions) => {
+    setDay(options?.day);
     if (kind === "job") navigate("/deals/create");
     // The desktop app has a full page for a new customer
     else if (kind === "customer" && !isMobile) navigate("/contacts/create");
@@ -35,7 +41,7 @@ export const CreateProvider = ({ children }: { children: ReactNode }) => {
       {open === "booking" ? (
         <AppointmentCreateDialog
           {...sheet("booking")}
-          defaults={{ day: shopDayKey(new Date()), contact_id }}
+          defaults={{ day: day ?? shopDayKey(new Date()), contact_id }}
         />
       ) : null}
       {open === "customer" ? (

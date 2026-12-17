@@ -8,16 +8,11 @@ import { useConfigurationContext } from "../root/ConfigurationContext";
 import { formatMoney, orderNet } from "../shop/shopFormat";
 import type { Contact, Deal, Order } from "../types";
 import { CloseIcon } from "./siteIcons";
-import {
-  ABOUT_LINKS,
-  BOUTIQUE_LINKS,
-  CONTACT_LINKS,
-  PARTS_LINKS,
-} from "./siteNav";
+import { ABOUT_LINKS, CONTACT_LINKS } from "./siteNav";
+import { SERVICES } from "./services";
 
 const PAGES = [
-  ...BOUTIQUE_LINKS,
-  ...PARTS_LINKS,
+  ...SERVICES.map(({ path, name }) => ({ to: path, label: name })),
   ...CONTACT_LINKS,
   ...ABOUT_LINKS,
 ];

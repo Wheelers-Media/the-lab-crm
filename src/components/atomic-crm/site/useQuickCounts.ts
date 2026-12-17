@@ -7,17 +7,20 @@ import type { CountKey } from "./siteNav";
 
 const ONE = { page: 1, perPage: 1 };
 const FRESH = { staleTime: 60_000 };
+/** Carts left behind this recently, as on Home's attention list. */
+const CART_DAYS = 14;
 
 /** How many are waiting behind each most-used page, for its badge. */
 export const useQuickCounts = (): Record<CountKey, number | undefined> => {
   const today = shopDayKey(new Date());
-  const { start, end, oldest } = useMemo(
+  const { start, end, oldest, cartsSince } = useMemo(
     () => ({
       start: startOfShopDay(today).toISOString(),
       end: startOfShopDay(addDays(today, 1)).toISOString(),
       oldest: startOfShopDay(
         addDays(today, -ATTENTION_WINDOW_DAYS),
       ).toISOString(),
+      cartsSince: startOfShopDay(addDays(today, -CART_DAYS)).toISOString(),
     }),
     [today],
   );
@@ -71,10 +74,23 @@ export const useQuickCounts = (): Record<CountKey, number | undefined> => {
     },
     FRESH,
   );
+  const carts = useGetList(
+    "shopify_checkouts",
+    {
+      pagination: ONE,
+      sort: newest("checkout_updated_at"),
+      filter: {
+        "completed_at@is": null,
+        "checkout_updated_at@gte": cartsSince,
+      },
+    },
+    FRESH,
+  );
   return {
     orders: orders.total,
     bookings: bookings.total,
     intake: intake.total,
     tasks: tasks.total,
+    carts: carts.total,
   };
 };

@@ -1,25 +1,28 @@
+import { useGetList } from "ra-core";
 import { useMemo } from "react";
-import { Card } from "@/components/ui/card";
 
-import { TrendChart } from "../numbers/TrendChart";
+import { MEMBERSHIP_CHOICES } from "../contacts/customerProfile";
 import { SectionCard } from "../numbers/widgets";
-import { money } from "../operations/format";
+import { listLink, money } from "../operations/format";
+import { shortMoney } from "../operations/forecast";
 import { LoadError } from "../operations/LoadError";
-import { AppointmentRow, KpiTile } from "../operations/OperationsWidgets";
-import { PipelineSnapshot } from "../operations/PipelineSnapshot";
+import { AppointmentRow } from "../operations/OperationsWidgets";
 import {
   formatShopDay,
   shopDayKey,
   startOfShopDay,
 } from "../operations/shopTime";
-import { changeOf } from "../operations/trendsModel";
+import type { Contact } from "../types";
+import { serviceBlocks, sideOfService } from "./blocks";
 import { FigurePage } from "./FigurePage";
-import { Memberships } from "./Memberships";
-import { PageBand } from "./PageBand";
+import { Headline } from "./Headline";
+import { MoreServices } from "./MoreServices";
+import { NumberWall, type WallNumber } from "./NumberWall";
+import { Pulse } from "./Pulse";
 import { RankBars } from "./RankBars";
 import { JobRows, OrderRows } from "./RecordRows";
 import { SearchInterest } from "./SearchInterest";
-import { BOUTIQUE, PARTS, type SiteService } from "./services";
+import { BOUTIQUE, PARTS, photoUrl, type SiteService } from "./services";
 import {
   openJobs,
   ordersByWeekday,
@@ -27,120 +30,98 @@ import {
   upcomingBookings,
 } from "./serviceModel";
 import { plural } from "./siteFormat";
-import { type SiteData, trendPoints, useSiteData } from "./useSiteData";
+import { Towers } from "./Towers";
+import { salesByPeriod, type SiteData, useSiteData } from "./useSiteData";
 
 const BOOKINGS_SHOWN = 6;
+const MEMBER_IDS = MEMBERSHIP_CHOICES.map((choice) => choice.id).join(",");
 const OFF_ROAD =
   "Off-Road and Sanctioned Racing Use Only. Not legal for use on pollution-controlled vehicles driven on public roads.";
 
-const Figures = ({
-  service,
-  data,
-}: {
-  service: SiteService;
-  data: SiteData;
-}) => {
-  const { shop, period, isPending } = data;
-  const ids = [service.id];
-  const now = data.figures(ids);
-  const before = data.figures(ids, data.previous);
-  const bookings = useMemo(
-    () =>
-      upcomingBookings(
+const useMembers = (enabled: boolean): number | undefined =>
+  useGetList<Contact>(
+    "contacts",
+    {
+      pagination: { page: 1, perPage: 1 },
+      sort: { field: "id", order: "ASC" },
+      filter: { "membership@in": `(${MEMBER_IDS})` },
+    },
+    { enabled },
+  ).total;
+
+const useServiceRecords = (service: SiteService, data: SiteData) => {
+  const { shop, sales, orders } = data;
+  return useMemo(() => {
+    const blocks = serviceBlocks(sales, [service.id]);
+    const ids = new Set(blocks.map((b) => b.id));
+    return {
+      blocks,
+      orders: orders.filter((o) => ids.has(o.id)).reverse(),
+      jobs: openJobs(shop.deals, service.jobs),
+      bookings: upcomingBookings(
         shop.appointments,
         service.id,
         startOfShopDay(shopDayKey(shop.now)),
       ),
-    [shop.appointments, shop.now, service.id],
-  );
-  const jobs = useMemo(
-    () => openJobs(shop.deals, service.jobs),
-    [shop.deals, service.jobs],
-  );
-  const orderIds = useMemo(
-    () =>
-      new Set(
-        data.sales
-          .filter((s) => s.service === service.id)
-          .map((s) => s.orderId),
-      ),
-    [data.sales, service.id],
-  );
+    };
+  }, [sales, orders, shop.deals, shop.appointments, shop.now, service]);
+};
+
+const Figures = ({
+  service,
+  data,
+  records,
+}: {
+  service: SiteService;
+  data: SiteData;
+  records: ReturnType<typeof useServiceRecords>;
+}) => {
+  const { shop, period, isPending } = data;
+  const { blocks, orders, jobs, bookings } = records;
+  const side = sideOfService(service.id) === "parts" ? "parts" : "boutique";
   const hasJobs = service.jobs.length > 0;
   const hasBookings = service.group === "boutique" || bookings.length > 0;
-  const show = (text: string) => (isPending ? "—" : text);
 
   return (
     <>
-      <div className="lab-kpis">
-        <KpiTile
-          label="Sales"
-          value={show(money(now.amount))}
-          trend={changeOf(now.amount, before.amount)}
-          detail={`${money(before.amount)} ${period.before}`}
-          to="/numbers"
-        />
-        <KpiTile
-          label="Orders"
-          value={show(String(now.orders))}
-          detail={`${before.orders} ${period.before}`}
-          to="/orders"
-        />
-        <KpiTile
-          label="Average order"
-          value={show(now.average == null ? "-" : money(now.average))}
-          detail={plural(now.units, "item sold", "items sold")}
-        />
-        {hasBookings ? (
-          <KpiTile
-            label="Coming up"
-            value={show(String(bookings.length))}
-            detail="Booked, next 60 days"
-            to="/calendar"
-          />
-        ) : null}
-        {hasJobs ? (
-          <KpiTile
-            label="Open jobs"
-            value={show(String(jobs.length))}
-            detail={`${money(jobs.reduce((s, j) => s + (Number(j.amount) || 0), 0))} in play`}
-            to="/deals"
-          />
-        ) : null}
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2 [&>*]:h-full">
-          <SectionCard
-            title={`Sales by ${period.each}`}
-            hint={`The line on each bar is the ${period.each} before it.`}
-          >
-            <TrendChart
-              points={trendPoints(data, ids)}
-              isMoney
-              label={`${service.name} sales by ${period.each}`}
-            />
-          </SectionCard>
-        </div>
-        <SectionCard title={`What sold ${period.phrase}`}>
+      <div className="lab-pair">
+        <section className="lab-block">
+          <div className="lab-block-head">
+            <h2>What sold {period.phrase}</h2>
+          </div>
           <RankBars
-            empty={`Nothing sold ${period.phrase} yet.`}
-            rows={topSellers(data.sales, ids, data.current).map((s) => ({
-              key: s.name,
-              label: s.name,
-              value: s.amount,
-              figure: `${money(s.amount)} · ${s.units} sold`,
-            }))}
+            empty={
+              isPending
+                ? "Adding up the orders."
+                : `Nothing sold ${period.phrase} yet.`
+            }
+            rows={topSellers(data.sales, [service.id], data.current).map(
+              (s) => ({
+                key: s.name,
+                label: s.name,
+                value: s.amount,
+                figure: money(s.amount),
+                note: `${s.units} sold`,
+              }),
+            )}
           />
-        </SectionCard>
+        </section>
+        <Towers
+          title={`${period.each[0].toUpperCase()}${period.each.slice(1)} by ${period.each}`}
+          towers={salesByPeriod(data, blocks)}
+          format={money}
+          short={shortMoney}
+          side={side}
+          isRunning
+        />
       </div>
-
-      <div className="grid items-start grid-cols-1 gap-4 lg:grid-cols-2">
+      <Pulse blocks={blocks} now={shop.now} />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <OrderRows
           title="Latest orders"
           empty={`No ${service.noun} orders yet.`}
           isPending={isPending}
-          orders={data.orders.filter((o) => orderIds.has(o.id)).reverse()}
+          orders={orders}
         />
         {hasJobs ? (
           <JobRows
@@ -181,59 +162,125 @@ const Figures = ({
             )}
           </SectionCard>
         ) : null}
-        {hasJobs ? <PipelineSnapshot deals={jobs} /> : null}
-        <SectionCard
-          title="Busiest days"
-          hint="Orders by the day of the week, as far back as the chart above."
-        >
-          <RankBars
-            empty="Nothing sold yet."
-            rows={ordersByWeekday(data.sales, service.id).map((d) => ({
-              key: d.day,
-              label: d.day,
-              value: d.orders,
-              figure: plural(d.orders, "order"),
-            }))}
-          />
-        </SectionCard>
         <SearchInterest service={service} />
-        {service.id === "detailing" ? <Memberships /> : null}
       </div>
+      <Towers
+        title="Orders by weekday"
+        towers={ordersByWeekday(data.sales, service.id).map((d) => ({
+          key: d.day,
+          label: d.day,
+          value: d.orders,
+        }))}
+        format={String}
+        side={side}
+      />
     </>
   );
 };
 
-/** One service, in numbers and graphs. */
+/** One service: what it made, then the orders, work and days behind it. */
 export const ServicePage = ({ service }: { service: SiteService }) => {
   const data = useSiteData();
+  const records = useServiceRecords(service, data);
+  const isDetailing = service.id === "detailing";
+  const members = useMembers(isDetailing);
+  const { period, isPending } = data;
+  const now = data.figures([service.id]);
+  const before = data.figures([service.id], data.previous);
   const siblings = service.group === "boutique" ? BOUTIQUE : PARTS;
+  const waiting = <T,>(value: T) => (isPending ? undefined : value);
+
+  const numbers: WallNumber[] = [
+    {
+      label: "Orders",
+      value: waiting(now.orders),
+      note: `${before.orders} ${period.before}`,
+      to: "/orders",
+    },
+    {
+      label: "Average order",
+      value: waiting(now.average == null ? "None" : money(now.average)),
+      note: plural(now.units, "item sold", "items sold"),
+    },
+    ...(service.group === "boutique" || records.bookings.length
+      ? [
+          {
+            label: "Coming in",
+            value: waiting(records.bookings.length),
+            note: "booked, next 60 days",
+            to: "/calendar",
+          },
+        ]
+      : []),
+    ...(service.jobs.length
+      ? [
+          {
+            label: "Open jobs",
+            value: waiting(records.jobs.length),
+            note: `${money(records.jobs.reduce((s, j) => s + (Number(j.amount) || 0), 0))} in play`,
+            to: "/deals",
+          },
+        ]
+      : []),
+    ...(isDetailing
+      ? [
+          {
+            label: "Members",
+            value: members,
+            note: "on a monthly plan",
+            to: listLink("contacts", { "membership@in": `(${MEMBER_IDS})` }),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <FigurePage
       top={
-        <PageBand
-          title={service.name}
-          photo={service.photo}
-          services={siblings}
-          showPeriod={!service.soon}
-        />
+        data.error ? null : service.soon ? (
+          <section
+            className="lab-headline"
+            data-photo=""
+            style={{ backgroundImage: `url(${photoUrl(service.photo)})` }}
+          >
+            <div className="lab-headline-in">
+              <h1>{service.name}</h1>
+              <p className="lab-headline-n">Coming soon</p>
+              <p className="lab-headline-s">
+                Not for sale yet, so there are no sales to show. This is who is
+                already looking for it.
+              </p>
+            </div>
+          </section>
+        ) : (
+          <>
+            <Headline
+              title={service.name}
+              photo={service.photo}
+              data={data}
+              blocks={records.blocks}
+            />
+            <NumberWall label={service.name} numbers={numbers} />
+          </>
+        )
       }
     >
       {data.error ? (
         <LoadError onRetry={data.retry} />
       ) : service.soon ? (
-        <>
-          <Card className="gap-1 p-4">
-            <h2 className="text-lg font-semibold">Coming soon</h2>
-            <p className="text-sm text-muted-foreground">
-              Not for sale yet, so there are no sales to show. This is who is
-              already looking for it.
-            </p>
-          </Card>
-          <SearchInterest service={service} />
-        </>
+        <SearchInterest service={service} />
       ) : (
-        <Figures service={service} data={data} />
+        <Figures service={service} data={data} records={records} />
       )}
+      <MoreServices
+        title={
+          service.group === "boutique"
+            ? "More in The Boutique"
+            : "More in The Performance Shop"
+        }
+        services={siblings.filter((s) => s.id !== service.id)}
+        data={data}
+      />
       {service.offRoad ? (
         <p className="text-xs text-muted-foreground">{OFF_ROAD}</p>
       ) : null}

@@ -1,140 +1,149 @@
-// The website's drop-down menus, doing more: services show what they have
-// taken, and the CRM's pages say what they are for.
+// The website's drop-downs from the owner's side: full width, one at a time,
+// and led by the number that matters.
+import { ChevronDown } from "lucide-react";
 import { useLogout } from "ra-core";
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { money } from "../operations/format";
+import { Count } from "./Count";
 import type { SiteService } from "./services";
-import type { SiteLink } from "./siteNav";
+import { ACCOUNT_LINKS, type CountKey, type SiteLink } from "./siteNav";
+import type { MenuState } from "./useNavMenus";
 import { useServiceMenuFigures } from "./useServiceMenuFigures";
 
-const NavLink = ({
-  to,
+/** A top item that opens a panel: the arrow says so. */
+export const NavMenu = ({
+  id,
   label,
   current,
+  state,
+  children,
 }: {
-  to: string;
+  id: string;
   label: string;
   current: boolean;
-}) => (
-  <Link
-    className="site-nav-link"
-    to={to}
-    aria-current={current ? "page" : undefined}
-  >
-    {label}
-  </Link>
-);
-
-export const ServiceLinks = ({
-  services,
-  loaded,
-}: {
-  services: SiteService[];
-  /** Fetch the figures: true once the menu has been opened. */
-  loaded: boolean;
+  state: MenuState;
+  children: ReactNode;
 }) => {
-  const { amountOf } = useServiceMenuFigures(loaded);
-  return services.map(({ id, path, name, soon }) => {
-    const amount = amountOf(id);
-    return (
-      <Link key={path} to={path}>
-        {name}
-        {soon ? (
-          <span className="site-soon">Soon</span>
-        ) : amount != null ? (
-          <span className="lab-menu-figure">{money(amount)}</span>
-        ) : null}
-      </Link>
-    );
-  });
+  const { isOpen, onToggle, ...hover } = state;
+  return (
+    <div className="lab-nav-item" data-nav-menu {...hover}>
+      <button
+        type="button"
+        id={`nav-${id}`}
+        className="site-nav-link lab-nav-btn"
+        aria-expanded={isOpen}
+        aria-controls={`panel-${id}`}
+        aria-current={current ? "page" : undefined}
+        onClick={onToggle}
+      >
+        {label}
+        <ChevronDown aria-hidden="true" />
+      </button>
+      {isOpen ? (
+        <div
+          id={`panel-${id}`}
+          className="lab-panel"
+          role="region"
+          aria-label={label}
+        >
+          <div className="lab-panel-in">{children}</div>
+        </div>
+      ) : null}
+    </div>
+  );
 };
 
-/** The Boutique and The Performance Shop, with each service's sales. */
-export const ServiceMenu = ({
+/** The Boutique or The Performance Shop: the total, then every service. */
+export const ServicePanel = ({
   to,
-  label,
+  title,
   services,
-  all,
-  parts,
-  current,
+  onPick,
 }: {
   to: string;
-  label: string;
+  title: string;
   services: SiteService[];
-  all: string;
-  parts?: boolean;
-  current: boolean;
+  /** Picking the page you are on closes the panel too. */
+  onPick: () => void;
 }) => {
-  const [opened, setOpened] = useState(false);
+  const { amountOf, totalOf, period } = useServiceMenuFigures(true);
+  const total = totalOf(services.map((s) => s.id));
   return (
-    <div
-      className={`site-nav-item site-nav-item--${parts ? "parts" : "boutique"}`}
-      onPointerEnter={() => setOpened(true)}
-      onFocus={() => setOpened(true)}
-    >
-      <NavLink to={to} label={label} current={current} />
-      <div className="site-drop">
-        <ServiceLinks services={services} loaded={opened} />
-        <Link className="site-drop-all" to={to}>
-          {all}
-        </Link>
-      </div>
-    </div>
+    <>
+      <Link to={to} className="lab-panel-lead" onClick={onPick}>
+        <span className="lab-panel-title">{title}</span>
+        <span className="lab-panel-total">
+          {total == null ? "..." : money(total)}
+        </span>
+        <span className="lab-panel-note">Sold {period.phrase}</span>
+        <span className="lab-panel-all">See all of it</span>
+      </Link>
+      <ul className="lab-panel-grid">
+        {services.map(({ id, path, name, soon }) => {
+          const amount = amountOf(id);
+          return (
+            <li key={path}>
+              <Link to={path} onClick={onPick} data-quiet={!amount}>
+                <span>{name}</span>
+                <b>{soon ? "Soon" : amount == null ? "..." : money(amount)}</b>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 };
 
 export const LogoutLink = () => {
   const logout = useLogout();
   return (
-    <a
-      href="#logout"
-      onClick={(event) => {
-        event.preventDefault();
-        logout();
-      }}
-    >
+    <button type="button" onClick={() => logout()}>
       Log out
-    </a>
+    </button>
   );
 };
 
-/** About and Contact: the CRM's pages, each with a line on what it is for. */
-export const ToolMenu = ({
-  to,
-  label,
+/** About and Contact: the CRM's pages, each with what it is for. */
+export const ToolPanel = ({
   links,
+  counts,
   account,
-  current,
+  onPick,
 }: {
-  to: string;
-  label: string;
   links: SiteLink[];
+  counts: Partial<Record<CountKey, number>>;
   /** Adds the signed-in person's own links. */
   account?: boolean;
-  current: boolean;
+  onPick: () => void;
 }) => (
-  <div className="site-nav-item site-nav-item--boutique">
-    <NavLink to={to} label={label} current={current} />
-    <div className="site-drop lab-tool-drop">
-      {links.map(({ to: page, label: name, hint, Icon }) => (
-        <Link key={page} to={page}>
-          {Icon ? <Icon aria-hidden="true" /> : null}
-          <span>
-            <b>{name}</b>
-            <small>{hint}</small>
-          </span>
-        </Link>
+  <div className="lab-panel-tools">
+    <ul className="lab-panel-pages">
+      {links.map(({ to, label, hint, Icon, count }) => (
+        <li key={to}>
+          <Link to={to} onClick={onPick}>
+            {Icon ? <Icon aria-hidden="true" /> : null}
+            <span>
+              <b>
+                {label} <Count value={count && counts[count]} />
+              </b>
+              <small>{hint}</small>
+            </span>
+          </Link>
+        </li>
       ))}
-      {account ? (
-        <div className="lab-account">
-          <Link to="/profile">My profile</Link>
-          <Link to="/sales">Team</Link>
-          <Link to="/import">Import data</Link>
-          <LogoutLink />
-        </div>
-      ) : null}
-    </div>
+    </ul>
+    {account ? (
+      <div className="lab-panel-account">
+        {ACCOUNT_LINKS.map(({ to, label }) => (
+          <Link key={to} to={to} onClick={onPick}>
+            {label}
+          </Link>
+        ))}
+        <LogoutLink />
+      </div>
+    ) : null}
   </div>
 );

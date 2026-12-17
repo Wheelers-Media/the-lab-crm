@@ -1,6 +1,7 @@
-import { Navigate, Route } from "react-router";
+import { Route } from "react-router";
 
 import { GroupPage } from "./GroupPage";
+import { OverviewPage } from "./OverviewPage";
 import { ServicePage } from "./ServicePage";
 import { SERVICES } from "./services";
 
@@ -23,10 +24,5 @@ export const siteRoutes = [
       element={<ServicePage key={service.id} service={service} />}
     />
   )),
-  // The dashboard is part of Home now
-  <Route
-    key="/overview"
-    path="/overview"
-    element={<Navigate to="/" replace />}
-  />,
+  <Route key="/overview" path="/overview" element={<OverviewPage />} />,
 ];

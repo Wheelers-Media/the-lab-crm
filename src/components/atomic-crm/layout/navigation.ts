@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Home,
   KanbanSquare,
+  LayoutDashboard,
   ListTodo,
   Package,
   Receipt,
@@ -117,6 +118,13 @@ export const PAGES = {
     hint: "Sales, trends, customers, leads and stock",
     Icon: BarChart3,
     match: ["/numbers"],
+  },
+  allCharts: {
+    to: "/overview",
+    label: "All charts",
+    hint: "Goals, trends and every graph on one page",
+    Icon: LayoutDashboard,
+    match: ["/overview"],
   },
   settings: {
     to: "/settings",

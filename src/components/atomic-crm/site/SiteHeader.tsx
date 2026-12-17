@@ -1,82 +1,49 @@
-import { useGetList } from "ra-core";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-import type { ShopifyCheckout } from "../types";
-import { useCreate } from "./createContext";
-import { QuickBar } from "./QuickBar";
+import { Count } from "./Count";
+import { type CreateKind, useCreate } from "./createContext";
 import { BOUTIQUE, PARTS, photoUrl } from "./services";
-import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from "./siteIcons";
-import { LogoutLink, ServiceLinks, ServiceMenu, ToolMenu } from "./SiteMenus";
+import { SiteDrawer } from "./SiteDrawer";
+import { CloseIcon, MenuIcon, SearchIcon } from "./siteIcons";
+import { NavMenu, ServicePanel, ToolPanel } from "./SiteMenus";
 import {
   ABOUT_LINKS,
   CONTACT_LINKS,
+  isCurrent,
   navGroupOf,
-  type SiteLink,
+  QUICK_LINKS,
 } from "./siteNav";
 import { SiteSearch } from "./SiteSearch";
 import { useHeaderMotion } from "./useHeaderMotion";
+import { useNavMenus } from "./useNavMenus";
+import { useOpenIntake } from "./useOpenIntake";
+import { useQuickCounts } from "./useQuickCounts";
 
-const DAY_MS = 86_400_000;
+const NEW: Array<{ kind: CreateKind; label: string }> = [
+  { kind: "customer", label: "Customer" },
+  { kind: "booking", label: "Booking" },
+  { kind: "job", label: "Job" },
+  { kind: "task", label: "Task" },
+  { kind: "note", label: "Note" },
+];
 
-/** Carts left behind in the last two weeks, as on Home's attention list. */
-const useOpenCarts = (): number => {
-  const [since] = useState(() =>
-    new Date(Date.now() - 14 * DAY_MS).toISOString(),
-  );
-  const { total = 0 } = useGetList<ShopifyCheckout>("shopify_checkouts", {
-    pagination: { page: 1, perPage: 1 },
-    sort: { field: "checkout_updated_at", order: "DESC" },
-    filter: { "completed_at@is": null, "checkout_updated_at@gte": since },
-  });
-  return total;
-};
-
-const DrawerLinks = ({ links }: { links: SiteLink[] }) =>
-  links.map(({ to, label }) => (
-    <Link key={to} to={to}>
-      {label}
-    </Link>
-  ));
-
-const Drawer = () => (
-  <div id="mob-menu" className="site-drawer">
-    <div className="site-drawer-inner">
-      <nav aria-label="All pages">
-        <p className="site-drawer-h site-drawer-h--plain">THE LAB</p>
-        <div className="site-drawer-links lab-drawer-grid">
-          <DrawerLinks links={CONTACT_LINKS} />
-          <DrawerLinks links={ABOUT_LINKS} />
-          <LogoutLink />
-        </div>
-        <p className="site-drawer-h">The Boutique</p>
-        <div className="site-drawer-links site-drawer-links--boutique">
-          <ServiceLinks services={BOUTIQUE} loaded />
-        </div>
-        <p className="site-drawer-h site-drawer-h--parts">
-          The Performance Shop
-        </p>
-        <div className="site-drawer-links">
-          <ServiceLinks services={PARTS} loaded />
-        </div>
-      </nav>
-    </div>
-  </div>
-);
-
-/** The website's header from the owner's side, with the most-used bar. */
+/** The website's header from the owner's side: one bar, everything in it. */
 export const SiteHeader = () => {
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
-  const carts = useOpenCarts();
+  const counts = useQuickCounts();
+  const onIntake = useOpenIntake();
   const create = useCreate();
   const group = navGroupOf(pathname);
-  useHeaderMotion(ref, menuOpen || !isMobile);
-  useEffect(() => setMenuOpen(false), [pathname]);
+  const { menu, close } = useNavMenus();
+  useHeaderMotion(ref, drawerOpen || !isMobile);
+  useEffect(() => setDrawerOpen(false), [pathname]);
+  const add = menu("add");
 
   return (
     <div className="site-scope contents">
@@ -91,45 +58,80 @@ export const SiteHeader = () => {
             />
           </Link>
           <nav className="site-nav" aria-label="Primary">
-            <ServiceMenu
-              to="/boutique"
+            <NavMenu
+              id="boutique"
               label="The Boutique"
-              services={BOUTIQUE}
-              all="All Boutique figures"
               current={group === "boutique"}
-            />
-            <ServiceMenu
-              parts
-              to="/store"
+              state={menu("boutique")}
+            >
+              <ServicePanel
+                to="/boutique"
+                title="The Boutique"
+                services={BOUTIQUE}
+                onPick={close}
+              />
+            </NavMenu>
+            <NavMenu
+              id="store"
               label="The Performance Shop"
-              services={PARTS}
-              all="All parts figures"
               current={group === "store"}
-            />
-            <div className="site-nav-item site-nav-item--parts">
-              <Link
-                className="site-nav-link"
-                to="/gridiron"
-                aria-current={group === "gridiron" ? "page" : undefined}
-              >
-                Gridiron
-              </Link>
-            </div>
-            <ToolMenu
-              account
-              to="/numbers"
+              state={menu("store")}
+            >
+              <ServicePanel
+                to="/store"
+                title="The Performance Shop"
+                services={PARTS}
+                onPick={close}
+              />
+            </NavMenu>
+            <Link
+              className="site-nav-link"
+              to="/gridiron"
+              aria-current={group === "gridiron" ? "page" : undefined}
+            >
+              Gridiron
+            </Link>
+            <NavMenu
+              id="about"
               label="About"
-              links={ABOUT_LINKS}
               current={group === "about"}
-            />
-            <ToolMenu
-              to="/contacts"
+              state={menu("about")}
+            >
+              <ToolPanel
+                account
+                links={ABOUT_LINKS}
+                counts={counts}
+                onPick={close}
+              />
+            </NavMenu>
+            <NavMenu
+              id="contact"
               label="Contact"
-              links={CONTACT_LINKS}
               current={group === "contact"}
-            />
+              state={menu("contact")}
+            >
+              <ToolPanel links={CONTACT_LINKS} counts={counts} onPick={close} />
+            </NavMenu>
           </nav>
           <div className="site-actions">
+            <nav className="lab-daily" aria-label="Most used">
+              {QUICK_LINKS.map((link) => {
+                const { to, label, Icon, count } = link;
+                return (
+                  <Link
+                    key={label}
+                    to={to}
+                    title={label}
+                    onClick={onIntake(link)}
+                    aria-current={isCurrent(to, pathname) ? "page" : undefined}
+                  >
+                    {Icon ? <Icon aria-hidden="true" /> : null}
+                    <span>{label}</span>
+                    <Count value={counts[count]} />
+                  </Link>
+                );
+              })}
+            </nav>
             <button
               type="button"
               className="site-icon"
@@ -138,35 +140,47 @@ export const SiteHeader = () => {
             >
               <SearchIcon />
             </button>
-            <Link
-              className="site-icon"
-              to="/shopify_checkouts"
-              aria-label={`Abandoned carts, ${carts} open`}
-            >
-              <BagIcon />
-              {carts ? <span className="site-badge">{carts}</span> : null}
-            </Link>
-            <button
-              type="button"
-              className="site-book"
-              onClick={() => create("booking")}
-            >
-              Book now
-            </button>
+            <div className="lab-add" data-nav-menu>
+              <button
+                type="button"
+                id="nav-add"
+                className="site-book"
+                aria-expanded={add.isOpen}
+                aria-controls="panel-add"
+                onClick={add.onToggle}
+              >
+                Add new
+              </button>
+              {add.isOpen ? (
+                <div id="panel-add" className="lab-add-menu">
+                  {NEW.map(({ kind, label }) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      onClick={() => {
+                        close();
+                        create(kind);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <button
               type="button"
               className="site-icon site-burger"
-              aria-expanded={menuOpen}
+              aria-expanded={drawerOpen}
               aria-controls="mob-menu"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMenuOpen((open) => !open)}
+              aria-label={drawerOpen ? "Close menu" : "Open menu"}
+              onClick={() => setDrawerOpen((isOpen) => !isOpen)}
             >
-              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+              {drawerOpen ? <CloseIcon /> : <MenuIcon />}
             </button>
           </div>
         </div>
-        {menuOpen ? <Drawer /> : null}
-        {isMobile ? null : <QuickBar />}
+        {drawerOpen ? <SiteDrawer counts={counts} /> : null}
       </header>
       {searchOpen ? <SiteSearch onClose={() => setSearchOpen(false)} /> : null}
     </div>

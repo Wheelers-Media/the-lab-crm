@@ -1,29 +1,90 @@
 import { useMemo } from "react";
+import { Link } from "react-router";
 
-import { DashboardActivityLog } from "../dashboard/DashboardActivityLog";
-import { HotContacts } from "../dashboard/HotContacts";
-import { TasksList } from "../dashboard/TasksList";
-import { CommandCenter } from "../operations/CommandCenter";
-import { useIsMobile } from "@/hooks/use-mobile";
-
+import { AttentionCard } from "../operations/AttentionCard";
+import { bookingsToCheck, needsAttention } from "../operations/attentionModel";
+import { monthlyTargets, targetForPeriod } from "../operations/goalsModel";
+import { LoadError } from "../operations/LoadError";
+import { periodBuckets } from "../operations/trendsModel";
+import { useRunAutomations } from "../operations/useOperationsData";
 import { useConfigurationContext } from "../root/ConfigurationContext";
+import { blocksIn, totalOf } from "./blocks";
 import { EnterLab } from "./EnterLab";
 import { FigurePage } from "./FigurePage";
+import { Headline } from "./Headline";
 import { homeSlides } from "./homeSlides";
-import { QuickTiles } from "./QuickTiles";
+import { MoneyMap } from "./MoneyMap";
+import { NumberWall } from "./NumberWall";
+import { Pulse } from "./Pulse";
 import { JobRows, LatestOrders } from "./RecordRows";
-import { ServiceGrid } from "./ServiceGrid";
-import { BOUTIQUE, PARTS } from "./services";
+import { SERVICES } from "./services";
 import { Slideshow } from "./Slideshow";
-import { useSiteData } from "./useSiteData";
+import { useOpenIntake } from "./useOpenIntake";
+import { useQuickCounts } from "./useQuickCounts";
+import { type SiteData, useSiteData } from "./useSiteData";
+import { WeekBoard } from "./WeekBoard";
+
+/** The revenue goal scaled to the period, saved or suggested from last month. */
+const useGoal = (data: SiteData): number => {
+  const { targets } = useConfigurationContext();
+  return useMemo(() => {
+    const [lastMonth] = periodBuckets("month", data.shop.now, 2);
+    const { revenue } = monthlyTargets(targets, {
+      revenue: totalOf(blocksIn(data.blocks, lastMonth)),
+      orders: 0,
+      newCustomers: 0,
+    });
+    return targetForPeriod(revenue.value, data.period.value);
+  }, [data.blocks, data.shop.now, data.period.value, targets]);
+};
+
+const Today = () => {
+  const counts = useQuickCounts();
+  const onIntake = useOpenIntake();
+  return (
+    <NumberWall
+      label="Right now"
+      numbers={[
+        {
+          label: "Orders",
+          value: counts.orders,
+          note: "in today",
+          to: "/orders",
+        },
+        {
+          label: "Calendar",
+          value: counts.bookings,
+          note: "booked today",
+          to: "/calendar",
+        },
+        {
+          label: "Intake",
+          value: counts.intake,
+          note: "waiting on a quote",
+          to: "/deals",
+          onClick: onIntake({ label: "Intake" }),
+        },
+        { label: "Tasks", value: counts.tasks, note: "due", to: "/tasks" },
+        {
+          label: "Carts",
+          value: counts.carts,
+          note: "left in two weeks",
+          to: "/shopify_checkouts",
+        },
+      ]}
+    />
+  );
+};
 
 /**
  * The owner's home: the website's slider with only what matters now, the
- * most-used actions, then the shop in numbers and graphs.
+ * day's counts, then the money and where it comes from.
  */
 export const SiteHome = () => {
+  useRunAutomations();
   const data = useSiteData();
-  const isMobile = useIsMobile();
+  const { shop } = data;
+  const goal = useGoal(data);
   const { attentionSnoozed } = useConfigurationContext();
   const slides = useMemo(
     () => homeSlides(data, attentionSnoozed),
@@ -31,59 +92,80 @@ export const SiteHome = () => {
     [data.shop, data.period, attentionSnoozed],
   );
   const intake = useMemo(
-    () => data.shop.deals.filter((d) => d.stage === "intake" && !d.archived_at),
-    [data.shop.deals],
+    () => shop.deals.filter((d) => d.stage === "intake" && !d.archived_at),
+    [shop.deals],
   );
+  const attention = useMemo(
+    () => ({
+      items: needsAttention({
+        deals: shop.deals,
+        appointments: shop.appointments,
+        checkouts: shop.checkouts,
+        tasks: shop.tasks,
+        now: shop.now,
+      }),
+      toCheck: bookingsToCheck(shop.appointments, shop.now),
+    }),
+    [shop.deals, shop.appointments, shop.checkouts, shop.tasks, shop.now],
+  );
+
   return (
     <>
       <EnterLab />
       <FigurePage
         top={
           data.error ? null : (
-            <div className="site-scope lab-slider">
-              <div className="lab-page">
-                {data.isPending ? (
-                  <section className="promo" aria-hidden="true" />
-                ) : (
-                  <Slideshow slides={slides} />
-                )}
+            <>
+              <div className="site-scope lab-slider">
+                <div className="lab-page">
+                  {data.isPending ? (
+                    <section className="promo" aria-hidden="true" />
+                  ) : (
+                    <Slideshow slides={slides} />
+                  )}
+                </div>
               </div>
-            </div>
+              <Today />
+              <Headline
+                title="Shop sales"
+                data={data}
+                blocks={data.blocks}
+                goal={goal}
+                split
+              >
+                <Link to="/overview">Goals and all charts</Link>
+              </Headline>
+            </>
           )
         }
       >
-        <QuickTiles />
-        <CommandCenter variant={isMobile ? "phone" : "desktop"}>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <LatestOrders />
-            <JobRows
-              title="Intake"
-              jobs={intake}
-              isPending={data.isPending}
-              empty="No new requests waiting."
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <ServiceGrid
-              title="The Boutique"
-              to="/boutique"
-              services={BOUTIQUE}
+        {data.error ? (
+          <LoadError onRetry={data.retry} />
+        ) : (
+          <>
+            <WeekBoard data={data} />
+            <MoneyMap
+              title="Where the money comes from"
+              services={SERVICES}
               data={data}
             />
-            <ServiceGrid
-              title="The Performance Shop"
-              to="/store"
-              services={PARTS}
-              data={data}
-            />
-          </div>
-        </CommandCenter>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <DashboardActivityLog />
-          <div className="flex min-w-0 flex-col gap-4">
-            <TasksList />
-            <HotContacts />
-          </div>
+            <Pulse blocks={data.blocks} now={shop.now} both />
+          </>
+        )}
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+          <LatestOrders />
+          <JobRows
+            title="Intake"
+            jobs={intake}
+            isPending={data.isPending}
+            empty="No new requests waiting."
+          />
+          <AttentionCard
+            items={attention.items}
+            now={shop.now}
+            toCheck={attention.toCheck}
+            contactsById={shop.contactsById}
+          />
         </div>
       </FigurePage>
     </>

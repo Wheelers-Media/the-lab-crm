@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { changePhrase, plural } from "./siteFormat";
+import { axisSteps, changePhrase, plural } from "./siteFormat";
 import { navGroupOf } from "./siteNav";
 import { isSitePage } from "./services";
 
@@ -27,6 +27,16 @@ describe("plural", () => {
   });
 });
 
+describe("axisSteps", () => {
+  it.each([
+    [30450, [0, 10000, 20000, 30000]],
+    [900, [0, 250, 500, 750]],
+    [0, []],
+  ])("marks 0 to %d in round dollars", (max, steps) => {
+    expect(axisSteps(max)).toEqual(steps);
+  });
+});
+
 describe("the website's menu", () => {
   it.each([
     ["/", null],
@@ -35,6 +45,8 @@ describe("the website's menu", () => {
     ["/gridiron", "gridiron"],
     ["/orders/12/show", null],
     ["/companies/3/show", "contact"],
+    ["/contacts/4/show", "contact"],
+    ["/numbers", "about"],
     ["/settings", "about"],
   ])("lights up the right item on %s", (path, group) => {
     expect(navGroupOf(path)).toBe(group);

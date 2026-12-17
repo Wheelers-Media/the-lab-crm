@@ -1,13 +1,16 @@
-import type { ReactNode } from "react";
-import { useLocation } from "react-router";
+import { type ReactNode, useEffect } from "react";
+import { useLocation, useNavigationType } from "react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 import { CreateProvider } from "./CreateProvider";
-import { PhoneBar } from "./QuickBar";
+import { PhoneBar } from "./PhoneBar";
 import { isSitePage } from "./services";
 import "./site.css";
 import "./site-crm.css";
+import "./site-header.css";
+import "./site-figures.css";
+import "./site-charts.css";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { useDarkOnly } from "./useDarkOnly";
@@ -29,6 +32,11 @@ export const SiteShell = ({
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
   useDarkOnly();
+  // A new page starts at its top; Back keeps the place the browser restores
+  const arrival = useNavigationType();
+  useEffect(() => {
+    if (arrival !== "POP") window.scrollTo(0, 0);
+  }, [pathname, arrival]);
   return (
     <CreateProvider>
       <SiteHeader />

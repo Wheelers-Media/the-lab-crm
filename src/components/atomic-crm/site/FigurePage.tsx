@@ -16,10 +16,10 @@ export const PeriodToggle = () => {
       value={period.value}
       onValueChange={(v) => v && setPeriod(v as Period)}
       aria-label="Period"
-      className="grid w-full grid-cols-3 sm:flex sm:w-auto"
+      className="lab-period"
     >
       {PERIODS.map((p) => (
-        <ToggleGroupItem key={p.value} value={p.value} className="px-3">
+        <ToggleGroupItem key={p.value} value={p.value} className="lab-period-i">
           {p.label}
         </ToggleGroupItem>
       ))}
@@ -36,14 +36,14 @@ export const FigurePage = ({
   children: ReactNode;
 }) => {
   const isMobile = useIsMobile();
-  const body = <div className="flex flex-col gap-4">{children}</div>;
+  const body = <div className="flex flex-col gap-12 md:gap-16">{children}</div>;
   return (
     <>
       {top}
       {isMobile ? (
         <MobileContent>{body}</MobileContent>
       ) : (
-        <div className="mx-auto w-full max-w-[120rem] px-4 py-5 md:px-6 2xl:px-10">
+        <div className="mx-auto w-full max-w-[120rem] px-4 py-5 md:px-6">
           {body}
         </div>
       )}

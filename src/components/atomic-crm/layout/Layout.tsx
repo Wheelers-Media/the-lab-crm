@@ -20,7 +20,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
       <ScrollMemory />
       <SiteShell
         // Fluid: a wide monitor shows more columns, not wider margins
-        toolsClassName="mx-auto min-h-[70svh] w-full max-w-[120rem] px-4 py-6 md:px-6 2xl:px-10"
+        toolsClassName="mx-auto min-h-[70svh] w-full max-w-[120rem] px-4 py-6 md:px-6"
       >
         <PhoneDesktopNotice />
         <ErrorBoundary FallbackComponent={Error}>

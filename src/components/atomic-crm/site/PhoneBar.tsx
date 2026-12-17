@@ -1,11 +1,12 @@
 import { Home, Plus } from "lucide-react";
-import { useStore } from "ra-core";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { ActionSheet } from "../misc/ActionSheet";
+import { Count } from "./Count";
 import { type CreateKind, useCreate } from "./createContext";
 import { isCurrent, QUICK_LINKS, type SiteLink } from "./siteNav";
+import { useOpenIntake } from "./useOpenIntake";
 import { useQuickCounts } from "./useQuickCounts";
 
 const NEW: Array<{ kind: CreateKind; label: string }> = [
@@ -16,75 +17,25 @@ const NEW: Array<{ kind: CreateKind; label: string }> = [
   { kind: "note", label: "Note" },
 ];
 
-const Badge = ({ count }: { count?: number }) =>
-  count ? (
-    <span className="lab-count">{count > 99 ? "99+" : count}</span>
-  ) : null;
-
-/** Intake opens the jobs board on its first stage, phone included. */
-const useOpenIntake = () => {
-  const [, setStage] = useStore<string>("deals.mobile.stage");
-  return (link: SiteLink) =>
-    link.label === "Intake" ? () => setStage("intake") : undefined;
-};
-
-/** Desktop: the website's bar under the header, with the most-used pages. */
-export const QuickBar = () => {
-  const { pathname } = useLocation();
-  const counts = useQuickCounts();
-  const onPick = useOpenIntake();
-  const create = useCreate();
-  return (
-    <nav className="lab-quickbar" aria-label="Most used">
-      <div className="lab-quickbar-in">
-        {QUICK_LINKS.map((link) => {
-          const { to, label, Icon, count } = link;
-          return (
-            <Link
-              key={label}
-              to={to}
-              onClick={onPick(link)}
-              aria-current={isCurrent(to, pathname) ? "page" : undefined}
-              className="lab-quick"
-            >
-              {Icon ? <Icon aria-hidden="true" /> : null}
-              {label}
-              <Badge count={count && counts[count]} />
-            </Link>
-          );
-        })}
-        <div className="lab-quick-new">
-          {NEW.slice(0, 3).map(({ kind, label }) => (
-            <button key={kind} type="button" onClick={() => create(kind)}>
-              <Plus aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-    </nav>
-  );
-};
-
 /** Phone: the same pages at the thumb, with Add in the middle. */
 export const PhoneBar = () => {
   const { pathname } = useLocation();
   const counts = useQuickCounts();
-  const onPick = useOpenIntake();
+  const onIntake = useOpenIntake();
   const create = useCreate();
   const [adding, setAdding] = useState(false);
   const [orders, calendar, intake] = QUICK_LINKS;
-  const item = (link: (typeof QUICK_LINKS)[number]) => {
+  const item = (link: SiteLink) => {
     const { to, label, Icon, count } = link;
     return (
       <Link
         to={to}
-        onClick={onPick(link)}
+        onClick={onIntake(link)}
         aria-current={isCurrent(to, pathname) ? "page" : undefined}
       >
         {Icon ? <Icon aria-hidden="true" /> : null}
         <span>{label}</span>
-        <Badge count={count && counts[count]} />
+        <Count value={count && counts[count]} />
       </Link>
     );
   };

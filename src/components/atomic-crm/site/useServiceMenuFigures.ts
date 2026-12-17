@@ -28,6 +28,8 @@ export const useServiceMenuFigures = (enabled: boolean) => {
   );
   return {
     period,
+    totalOf: (ids: ServiceId[]): number | null =>
+      data ? serviceFigures(sales, ids, range).amount : null,
     amountOf: (id: ServiceId): number | null =>
       data ? serviceFigures(sales, [id], range).amount : null,
   };

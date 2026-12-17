@@ -49,7 +49,8 @@ export const SearchInterest = ({ service }: { service: SiteService }) => {
           key: row.label,
           label: row.label,
           value: row.impressions,
-          figure: `${row.impressions} shown · ${plural(row.clicks, "click")}`,
+          figure: row.impressions.toLocaleString("en-CA"),
+          note: plural(row.clicks, "click"),
         }))}
       />
     </SectionCard>
