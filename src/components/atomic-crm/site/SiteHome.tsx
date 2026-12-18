@@ -13,7 +13,7 @@ import { EnterLab } from "./EnterLab";
 import { FigurePage } from "./FigurePage";
 import { Headline } from "./Headline";
 import { homeSlides } from "./homeSlides";
-import { MoneyMap } from "./MoneyMap";
+import { MoneyLines } from "./MoneyLines";
 import { NumberWall } from "./NumberWall";
 import { Pulse } from "./Pulse";
 import { JobRows, LatestOrders } from "./RecordRows";
@@ -144,7 +144,7 @@ export const SiteHome = () => {
         ) : (
           <>
             <WeekBoard data={data} />
-            <MoneyMap
+            <MoneyLines
               title="Where the money comes from"
               services={SERVICES}
               data={data}

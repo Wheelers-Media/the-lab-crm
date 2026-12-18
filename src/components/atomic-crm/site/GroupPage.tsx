@@ -6,7 +6,7 @@ import { LoadError } from "../operations/LoadError";
 import { serviceBlocks } from "./blocks";
 import { FigurePage } from "./FigurePage";
 import { Headline } from "./Headline";
-import { MoneyMap } from "./MoneyMap";
+import { MoneyLines } from "./MoneyLines";
 import { NumberWall } from "./NumberWall";
 import { Pulse } from "./Pulse";
 import { RankBars } from "./RankBars";
@@ -93,7 +93,7 @@ export const GroupPage = ({ group }: { group: "boutique" | "parts" }) => {
         <LoadError onRetry={data.retry} />
       ) : (
         <>
-          <MoneyMap title="Every service" services={services} data={data} />
+          <MoneyLines title="Every service" services={services} data={data} />
           <div className="lab-pair">
             <section className="lab-block">
               <div className="lab-block-head">
