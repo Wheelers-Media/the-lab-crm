@@ -1,0 +1,146 @@
+/* Job board: columns that scroll sideways, cards that never get squeezed. */
+.lab-jb {
+  /* Its own sideways scroll; the page never widens */
+  contain: inline-size;
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.lab-jb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
+  scroll-snap-align: start;
+}
+.lab-jb-col header {
+  padding: 0 2px 6px;
+}
+.lab-jb-col h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.lab-jb-col h2 span {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lab-jb-col header p {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-jb-col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-jb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+.lab-jb-card[data-warn] {
+  border-color: color-mix(in oklab, #ff8a1f 60%, var(--border));
+}
+.lab-jb-open {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.lab-jb-open strong {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.lab-jb-open:hover strong {
+  text-decoration: underline;
+}
+.lab-jb-amount {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lab-jb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lab-jb-tags:empty {
+  display: none;
+}
+.lab-jb-tags span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+.lab-jb-tags [data-today] {
+  background: color-mix(in oklab, var(--primary) 20%, transparent);
+  color: var(--foreground);
+}
+.lab-jb-tags [data-good] {
+  background: color-mix(in oklab, #3fb27f 20%, transparent);
+  color: var(--foreground);
+}
+.lab-jb-tags [data-warn] {
+  background: color-mix(in oklab, #ff8a1f 22%, transparent);
+  color: var(--foreground);
+}
+.lab-jb-move select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.lab-jb-empty,
+.lab-jb-loading {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  .lab-jb {
+    grid-auto-columns: 86%;
+    margin: 0 -16px;
+    padding: 0 16px 12px;
+    scroll-padding: 0 16px;
+  }
+}

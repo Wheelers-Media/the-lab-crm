@@ -33,7 +33,7 @@ import { matchesFilters } from "./filterModel";
 import { MonthCompact, MonthGrid } from "./CalendarMonth";
 import { MiniMonth } from "./MiniMonth";
 import { monthDays, monthStart, shiftMonth } from "./monthRange";
-import { TimeGrid } from "./TimeGrid";
+import { DayStack } from "./DayStack";
 import { snapToSlot } from "./gridLayout";
 import { GoogleCalendarSync } from "./GoogleCalendarSync";
 import { useAppointmentActions } from "./useAppointmentActions";
@@ -157,40 +157,6 @@ const AppointmentCard = ({
     </>
   );
 };
-
-const bayChip = (count: number) => {
-  const load = bayLoad(count);
-  return (
-    <span
-      className={cn(
-        "lab-chip",
-        load.over
-          ? "lab-chip-danger"
-          : count > 0
-            ? "lab-chip-bay"
-            : "lab-chip-muted",
-      )}
-    >
-      {load.label}
-    </span>
-  );
-};
-
-const DayTasks = ({ tasks }: { tasks: Task[] }) =>
-  tasks.length ? (
-    <div className="flex flex-col gap-1 mt-1">
-      {tasks.slice(0, 4).map((t) => (
-        <p key={t.id} className="text-xs text-muted-foreground truncate">
-          {t.text}
-        </p>
-      ))}
-      {tasks.length > 4 ? (
-        <p className="text-xs text-muted-foreground">
-          +{tasks.length - 4} more tasks
-        </p>
-      ) : null}
-    </div>
-  ) : null;
 
 /** Every booking in the stretch, day by day, with the empty days left out. */
 const AgendaList = ({
@@ -607,7 +573,7 @@ export const CalendarPage = () => {
                   ? ` · next ${formatShopTime(upNext.start_at)}: ${upNext.title}`
                   : ""}
               </p>
-              <TimeGrid
+              <DayStack
                 days={[date]}
                 byDay={byDay}
                 todayKey={todayKey}
@@ -627,69 +593,8 @@ export const CalendarPage = () => {
                 </Card>
               ) : null}
             </div>
-          ) : isMobile ? (
-            <div
-              className="grid gap-3"
-              style={
-                isMobile
-                  ? undefined
-                  : {
-                      gridTemplateColumns: `repeat(${dayKeys.length}, minmax(0, 1fr))`,
-                    }
-              }
-            >
-              {dayKeys.map((key) => {
-                const day = byDay.get(key)!;
-                const bay = day.all.filter(
-                  (a) =>
-                    a.resource === "detailing-bay" && a.status !== "no_show",
-                ).length;
-                return (
-                  <div key={key} className="flex flex-col gap-2 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => go({ date: key, view: "day" })}
-                      className={cn(
-                        "flex min-w-0 flex-wrap items-center justify-between gap-1 rounded-md px-2 py-1 text-left hover:bg-muted",
-                        key === todayKey && "ring-1 ring-primary",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "text-sm",
-                          key === todayKey
-                            ? "font-semibold"
-                            : "text-muted-foreground",
-                        )}
-                      >
-                        {formatShopDay(key, {
-                          weekday: "short",
-                          day: "numeric",
-                        })}
-                      </span>
-                      {bayChip(bay)}
-                    </button>
-                    {day.appts.map((a) => (
-                      <AppointmentCard
-                        key={a.id}
-                        appointment={a}
-                        contact={contactOf(a)}
-                      />
-                    ))}
-                    {!day.appts.length ? (
-                      <p className="text-xs text-muted-foreground px-2">
-                        No bookings
-                      </p>
-                    ) : null}
-                    <div className="px-2">
-                      <DayTasks tasks={day.tasks} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           ) : (
-            <TimeGrid
+            <DayStack
               days={dayKeys}
               byDay={byDay}
               todayKey={todayKey}

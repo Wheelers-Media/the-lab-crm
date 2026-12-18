@@ -1,0 +1,214 @@
+/* Calendar days as stacked lists: names one under another, never squeezed. */
+.lab-ds {
+  contain: inline-size;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(200px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.lab-ds-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 880px;
+}
+.lab-ds-day {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  scroll-snap-align: start;
+}
+.lab-ds-day[data-today] {
+  border-color: var(--primary);
+}
+.lab-ds-day > header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.lab-ds-day > header > :first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  text-align: left;
+}
+.lab-ds-wd {
+  font-size: 17px;
+  font-weight: 700;
+}
+.lab-ds-date {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.lab-ds-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-ds-meter > span {
+  display: flex;
+  gap: 3px;
+}
+.lab-ds-meter i {
+  width: 18px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--muted);
+}
+.lab-ds-meter i[data-on] {
+  background: #3fb27f;
+}
+.lab-ds-meter i[data-extra] {
+  background: var(--destructive);
+}
+.lab-ds-meter[data-over] {
+  color: var(--destructive);
+  font-weight: 600;
+}
+.lab-ds-hour h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+.lab-ds-hour h4 span {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lab-ds-hour ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-ds-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "time tags" "main main";
+  gap: 4px 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid #3fb27f;
+  border-radius: 8px;
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+}
+.lab-ds-row[data-who="eric"] {
+  border-left-color: #c9ced6;
+}
+.lab-ds-row[data-done] {
+  background: color-mix(in oklab, var(--muted) 40%, transparent);
+}
+.lab-ds-row:hover,
+.lab-ds-row:focus-visible {
+  border-color: var(--foreground);
+  outline: none;
+}
+.lab-ds-time {
+  grid-area: time;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lab-ds-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.lab-ds-main strong {
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.lab-ds-notes {
+  margin-top: 4px;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lab-ds-tags {
+  grid-area: tags;
+  justify-content: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.lab-ds-who {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lab-ds-single .lab-ds-tags {
+  justify-content: flex-start;
+}
+.lab-ds-single .lab-ds-row {
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-areas: "time main tags";
+  padding: 12px 14px;
+}
+.lab-ds-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.lab-ds-open svg {
+  width: 16px;
+  height: 16px;
+}
+.lab-ds-open:hover {
+  border-color: var(--foreground);
+  color: var(--foreground);
+}
+.lab-ds-empty,
+.lab-ds-tasks {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  .lab-ds {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-ds {
+    scroll-behavior: auto;
+  }
+}

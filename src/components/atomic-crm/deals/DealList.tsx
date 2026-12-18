@@ -24,7 +24,7 @@ import { DealArchivedList } from "./DealArchivedList";
 import { DealCreate } from "./DealCreate";
 import { DealEdit } from "./DealEdit";
 import { DealEmpty } from "./DealEmpty";
-import { DealListContent } from "./DealListContent";
+import { JobBoard } from "./JobBoard";
 import { DealShow } from "./DealShow";
 import { OnlyMineInput } from "./OnlyMineInput";
 
@@ -105,7 +105,7 @@ const DealLayout = () => {
 
   return (
     <div className="w-full">
-      <DealListContent />
+      <JobBoard />
       <DealArchivedList />
       <DealCreate open={!!matchCreate} />
       <DealEdit open={!!matchEdit && !matchCreate} id={matchEdit?.params.id} />

@@ -134,6 +134,7 @@ const transformFormValues = (data: Record<string, any>) => ({
     // Goals are set from the home screen, not this form: carry them over
     targets: data.targets,
     attentionSnoozed: data.attentionSnoozed,
+    checksDismissed: data.checksDismissed,
   } as ConfigurationContextValue,
 });
 
@@ -178,6 +179,7 @@ const SettingsForm = () => {
       currency: config.currency,
       targets: config.targets,
       attentionSnoozed: config.attentionSnoozed,
+      checksDismissed: config.checksDismissed,
       companySectors: config.companySectors,
       dealCategories: config.dealCategories,
       taskTypes: config.taskTypes,

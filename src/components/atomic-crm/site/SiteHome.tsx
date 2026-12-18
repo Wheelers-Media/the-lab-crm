@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
 
+import { HomeQuestions } from "../checks/HomeQuestions";
 import { AttentionCard } from "../operations/AttentionCard";
 import { bookingsToCheck, needsAttention } from "../operations/attentionModel";
 import { monthlyTargets, targetForPeriod } from "../operations/goalsModel";
@@ -125,6 +126,7 @@ export const SiteHome = () => {
                   )}
                 </div>
               </div>
+              <HomeQuestions />
               <Today />
               <Headline
                 title="Shop sales"

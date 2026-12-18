@@ -22,6 +22,8 @@ export interface ConfigurationContextValue {
   targets?: MonthlyTargets;
   /** Rows of Home's Needs attention card hidden for now, shared across devices. */
   attentionSnoozed?: AttentionSnoozes;
+  /** Home questions answered "not the same" or "both are right", by key. */
+  checksDismissed?: string[];
 }
 
 export interface MonthlyTargets {

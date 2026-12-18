@@ -1,0 +1,133 @@
+/* ── Questions for you: what the CRM isn't sure about ── */
+.lab-qs {
+  max-width: 120rem;
+  margin: 0 auto;
+}
+.lab-q-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-q {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--lab-rule);
+  border-top: 3px solid var(--lab-blue);
+  border-radius: 14px;
+  background: var(--lab-card, #141517);
+  color: var(--lab-text);
+}
+.lab-q[data-tone="warn"] {
+  border-top-color: #ff8a1f;
+}
+.lab-q-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab-q-kind {
+  color: var(--lab-blue-text);
+}
+.lab-q[data-tone="warn"] .lab-q-kind {
+  color: #ffb36b;
+}
+.lab-q-step {
+  color: #9aa0aa;
+  font-variant-numeric: tabular-nums;
+}
+.lab-q h3 {
+  margin: 0;
+  font-size: clamp(21px, 1.6vw, 26px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.lab-q-why {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-q-why li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1f2125;
+  color: #c9ced6;
+  font-size: 13px;
+}
+.lab-q-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.lab-q-person {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--lab-rule);
+  border-radius: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.lab-q-person[data-keep] {
+  border-color: var(--lab-blue);
+}
+.lab-q-person strong {
+  font-size: 16px;
+}
+.lab-q-tag {
+  color: #9aa0aa;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lab-q-person[data-keep] .lab-q-tag {
+  color: var(--lab-blue-text);
+}
+.lab-q-dim {
+  color: #9aa0aa;
+}
+.lab-q-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+.lab-q-do > a,
+.lab-q-do > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--lab-rule);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lab-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lab-q-do > .lab-q-main {
+  border-color: var(--lab-blue);
+  background: var(--lab-blue);
+  color: #fff;
+}
+.lab-q-do > :hover {
+  border-color: var(--lab-text);
+}
+.lab-q-do > :disabled {
+  opacity: 0.5;
+}
