@@ -16,6 +16,8 @@ import {
 import { useAppointments } from "../operations/useOperationsData";
 import type { Deal, Order } from "../types";
 import { type BoardJob, boardColumns } from "./jobBoard";
+import { familyOfText } from "../site/serviceColors";
+import { ServiceKey } from "../site/ServiceKey";
 import "./job-board.css";
 
 const LOOK_BACK_DAYS = 120;
@@ -68,6 +70,9 @@ const Card = ({ job, today }: { job: BoardJob; today: string }) => {
   return (
     <li
       className="lab-jb-card"
+      data-svc={
+        familyOfText(deal.name, deal.category, deal.description) ?? "none"
+      }
       data-warn={journey.stillSaysBooked || undefined}
     >
       <Link to={`/deals/${deal.id}/show`} className="lab-jb-open">
@@ -125,36 +130,39 @@ export const JobBoard = () => {
   if (isPending) return <p className="lab-jb-loading">Loading jobs…</p>;
 
   return (
-    <div className="lab-jb" role="list" aria-label="Jobs by step">
-      {columns.map((column) => (
-        <section
-          key={column.id}
-          className="lab-jb-col"
-          role="listitem"
-          aria-labelledby={`lab-jb-${column.id}`}
-        >
-          <header>
-            <h2 id={`lab-jb-${column.id}`}>
-              {column.label}
-              <span>{column.jobs.length}</span>
-            </h2>
-            <p>
-              {column.total ? money(column.total) : column.hint}
-              {column.id === "picked_up" || column.id === "shipped"
-                ? " · last 30 days"
-                : ""}
-            </p>
-          </header>
-          <ul>
-            {column.jobs.map((job) => (
-              <Card key={job.deal.id} job={job} today={today} />
-            ))}
-          </ul>
-          {!column.jobs.length ? (
-            <p className="lab-jb-empty">Nothing here</p>
-          ) : null}
-        </section>
-      ))}
-    </div>
+    <>
+      <ServiceKey className="lab-jb-key" />
+      <div className="lab-jb" role="list" aria-label="Jobs by step">
+        {columns.map((column) => (
+          <section
+            key={column.id}
+            className="lab-jb-col"
+            role="listitem"
+            aria-labelledby={`lab-jb-${column.id}`}
+          >
+            <header>
+              <h2 id={`lab-jb-${column.id}`}>
+                {column.label}
+                <span>{column.jobs.length}</span>
+              </h2>
+              <p>
+                {column.total ? money(column.total) : column.hint}
+                {column.id === "picked_up" || column.id === "shipped"
+                  ? " · last 30 days"
+                  : ""}
+              </p>
+            </header>
+            <ul>
+              {column.jobs.map((job) => (
+                <Card key={job.deal.id} job={job} today={today} />
+              ))}
+            </ul>
+            {!column.jobs.length ? (
+              <p className="lab-jb-empty">Nothing here</p>
+            ) : null}
+          </section>
+        ))}
+      </div>
+    </>
   );
 };

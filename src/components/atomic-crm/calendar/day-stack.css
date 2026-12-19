@@ -68,10 +68,10 @@
   background: #3fb27f;
 }
 .lab-ds-meter i[data-extra] {
-  background: var(--destructive);
+  background: var(--problem);
 }
 .lab-ds-meter[data-over] {
-  color: var(--destructive);
+  color: var(--problem);
   font-weight: 600;
 }
 .lab-ds-hour h4 {
@@ -108,14 +108,11 @@
   min-height: 44px;
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-left: 3px solid #3fb27f;
+  border-left: 4px solid var(--svc, var(--border));
   border-radius: 8px;
   background: var(--card);
   text-align: left;
   cursor: pointer;
-}
-.lab-ds-row[data-who="eric"] {
-  border-left-color: #c9ced6;
 }
 .lab-ds-row[data-done] {
   background: color-mix(in oklab, var(--muted) 40%, transparent);
@@ -211,4 +208,7 @@
   .lab-ds {
     scroll-behavior: auto;
   }
+}
+.lab-ds-key {
+  margin-bottom: 12px;
 }

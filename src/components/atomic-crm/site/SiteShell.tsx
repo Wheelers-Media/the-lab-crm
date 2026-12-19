@@ -14,6 +14,7 @@ import "./site-header.css";
 import "./site-figures.css";
 import "./site-charts.css";
 import "./site-checks.css";
+import "./service-colors.css";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { useDarkOnly } from "./useDarkOnly";

@@ -1,6 +1,7 @@
 // Where the money comes from: one line per service. The thin split at the top
 // is the whole shop; each row is a service's run over recent periods, with
 // its figure, its share of the split and how it moved.
+import { familyOf } from "./serviceColors";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -72,6 +73,7 @@ export const MoneyLines = ({
               <i
                 key={l.service.id}
                 data-side={l.side}
+                data-svc={familyOf(l.service.id) ?? "none"}
                 data-hot={hot === l.service.id ? "" : undefined}
                 data-dim={hot && hot !== l.service.id ? "" : undefined}
                 style={style}
@@ -105,7 +107,10 @@ export const MoneyLines = ({
                   aria-label={`${l.service.name}: ${money(l.amount)}, ${l.share}% of sales`}
                 >
                   <span className="lab-ml-name">
-                    <i data-side={l.side} />
+                    <i
+                      data-side={l.side}
+                      data-svc={familyOf(l.service.id) ?? "none"}
+                    />
                     {l.service.name}
                   </span>
                   <svg
@@ -114,6 +119,7 @@ export const MoneyLines = ({
                     preserveAspectRatio="none"
                     aria-hidden="true"
                     data-side={l.side}
+                    data-svc={familyOf(l.service.id) ?? "none"}
                   >
                     <path className="lab-ml-floor" d="M0 30.5 L100 30.5" />
                     <path

@@ -1,4 +1,6 @@
 import { useTranslate } from "ra-core";
+import { familyOfText } from "../site/serviceColors";
+import { ServiceTag } from "../site/ServiceKey";
 import { DataTable } from "@/components/admin/data-table";
 import { DateField } from "@/components/admin/date-field";
 import { ExportButton } from "@/components/admin/export-button";
@@ -89,6 +91,11 @@ export const OrderList = () => (
         disableSort
         render={(o) => (
           <div className="flex flex-col gap-1 max-w-md">
+            <ServiceTag
+              family={familyOfText(
+                ...(o.line_items ?? []).map((l) => String(l.name ?? "")),
+              )}
+            />
             <CategoryBadges categories={o.categories} />
             <span className="text-xs text-muted-foreground truncate">
               {summarizeLines(o.line_items)}

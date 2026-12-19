@@ -1,0 +1,74 @@
+/* Service colours, checked for colourblind separation on light and dark
+   screens. Always shown next to the service's name, never alone. */
+:root {
+  --svc-detailing: #903500;
+  --svc-tuning: #00599c;
+  --svc-tint: #b073da;
+  --svc-lighting: #ad9000;
+  --svc-gridiron: #008775;
+  --svc-none: #8a8f98;
+  --problem: #e5484d;
+}
+.dark {
+  --svc-detailing: #ac4f00;
+  --svc-tuning: #3d9ee7;
+  --svc-tint: #894db1;
+  --svc-lighting: #b29500;
+  --svc-gridiron: #009784;
+  --svc-none: #5d626b;
+  --problem: #ff6369;
+}
+[data-svc] {
+  --svc: var(--svc-none);
+}
+[data-svc="detailing"] {
+  --svc: var(--svc-detailing);
+}
+[data-svc="tuning"] {
+  --svc: var(--svc-tuning);
+}
+[data-svc="tint"] {
+  --svc: var(--svc-tint);
+}
+[data-svc="lighting"] {
+  --svc: var(--svc-lighting);
+}
+[data-svc="gridiron"] {
+  --svc: var(--svc-gridiron);
+}
+.lab-svc-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground, #9aa0aa);
+  font-size: 13px;
+}
+.lab-svc-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lab-svc-key li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--svc);
+}
+.lab-svc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lab-svc-tag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--svc);
+}

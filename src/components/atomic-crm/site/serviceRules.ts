@@ -25,7 +25,7 @@ export const SERVICE_RULES: Rule[] = [
   [/\bppf\b|paint protection/i, "ppf"],
   [/ceramic coat/i, "coatings"],
   [
-    /tint|suntek|\bbrows?\b|window film|\d+\s?% (carbon|ceramic)|windshield|rear glass|quarter glass|back pillar|(front|side|back) window|u ?force/i,
+    /tint|suntek|roll-?ups?|\bbrows?\b|window film|\d+\s?% (carbon|ceramic)|windshield|rear glass|quarter glass|back pillar|(front|side|back) window|u ?force/i,
     "tint",
   ],
   [/head ?light restor/i, "detailing"],
@@ -34,7 +34,7 @@ export const SERVICE_RULES: Rule[] = [
     "lighting",
   ],
   [
-    /detail|signature|de-?luxx|maintenance|membership|syndicate|wash|decontamination|ozone|odou?r|bio bomb|deodori[sz]|clean|engine bay|large suv/i,
+    /detail|signature|de-?luxx|maint[ae]n|one step|polish|membership|syndicate|wash|decontamination|ozone|odou?r|bio bomb|deodori[sz]|clean|engine bay|large suv/i,
     "detailing",
   ],
   [

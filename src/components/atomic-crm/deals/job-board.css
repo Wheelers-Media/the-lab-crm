@@ -64,11 +64,14 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--border);
+  border-left: 4px solid var(--svc, var(--border));
   border-radius: 10px;
   background: var(--card);
 }
 .lab-jb-card[data-warn] {
-  border-color: color-mix(in oklab, #ff8a1f 60%, var(--border));
+  border-top-color: var(--problem);
+  border-right-color: var(--problem);
+  border-bottom-color: var(--problem);
 }
 .lab-jb-open {
   display: flex;
@@ -117,7 +120,7 @@
   color: var(--foreground);
 }
 .lab-jb-tags [data-warn] {
-  background: color-mix(in oklab, #ff8a1f 22%, transparent);
+  background: color-mix(in oklab, var(--problem) 22%, transparent);
   color: var(--foreground);
 }
 .lab-jb-move select {
@@ -143,4 +146,7 @@
     padding: 0 16px 12px;
     scroll-padding: 0 16px;
   }
+}
+.lab-jb-key {
+  margin-bottom: 12px;
 }

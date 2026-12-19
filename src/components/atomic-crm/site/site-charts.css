@@ -133,6 +133,9 @@
 .lab-ml [data-side="parts"] {
   --run: #c9ced6;
 }
+.lab-ml [data-svc] {
+  --run: var(--svc);
+}
 .lab-ml-split i[data-dim] {
   opacity: 0.25;
 }

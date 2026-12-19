@@ -10,6 +10,8 @@ import { formatShopDay, formatShopTime } from "../operations/shopTime";
 import type { Appointment, Contact, Task } from "../types";
 import { AppointmentDetail } from "./AppointmentDetail";
 import { stackDay } from "./dayStack";
+import { familyOfText } from "../site/serviceColors";
+import { ServiceKey } from "../site/ServiceKey";
 import type { GridDay } from "./TimeGrid";
 import "./day-stack.css";
 
@@ -48,6 +50,7 @@ const Row = ({
         type="button"
         className="lab-ds-row"
         data-who={appointment.resource}
+        data-svc={familyOfText(appointment.title, appointment.notes) ?? "none"}
         data-done={appointment.status !== "booked" ? "" : undefined}
         onClick={() => setOpen(true)}
       >
@@ -215,21 +218,24 @@ export const DayStack = ({
   onCreate: (day: string, minutes: number) => void;
   onOpenDay?: (day: string) => void;
 }) => (
-  <div
-    className={cn("lab-ds", days.length === 1 && "lab-ds-single")}
-    style={{ "--days": days.length } as React.CSSProperties}
-  >
-    {days.map((key) => (
-      <Day
-        key={key}
-        dayKey={key}
-        day={byDay.get(key) ?? { appts: [], all: [], tasks: [] }}
-        todayKey={todayKey}
-        contactOf={contactOf}
-        onCreate={onCreate}
-        onOpenDay={onOpenDay}
-        detailed={days.length === 1}
-      />
-    ))}
-  </div>
+  <>
+    <ServiceKey className="lab-ds-key" />
+    <div
+      className={cn("lab-ds", days.length === 1 && "lab-ds-single")}
+      style={{ "--days": days.length } as React.CSSProperties}
+    >
+      {days.map((key) => (
+        <Day
+          key={key}
+          dayKey={key}
+          day={byDay.get(key) ?? { appts: [], all: [], tasks: [] }}
+          todayKey={todayKey}
+          contactOf={contactOf}
+          onCreate={onCreate}
+          onOpenDay={onOpenDay}
+          detailed={days.length === 1}
+        />
+      ))}
+    </div>
+  </>
 );
