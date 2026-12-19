@@ -78,8 +78,9 @@ const Today = () => {
 };
 
 /**
- * The owner's home: the website's slider with only what matters now, the
- * day's counts, then the money and where it comes from.
+ * The owner's home, laid out like a dashboard in order of what matters:
+ * sales and the day's counts first, what's coming in and what needs an answer
+ * next, then where the money comes from, the latest records and the slider.
  */
 export const SiteHome = () => {
   useRunAutomations();
@@ -110,24 +111,27 @@ export const SiteHome = () => {
     [shop.deals, shop.appointments, shop.checkouts, shop.tasks, shop.now],
   );
 
+  const slider = (
+    <div className="site-scope lab-slider">
+      <div className="lab-page">
+        {data.isPending ? (
+          <section className="promo" aria-hidden="true" />
+        ) : (
+          <Slideshow slides={slides} />
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <EnterLab />
-      <FigurePage
-        top={
-          data.error ? null : (
-            <>
-              <div className="site-scope lab-slider">
-                <div className="lab-page">
-                  {data.isPending ? (
-                    <section className="promo" aria-hidden="true" />
-                  ) : (
-                    <Slideshow slides={slides} />
-                  )}
-                </div>
-              </div>
-              <HomeQuestions />
-              <Today />
+      <FigurePage wide>
+        {data.error ? (
+          <LoadError onRetry={data.retry} />
+        ) : (
+          <div className="lab-dash">
+            <div className="lab-dash-sales">
               <Headline
                 title="Shop sales"
                 data={data}
@@ -137,38 +141,44 @@ export const SiteHome = () => {
               >
                 <Link to="/overview">Goals and all charts</Link>
               </Headline>
-            </>
-          )
-        }
-      >
-        {data.error ? (
-          <LoadError onRetry={data.retry} />
-        ) : (
-          <>
-            <WeekBoard data={data} />
-            <MoneyLines
-              title="Where the money comes from"
-              services={SERVICES}
-              data={data}
-            />
-            <Pulse blocks={data.blocks} now={shop.now} both />
-          </>
+            </div>
+            <div className="lab-dash-now">
+              <Today />
+            </div>
+            <div className="lab-dash-needs">
+              <HomeQuestions />
+              <AttentionCard
+                items={attention.items}
+                now={shop.now}
+                toCheck={attention.toCheck}
+                contactsById={shop.contactsById}
+              />
+            </div>
+            <div className="lab-dash-coming">
+              <WeekBoard data={data} />
+            </div>
+            <div className="lab-dash-money">
+              <MoneyLines
+                title="Where the money comes from"
+                services={SERVICES}
+                data={data}
+              />
+            </div>
+            <div className="lab-dash-lists">
+              <LatestOrders />
+              <JobRows
+                title="Intake"
+                jobs={intake}
+                isPending={data.isPending}
+                empty="No new requests waiting."
+              />
+            </div>
+            <div className="lab-dash-pulse">
+              <Pulse blocks={data.blocks} now={shop.now} both />
+            </div>
+            <div className="lab-dash-slider">{slider}</div>
+          </div>
         )}
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-          <LatestOrders />
-          <JobRows
-            title="Intake"
-            jobs={intake}
-            isPending={data.isPending}
-            empty="No new requests waiting."
-          />
-          <AttentionCard
-            items={attention.items}
-            now={shop.now}
-            toCheck={attention.toCheck}
-            contactsById={shop.contactsById}
-          />
-        </div>
       </FigurePage>
     </>
   );

@@ -31,9 +31,12 @@ export const PeriodToggle = () => {
 export const FigurePage = ({
   top,
   children,
+  wide = false,
 }: {
   top?: ReactNode;
   children: ReactNode;
+  /** Use the whole window, like an app, instead of a centred column. */
+  wide?: boolean;
 }) => {
   const isMobile = useIsMobile();
   const body = <div className="flex flex-col gap-12 md:gap-16">{children}</div>;
@@ -43,7 +46,13 @@ export const FigurePage = ({
       {isMobile ? (
         <MobileContent>{body}</MobileContent>
       ) : (
-        <div className="mx-auto w-full max-w-[120rem] px-4 py-5 md:px-6">
+        <div
+          className={
+            wide
+              ? "w-full px-4 py-5 md:px-6 2xl:px-8"
+              : "mx-auto w-full max-w-[120rem] px-4 py-5 md:px-6"
+          }
+        >
           {body}
         </div>
       )}

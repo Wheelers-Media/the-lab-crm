@@ -1,0 +1,155 @@
+/* ── Home as a dashboard: full width, most important first ── */
+.lab-dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.lab-dash > * {
+  min-width: 0;
+}
+/* Areas that hold one figure get a card; areas of cards stay bare */
+.lab-dash-sales,
+.lab-dash-now,
+.lab-dash-coming,
+.lab-dash-money,
+.lab-dash-pulse {
+  padding: 24px;
+  border: 1px solid var(--lab-rule);
+  border-radius: 16px;
+  background: var(--lab-card, #141517);
+}
+.lab-dash-needs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lab-dash-needs:empty {
+  display: none;
+}
+.lab-dash-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-dash-slider {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+/* Sales sits in its card, so the website's page padding goes */
+.lab-dash .lab-headline-in {
+  max-width: none;
+  padding: 0;
+}
+.lab-dash .lab-headline-n {
+  font-size: clamp(64px, 7.5vw, 168px);
+}
+.lab-dash .lab-strip {
+  margin-top: 24px;
+}
+
+/* Right now: a list of counts, the number on the right */
+.lab-dash-now .lab-wall {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  padding: 0;
+}
+.lab-dash-now .lab-wall > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label n" "note n";
+  align-items: center;
+  column-gap: 16px;
+  padding: 14px 0;
+  border-left: 0;
+  border-top: 1px solid var(--lab-rule);
+}
+.lab-dash-now .lab-wall > :first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.lab-dash-now .lab-wall-l {
+  grid-area: label;
+}
+.lab-dash-now .lab-wall-s {
+  grid-area: note;
+}
+.lab-dash-now .lab-wall-n {
+  grid-area: n;
+  margin: 0;
+  font-size: clamp(36px, 3vw, 60px);
+  text-align: right;
+}
+
+/* Blocks inside cards keep their own spacing, minus the outer gaps */
+.lab-dash .lab-block {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .lab-dash {
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    grid-template-areas:
+      "sales now"
+      "coming coming"
+      "money needs"
+      "lists lists"
+      "pulse pulse"
+      "slider slider";
+    align-items: start;
+  }
+  .lab-dash-lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1800px) {
+  .lab-dash {
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr) minmax(360px, 1fr);
+    grid-template-areas:
+      "sales now needs"
+      "coming coming needs"
+      "money money lists"
+      "pulse pulse lists"
+      "slider slider slider";
+  }
+  .lab-dash-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .lab-dash-sales {
+    grid-area: sales;
+  }
+  .lab-dash-now {
+    grid-area: now;
+    align-self: stretch;
+  }
+  .lab-dash-needs {
+    grid-area: needs;
+  }
+  .lab-dash-coming {
+    grid-area: coming;
+  }
+  .lab-dash-money {
+    grid-area: money;
+  }
+  .lab-dash-lists {
+    grid-area: lists;
+  }
+  .lab-dash-pulse {
+    grid-area: pulse;
+  }
+  .lab-dash-slider {
+    grid-area: slider;
+  }
+}
+@media (max-width: 767px) {
+  .lab-dash-sales,
+  .lab-dash-now,
+  .lab-dash-coming,
+  .lab-dash-money,
+  .lab-dash-pulse {
+    padding: 18px 16px;
+  }
+}
