@@ -28,7 +28,6 @@ import { tileForecast } from "./forecastTile";
 import type { Drill } from "./OrderDrillSheet";
 import type { NumbersRanges } from "./periods";
 import {
-  depositOrders,
   percentChange,
   salesByCategory,
   salesOrders,
@@ -174,14 +173,6 @@ export const SalesSection = ({
         shortMoney,
         "lower",
       ),
-      deposits: tileForecast(
-        orders.filter((o) => o.is_deposit && !o.cancelled_at),
-        (o) => o.ordered_at,
-        () => 1,
-        ranges,
-        now,
-        count,
-      ),
     };
   }, [orders, ranges]);
   const periodOrders = useMemo(
@@ -210,7 +201,7 @@ export const SalesSection = ({
 
   return (
     <>
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <KpiTile
           label="Net sales"
           value={money(c.netSales)}
@@ -234,7 +225,7 @@ export const SalesSection = ({
           selected={metric === "orders"}
           drill={orderDrill(
             "Orders",
-            "Paid orders in this period. Deposits and cancelled orders are not counted.",
+            "Paid orders in this period. Cancelled orders are not counted.",
             () => periodOrders,
           )}
           forecast={forecasts.orders}
@@ -288,17 +279,6 @@ export const SalesSection = ({
             () => periodOrders.filter((o) => Number(o.refunded_amount) > 0),
           )}
           forecast={forecasts.refunds}
-        />
-        <KpiTile
-          label="Deposits"
-          value={String(c.deposits)}
-          detail={`${money(c.depositAmount)} held, not counted as sales`}
-          drill={orderDrill(
-            "Deposits",
-            "Booking deposits taken. They hold a spot and come off the final bill, so they are not counted as sales.",
-            () => depositOrders(orders, ranges.current),
-          )}
-          forecast={forecasts.deposits}
         />
       </div>
 

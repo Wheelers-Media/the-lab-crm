@@ -115,7 +115,7 @@ Deno.serve(async () => {
       rows<AppointmentRow>(
         supabaseAdmin
           .from("appointments")
-          .select("id, title, resource, start_at, end_at, status, deposit_paid")
+          .select("id, title, resource, start_at, end_at, status")
           .gte("start_at", from)
           .lt("start_at", to),
       ),

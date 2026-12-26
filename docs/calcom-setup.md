@@ -4,7 +4,6 @@ What this turns on:
 
 - **Bookings**: every booking on `cal.com/the-lab/detailing-drop-off` and `cal.com/the-lab/eric-services` lands on the CRM calendar, moves the customer's job to Booked and adds a drop-off task.
 - **Reschedules and cancellations**: the calendar slot and the task follow the booking. A cancellation adds a "Follow up to rebook" task.
-- **$50 deposit**: it is paid in the Shopify store, not in Cal.com. When the Shopify order arrives the CRM finds the booking it pays for (see [shopify-setup.md](shopify-setup.md)). A booking made after the deposit was paid picks the deposit up too, so the order of the two does not matter.
 
 ## Webhook
 

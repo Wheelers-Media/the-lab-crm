@@ -1,5 +1,5 @@
-// Shop capacity: how full the detailing bay is, how many bookings turn up and
-// pay their deposit. The bay takes two drop-offs a day, Monday to Friday.
+// Shop capacity: how full the detailing bay is and how many bookings turn up.
+// The bay takes two drop-offs a day, Monday to Friday.
 import { BAY_SLOTS_PER_DAY } from "../operations/metrics";
 import {
   addDays,
@@ -44,8 +44,6 @@ export interface Capacity {
   /** No-shows as a whole percent of bookings that were due. */
   noShowRate: number | null;
   cancelled: number;
-  /** Bookings that paid the deposit, as a whole percent. */
-  depositRate: number | null;
 }
 
 /**
@@ -90,11 +88,6 @@ export const shopCapacity = (
     noShows,
     noShowRate: due.length ? Math.round((noShows / due.length) * 100) : null,
     cancelled: inPeriod.filter((a) => a.status === "cancelled").length,
-    depositRate: due.length
-      ? Math.round(
-          (due.filter((a) => a.deposit_paid).length / due.length) * 100,
-        )
-      : null,
   };
 };
 

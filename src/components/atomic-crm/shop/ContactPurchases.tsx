@@ -83,7 +83,7 @@ export const ContactPurchases = ({ contactId }: { contactId: Identifier }) => {
         </span>
         <p className="font-medium">Nothing bought yet</p>
         <p className="text-sm text-muted-foreground max-w-64">
-          Shopify orders, quotes and deposits for this customer show up here
+          Shopify orders and quotes for this customer show up here
           automatically.
         </p>
       </div>
@@ -218,7 +218,6 @@ export const ContactPurchases = ({ contactId }: { contactId: Identifier }) => {
                   >
                     <p className="text-xs text-muted-foreground mb-1">
                       {order.order_number}
-                      {order.is_deposit ? " · Booking deposit" : ""}
                       {order.cancelled_at ? " · Cancelled" : ""}
                     </p>
                     {lines.length ? (

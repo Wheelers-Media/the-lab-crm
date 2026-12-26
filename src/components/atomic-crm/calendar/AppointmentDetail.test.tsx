@@ -19,7 +19,6 @@ const appointment = (overrides: Partial<Appointment> = {}): Appointment => ({
   start_at: "2026-10-16T15:00:00.000Z",
   end_at: "2026-10-16T17:00:00.000Z",
   status: "booked",
-  deposit_paid: true,
   vehicle: "2019 f150 Raptor",
   notes: "2019 f150 Raptor\nDe-LUXX — call before noon",
   created_at: "2026-10-01T15:00:00.000Z",

@@ -1,7 +1,6 @@
 import { useDataProvider, useNotify, useUpdate } from "ra-core";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -62,7 +61,7 @@ const Field = ({
   </label>
 );
 
-/** Change a booking: what it is, when, the car, the notes, and the deposit. */
+/** Change a booking: what it is, when, the car and the notes. */
 export const EditAppointment = ({
   appointment,
   open,
@@ -199,14 +198,6 @@ export const EditAppointment = ({
               placeholder="Anything to remember about this booking"
             />
           </Field>
-          <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
-            <Checkbox
-              checked={values.deposit_paid}
-              onCheckedChange={(v) => set({ deposit_paid: v === true })}
-              className="size-5 !min-h-0 !min-w-0"
-            />
-            $50 deposit paid
-          </label>
           {moved && calcom ? (
             <p className="text-sm text-[var(--lab-amber)]">
               Remember to move it in Cal.com as well.

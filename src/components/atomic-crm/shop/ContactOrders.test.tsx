@@ -32,14 +32,13 @@ const order = (id: number, overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("ContactOrders", () => {
-  it("shows lifetime spend without double-counting the booking deposit", async () => {
+  it("shows lifetime spend without double-counting an old $50 booking payment", async () => {
     // Arrange
     const orders = [
       order(1),
       order(2, {
         total: 50,
         is_deposit: true,
-        categories: ["Deposit"],
         line_items: [
           { name: "$50 Secure Booking Deposit", quantity: 1, price: 50 },
         ],
@@ -60,7 +59,7 @@ describe("ContactOrders", () => {
     await expect
       .element(screen.getByText("Ceramic Tint - Front Roll Ups"))
       .toBeVisible();
-    await expect.element(screen.getByText(/#1202 · Deposit/)).toBeVisible();
+    await expect.element(screen.getByText(/#1202/)).toBeVisible();
     await expect.element(screen.getByText("$999.00")).not.toBeInTheDocument();
   });
 

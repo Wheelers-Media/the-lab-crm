@@ -124,7 +124,7 @@ export const useOperationsData = (period: Period) => {
   });
 
   // From a week back (Home asks whether last week's bookings showed up)
-  // through the next 60 days (the week strip and unpaid deposits)
+  // through the next 60 days (the week strip)
   const todayKey = shopDayKey(now);
   const weekBack = addDays(todayKey, -SHOW_CHECK_DAYS);
   const appointmentsQuery = useAppointments(

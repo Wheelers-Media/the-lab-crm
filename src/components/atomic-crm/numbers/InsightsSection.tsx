@@ -408,7 +408,7 @@ const PaymentStatus = ({
   return (
     <SectionCard
       title="Payment status"
-      hint="Where each order stands. Money not yet in is first. Booking deposits are left out."
+      hint="Where each order stands. Money not yet in is first."
     >
       {rows.length ? (
         <ul className="flex flex-col gap-1">

@@ -34,9 +34,6 @@ const OrderBody = () => {
           <span className="lab-chip lab-chip-muted">
             {orderStatusLabel(order)}
           </span>
-          {order.is_deposit ? (
-            <span className="lab-chip lab-chip-eric">Deposit</span>
-          ) : null}
         </h2>
         <p className="text-sm text-muted-foreground">
           {when(order.ordered_at)}

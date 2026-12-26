@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   bookingMessage,
-  depositMessage,
   leadMessage,
   orderMessage,
   wantsKind,
@@ -76,16 +75,7 @@ describe("bookingMessage", () => {
   });
 });
 
-describe("depositMessage and orderMessage", () => {
-  it("open the job when there is one, the orders list when there is not", () => {
-    expect(
-      depositMessage({ name: "Sam", orderNumber: "#1042", dealId: 9 }).url,
-    ).toBe("/#/deals/9/show");
-    expect(depositMessage({ name: "Sam", orderNumber: "#1042" }).url).toBe(
-      "/#/orders",
-    );
-  });
-
+describe("orderMessage", () => {
   it("shows an order's total in dollars", () => {
     expect(
       orderMessage({ name: "Sam", orderNumber: "#1043", total: 1250 }).title,

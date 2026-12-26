@@ -10,7 +10,6 @@ import {
   dayLoads,
   isSale,
   openPipeline,
-  depositsHeld,
   orderRevenue,
 } from "./metrics";
 import { AttentionCard } from "./AttentionCard";
@@ -105,9 +104,8 @@ export const CommandCenter = ({
   const kpis = useMemo(() => {
     const revenue = orderRevenue(data.orders, range);
     const revenueBefore = orderRevenue(data.orders, previous);
-    const deposits = depositsHeld(data.orders, range);
     const pipeline = openPipeline(data.deals);
-    return { revenue, revenueBefore, deposits, pipeline };
+    return { revenue, revenueBefore, pipeline };
   }, [data.orders, data.deals, range, previous]);
 
   // Longer history for the trend lines, the revenue mix and the movers
@@ -315,7 +313,6 @@ export const CommandCenter = ({
       orders={data.orders}
       revenue={kpis.revenue}
       previousRevenue={kpis.revenueBefore}
-      deposits={kpis.deposits}
       range={range}
       previous={previous}
       now={now}

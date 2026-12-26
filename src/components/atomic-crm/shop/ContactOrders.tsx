@@ -66,8 +66,6 @@ export const ContactOrders = ({ contactId }: { contactId: Identifier }) => {
               </div>
               <div className="text-xs text-muted-foreground">
                 {formatDate(o.ordered_at)} · {o.order_number}
-                {o.is_deposit &&
-                  ` · ${translate("resources.orders.deposit", { _: "Deposit" })}`}
                 {o.cancelled_at &&
                   ` · ${translate("resources.orders.cancelled", { _: "Cancelled" })}`}
               </div>

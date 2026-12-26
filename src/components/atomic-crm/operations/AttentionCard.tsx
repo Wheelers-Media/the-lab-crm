@@ -273,8 +273,8 @@ export const AttentionCard = ({
         </div>
       ) : (
         <p className="py-2 text-sm text-muted-foreground">
-          All caught up. New requests, waiting quotes, unpaid deposits and big
-          abandoned carts show up here.
+          All caught up. New requests, waiting quotes and big abandoned carts
+          show up here.
         </p>
       )}
       {hidden.length ? (

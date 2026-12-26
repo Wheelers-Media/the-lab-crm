@@ -4,8 +4,8 @@
 // "Net sales" is what customers were charged for goods and services, after
 // discounts, before tax and shipping (Shopify's own "net sales", before
 // returns). "Collected" is the money that came in: the order totals with tax
-// and shipping, less refunds. Booking deposits are counted on their own: they
-// are credited against the final bill, so they are not sales.
+// and shipping, less refunds. The old $50 booking payments (is_deposit) are not
+// sales: they came off the final bill.
 import { categorizeLines } from "../../../../supabase/functions/_shared/lab/parse";
 import {
   cleanProductName,
@@ -33,11 +33,6 @@ export const salesOrders = (orders: Order[], range: DateRange): Order[] =>
     (o) => !o.cancelled_at && !o.is_deposit && inRange(o.ordered_at, range),
   );
 
-export const depositOrders = (orders: Order[], range: DateRange): Order[] =>
-  orders.filter(
-    (o) => !o.cancelled_at && o.is_deposit && inRange(o.ordered_at, range),
-  );
-
 /** What the customer paid for the goods: the order subtotal, else its total. */
 export const netOf = (o: Order): number => num(o.subtotal ?? o.total);
 
@@ -63,8 +58,6 @@ export interface SalesSummary {
   units: number;
   unitsPerOrder: number | null;
   largestOrder: number;
-  deposits: number;
-  depositAmount: number;
 }
 
 export const salesSummary = (
@@ -72,7 +65,6 @@ export const salesSummary = (
   range: DateRange,
 ): SalesSummary => {
   const sales = salesOrders(orders, range);
-  const deposits = depositOrders(orders, range);
   const netSales = sales.reduce((s, o) => s + netOf(o), 0);
   const total = sales.reduce((s, o) => s + num(o.total), 0);
   const refunds = sales.reduce((s, o) => s + num(o.refunded_amount), 0);
@@ -99,8 +91,6 @@ export const salesSummary = (
     units,
     unitsPerOrder: sales.length ? units / sales.length : null,
     largestOrder: sales.reduce((max, o) => Math.max(max, netOf(o)), 0),
-    deposits: deposits.length,
-    depositAmount: deposits.reduce((s, o) => s + num(o.total), 0),
   };
 };
 

@@ -223,7 +223,6 @@ export const AppointmentCreateDialog = ({
           day: defaults.day,
           time: defaults.time ?? "480",
           duration: "60",
-          deposit_paid: false,
           contact_id: defaults.contact_id,
           title: defaults.title,
           vehicle: defaults.vehicle ?? undefined,

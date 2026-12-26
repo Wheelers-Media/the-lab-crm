@@ -26,13 +26,12 @@ const renderPanel = (stage: string) =>
   );
 
 describe("InstallPanel", () => {
-  it("offers Parts arrived while the parts are on the way, with no deposit", async () => {
+  it("offers Parts arrived while the parts are on the way", async () => {
     await renderPanel("parts_on_the_way");
 
     await expect
       .element(page.getByRole("button", { name: "Parts arrived" }))
       .toBeVisible();
-    await expect.element(page.getByText(/No deposit is needed/)).toBeVisible();
   });
 
   it("moves the job to Ready to book when the parts arrive", async () => {

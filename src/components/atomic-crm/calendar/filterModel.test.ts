@@ -13,7 +13,6 @@ const appt = (over: Partial<Appointment> = {}): Appointment =>
     id: 1,
     resource: "detailing-bay",
     status: "booked",
-    deposit_paid: true,
     ...over,
   }) as Appointment;
 

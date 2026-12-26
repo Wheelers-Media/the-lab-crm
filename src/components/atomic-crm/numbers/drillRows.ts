@@ -21,7 +21,7 @@ export const orderRows = (orders: Order[], limit = 200): DrillRow[] =>
     .slice(0, limit)
     .map((o) => ({
       key: o.id,
-      title: `Order ${o.order_number}${o.is_deposit ? " (deposit)" : ""}`,
+      title: `Order ${o.order_number}`,
       subtitle: `${shortDay(o.ordered_at)} · ${summarizeLines(o.line_items, 2)}`,
       value: money(orderNet(o)),
       to: `/orders/${o.id}/show`,
@@ -65,7 +65,7 @@ export const appointmentRows = (
     .map((a) => ({
       key: a.id,
       title: a.title,
-      subtitle: `${shortDay(a.start_at)} · ${a.status.replace(/_/g, " ")}${a.deposit_paid ? " · deposit paid" : ""}`,
+      subtitle: `${shortDay(a.start_at)} · ${a.status.replace(/_/g, " ")}`,
       to: a.contact_id != null ? `/contacts/${a.contact_id}/show` : undefined,
     }));
 

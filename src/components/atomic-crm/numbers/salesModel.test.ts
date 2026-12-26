@@ -58,7 +58,7 @@ describe("salesSummary", () => {
     expect(s.largestOrder).toBe(1000);
   });
 
-  it("leaves booking deposits and cancelled orders out of sales and counts deposits on their own", () => {
+  it("leaves old $50 booking payments and cancelled orders out of sales", () => {
     const orders = [
       order({ subtotal: 500, total: 525 }),
       order({ subtotal: 50, total: 50, is_deposit: true }),
@@ -73,8 +73,6 @@ describe("salesSummary", () => {
 
     expect(s.orders).toBe(1);
     expect(s.netSales).toBe(500);
-    expect(s.deposits).toBe(1);
-    expect(s.depositAmount).toBe(50);
   });
 
   it("falls back to the total for imported orders with no subtotal", () => {

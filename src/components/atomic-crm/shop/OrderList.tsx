@@ -22,12 +22,6 @@ const OrderListActions = () => {
   return (
     <TopToolbar>
       <QuickFilter
-        label={translate("resources.orders.filters.deposits", {
-          _: "Deposits only",
-        })}
-        value={{ is_deposit: true }}
-      />
-      <QuickFilter
         label={translate("resources.orders.filters.no_contact", {
           _: "Not linked to a contact",
         })}

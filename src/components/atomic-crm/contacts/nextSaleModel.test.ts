@@ -52,7 +52,6 @@ const appointment = (
     NOW.getTime() + daysAhead * 86_400_000 + 3_600_000,
   ).toISOString(),
   status,
-  deposit_paid: true,
   vehicle: null,
   notes: null,
   created_at: daysAgo(30),

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { bayLoad } from "../operations/metrics";
 import { contactName } from "../operations/format";
-import { DepositChip, ResourceChip } from "../operations/OperationsWidgets";
+import { ResourceChip } from "../operations/OperationsWidgets";
 import {
   addDays,
   formatShopDay,
@@ -135,9 +135,7 @@ const AppointmentCard = ({
               <span className="lab-chip lab-chip-muted">Done</span>
             ) : appointment.status === "no_show" ? (
               <span className="lab-chip lab-chip-danger">No-show</span>
-            ) : (
-              <DepositChip appointment={appointment} />
-            )}
+            ) : null}
           </div>
           {detailed && appointment.notes ? (
             <p className="text-xs text-muted-foreground whitespace-pre-line mt-1 line-clamp-3">

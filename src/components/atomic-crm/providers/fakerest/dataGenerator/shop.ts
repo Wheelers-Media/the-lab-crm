@@ -78,11 +78,6 @@ export const CATALOGUE: Array<{
   },
   { name: "The Lab Gift Card", price: 100, category: "Gift card" },
 ];
-const DEPOSIT: OrderLineItem = {
-  name: "$50 Secure Booking Deposit",
-  quantity: 1,
-  price: 50,
-};
 
 const pickLines = (count: number) => {
   const picked = random.arrayElements(CATALOGUE, count);
@@ -102,15 +97,14 @@ const sum = (lines: OrderLineItem[]) =>
 export const generateOrders = (db: Db): Order[] =>
   Array.from(Array(150).keys()).map<Order>((id) => {
     const contact = random.arrayElement(db.contacts);
-    const isDeposit = weightedBoolean(20);
-    const { lines, categories } = isDeposit
-      ? { lines: [DEPOSIT], categories: ["Deposit"] }
-      : pickLines(datatype.number({ min: 1, max: 3 }));
+    const { lines, categories } = pickLines(
+      datatype.number({ min: 1, max: 3 }),
+    );
     const total = sum(lines);
     const orderedAt = randomDate(
       new Date(Date.now() - 365 * 864e5),
     ).toISOString();
-    const refunded = !isDeposit && weightedBoolean(4) ? lines[0].price : 0;
+    const refunded = weightedBoolean(4) ? lines[0].price : 0;
     return {
       id,
       shopify_order_id: String(6100000000 + id),
@@ -126,9 +120,9 @@ export const generateOrders = (db: Db): Order[] =>
       refunded_amount: refunded,
       line_items: lines,
       categories,
-      is_deposit: isDeposit,
+      is_deposit: false,
       ordered_at: orderedAt,
-      cancelled_at: !isDeposit && weightedBoolean(2) ? orderedAt : null,
+      cancelled_at: weightedBoolean(2) ? orderedAt : null,
       created_at: orderedAt,
       sales_id: contact.sales_id,
     };
@@ -232,7 +226,6 @@ export const generateAppointments = (db: Db): Appointment[] =>
       start_at: start,
       end_at: end,
       status,
-      deposit_paid: isPast || weightedBoolean(70),
       vehicle: random.arrayElement(VEHICLES),
       notes: null,
       created_at: start,

@@ -31,7 +31,6 @@ export const RevenueCard = ({
   orders,
   revenue,
   previousRevenue,
-  deposits = 0,
   range,
   previous,
   now,
@@ -43,8 +42,6 @@ export const RevenueCard = ({
   orders: Order[];
   revenue: number;
   previousRevenue: number;
-  /** Booking deposits taken in the period, shown beside the sales. */
-  deposits?: number;
   range: DateRange;
   previous: DateRange;
   now: Date;
@@ -133,11 +130,6 @@ export const RevenueCard = ({
             </span>{" "}
             {vs}
           </p>
-          {deposits > 0 ? (
-            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-              Plus {money(deposits)} in deposits held
-            </p>
-          ) : null}
         </div>
         <Link
           to="/numbers"

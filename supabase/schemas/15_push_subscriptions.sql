@@ -8,7 +8,7 @@ create table public.push_subscriptions (
     endpoint text not null unique,
     p256dh text not null,
     auth text not null,
-    -- which kinds of alert this device wants: lead, booking, deposit, order (missing = on)
+    -- which kinds of alert this device wants: lead, booking, order (missing = on)
     prefs jsonb not null default '{}'::jsonb,
     user_agent text,
     created_at timestamp with time zone not null default now(),

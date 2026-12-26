@@ -30,7 +30,7 @@ import {
 } from "../contacts/customerProfile";
 import { dial } from "../contacts/reach";
 import { contactName } from "../operations/format";
-import { DepositChip, ResourceChip } from "../operations/OperationsWidgets";
+import { ResourceChip } from "../operations/OperationsWidgets";
 import {
   formatShopDay,
   formatShopTime,
@@ -251,9 +251,7 @@ export const AppointmentDetail = ({
             <span className="lab-chip lab-chip-muted">Done</span>
           ) : appointment.status === "no_show" ? (
             <span className="lab-chip lab-chip-danger">No-show</span>
-          ) : (
-            <DepositChip appointment={appointment} />
-          )}
+          ) : null}
           <span className="lab-chip lab-chip-muted">
             {appointmentSource(appointment)}
           </span>

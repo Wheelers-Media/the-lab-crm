@@ -13,7 +13,6 @@ const appt = (over: Partial<Appointment>): Appointment =>
     id: Math.random(),
     resource: "detailing-bay",
     status: "booked",
-    deposit_paid: true,
     start_at: "2026-10-05T15:00:00Z",
     ...over,
   }) as Appointment;
@@ -44,19 +43,18 @@ describe("shopCapacity", () => {
     });
   });
 
-  it("reports no-shows and how many bookings paid the deposit", () => {
+  it("reports no-shows as a share of bookings that were due", () => {
     const appointments = [
       appt({}),
-      appt({ status: "completed", deposit_paid: false }),
-      appt({ status: "no_show", deposit_paid: false }),
-      appt({ status: "no_show", deposit_paid: true }),
+      appt({ status: "completed" }),
+      appt({ status: "no_show" }),
+      appt({ status: "no_show" }),
     ];
 
     const c = shopCapacity(appointments, current);
 
     expect(c.noShows).toBe(2);
     expect(c.noShowRate).toBe(50);
-    expect(c.depositRate).toBe(50);
   });
 
   it("only counts the days since the first booking on file, so untracked months do not look empty", () => {

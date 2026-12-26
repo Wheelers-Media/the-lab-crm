@@ -1,6 +1,6 @@
 // THE LAB catalog: every Shopify product, copied into the CRM. Shop services
 // and Gridiron bumpers are "packages" (what goes on a job); everything else
-// (diesel parts, accessories, merch, the deposit) is a "product".
+// (diesel parts, accessories, merch) is a "product".
 // Shopify stays the source of truth for names, prices and stock.
 import { categorizeLines, clip, parseAmount } from "./parse.ts";
 
@@ -54,7 +54,7 @@ const rec = (value: unknown): AnyRecord =>
 // The shop's own services and the Gridiron bumpers it sells and fits.
 // Diesel parts from other brands belong to the Parts Store.
 const PACKAGE_VENDOR = /^(the lab|gridiron)/i;
-// Not services even when THE LAB sells them: the booking deposit and merch
+// Not services even when THE LAB sells them: merch and the retired $50 booking product
 const NOT_A_PACKAGE = /secure booking deposit|t-shirt|hoodie|\bhat\b/i;
 
 export const catalogKind = (title: string, vendor: string): CatalogKind =>

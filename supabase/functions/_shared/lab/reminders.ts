@@ -80,7 +80,6 @@ export interface AppointmentRow {
   start_at: string;
   end_at: string | null;
   status: string;
-  deposit_paid: boolean | null;
 }
 export interface DealRow {
   id: number;
@@ -229,10 +228,9 @@ export const showCheckMessage = (
 
 export interface DayStats {
   day: string;
-  /** Paid sales today, deposits and refunds excluded. */
+  /** Paid sales today, refunds excluded. */
   sales: number;
   orders: number;
-  deposits: number;
   newLeads: number;
   quotesWaiting: number;
   floor: { inShop: number; waitingParts: number; ready: number };
@@ -283,7 +281,6 @@ export const dayStats = ({
       0,
     ),
     orders: sales.length,
-    deposits: paid.filter((o) => o.is_deposit).length,
     newLeads: deals.filter((d) => within(d.created_at, b)).length,
     quotesWaiting: open.filter(
       (d) =>
@@ -348,9 +345,7 @@ export const endOfDayMessage = (s: DayStats): PushMessage => {
     `Tasks: ${tasks}`,
   ].filter(Boolean);
 
-  const headline =
-    `${money(s.sales)} in sales` +
-    (s.deposits ? `, ${plural(s.deposits, "deposit")}` : "");
+  const headline = `${money(s.sales)} in sales`;
   return {
     kind: "end_of_day",
     title: `End of day: ${headline}`,

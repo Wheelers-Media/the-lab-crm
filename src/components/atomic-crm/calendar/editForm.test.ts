@@ -12,7 +12,6 @@ const appt = (over: Partial<Appointment> = {}): Appointment =>
     start_at: "2026-11-02T15:00:00Z",
     end_at: "2026-11-02T17:30:00Z",
     status: "booked",
-    deposit_paid: true,
     vehicle: "2022 Ram 3500",
     notes: "Call before 9",
     ...over,
@@ -28,7 +27,6 @@ describe("valuesFrom", () => {
       duration: "150",
       vehicle: "2022 Ram 3500",
       notes: "Call before 9",
-      deposit_paid: true,
     });
   });
 

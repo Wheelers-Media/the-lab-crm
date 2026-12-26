@@ -38,7 +38,6 @@ const booking = (
   start_at: start.toISOString(),
   end_at: new Date(start.getTime() + 3_600_000).toISOString(),
   status: "booked",
-  deposit_paid: true,
   ...extra,
 });
 const deal = (extra: Partial<DealRow> = {}): DealRow => ({
@@ -99,7 +98,7 @@ describe("morning plan", () => {
       tasks: { today: 2, overdue: 1, older: 40 },
       appointments: [
         booking(shop(MON, "08:00")),
-        booking(shop(MON, "13:00"), { resource: "eric", deposit_paid: false }),
+        booking(shop(MON, "13:00"), { resource: "eric" }),
         booking(shop(MON, "15:00"), { status: "cancelled" }),
         booking(shop("2026-11-24", "08:00")),
       ],
@@ -200,7 +199,6 @@ describe("end of day", () => {
     expect(s).toMatchObject({
       sales: 1000,
       orders: 1,
-      deposits: 1,
       newLeads: 1,
       quotesWaiting: 1,
       floor: { inShop: 1, waitingParts: 1, ready: 1 },
@@ -210,7 +208,7 @@ describe("end of day", () => {
     });
 
     const m = endOfDayMessage(s);
-    expect(m.title).toBe("End of day: $1,000 in sales, 1 deposit");
+    expect(m.title).toBe("End of day: $1,000 in sales");
     expect(m.body).toBe(
       "Floor: 1 in the shop, 1 waiting on parts, 1 ready for pickup. Today: 1 arrived, 1 picked up. 1 of 3 bookings showed, 1 no-show, 1 not marked. 1 new lead, 1 quote waiting 3+ days. Tasks: 1 done, 1 open.",
     );

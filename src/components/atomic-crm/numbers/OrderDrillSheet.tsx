@@ -78,14 +78,7 @@ export const OrderDrillSheet = ({
                   className="flex items-start justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium lab-num">
-                      {o.order_number}
-                      {o.is_deposit ? (
-                        <span className="lab-chip lab-chip-muted ml-2">
-                          Deposit
-                        </span>
-                      ) : null}
-                    </p>
+                    <p className="font-medium lab-num">{o.order_number}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatShopDay(shopDayKey(o.ordered_at), {
                         weekday: "short",

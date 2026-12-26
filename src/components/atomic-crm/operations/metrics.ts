@@ -73,14 +73,6 @@ const netTotal = (o: Order): number =>
 export const orderRevenue = (orders: Order[], range: DateRange): number =>
   countedOrders(orders, range).reduce((sum, o) => sum + netTotal(o), 0);
 
-/** Booking deposits taken in the range: money held, not yet a sale. */
-export const depositsHeld = (orders: Order[], range: DateRange): number =>
-  orders
-    .filter(
-      (o) => !o.cancelled_at && o.is_deposit && inRange(o.ordered_at, range),
-    )
-    .reduce((sum, o) => sum + netTotal(o), 0);
-
 export interface RevenueLinePoint {
   key: string;
   label: string;

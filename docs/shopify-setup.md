@@ -3,7 +3,6 @@
 What this turns on:
 
 - **Orders**: every paid order lands on the customer's contact (purchases and lifetime spend in the sidebar) and in the Orders tab.
-- **$50 deposit**: a paid deposit is matched to the booking it pays for: the customer's own booking first, then a booking under the same name, so a deposit paid with a different email or phone still finds it (and is added to that customer instead of creating a second one). That booking shows as paid and its job moves to Converted. If nobody booked under the name, or two customers share it, a task asks you to check which booking it belongs to. A booking made after the deposit was paid picks the deposit up automatically.
 - **Abandoned carts**: carts are stored in the Abandoned carts tab. Any cart of $2,000 or more left unpaid for an hour gets a "Call" task for Eric.
 
 Do the steps in order. Steps 1 to 3 take about ten minutes.
@@ -31,7 +30,7 @@ Shopify admin → **Settings** → **Notifications** → **Webhooks** (at the bo
 
 | Event | Why |
 |---|---|
-| Order payment | Paid orders and deposits |
+| Order payment | Paid orders |
 | Checkout creation | Starts tracking a cart |
 | Checkout update | Keeps the cart total and contact current |
 | Order update | Records refunds, so a referral commission refunded inside its window comes off |
@@ -70,7 +69,7 @@ The webhooks only catch orders from now on. To bring in the store's history:
    node scripts/shopify-backfill.ts orders_export.csv --send
    ```
 
-Past orders are added to each customer with their real dates. Nothing else happens: no deals move, no tasks are created, old deposits are only recorded. Only paid (or later refunded) orders are imported. Running it again skips orders already imported, so it is safe to re-run after a failure.
+Past orders are added to each customer with their real dates. Nothing else happens: no deals move, no tasks are created. Only paid (or later refunded) orders are imported. Running it again skips orders already imported, so it is safe to re-run after a failure.
 
 The CSV holds customer names, emails and phone numbers. Delete it when you're done; git already ignores it.
 

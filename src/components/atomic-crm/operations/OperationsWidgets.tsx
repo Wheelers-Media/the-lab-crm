@@ -205,12 +205,6 @@ export const ResourceChip = ({
     <span className="lab-chip lab-chip-eric">Eric</span>
   );
 
-export const DepositChip = ({ appointment }: { appointment: Appointment }) =>
-  // Deposits were dropped in Dec 2026; only older bookings that paid one show it.
-  appointment.deposit_paid ? (
-    <span className="lab-chip lab-chip-muted">Deposit paid</span>
-  ) : null;
-
 export const AppointmentRow = ({
   appointment,
   contact,
@@ -241,9 +235,7 @@ export const AppointmentRow = ({
         <ResourceChip resource={appointment.resource} />
         {appointment.status === "completed" ? (
           <span className="lab-chip lab-chip-muted">Done</span>
-        ) : (
-          <DepositChip appointment={appointment} />
-        )}
+        ) : null}
       </div>
     </div>
   );

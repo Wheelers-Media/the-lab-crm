@@ -41,7 +41,7 @@ const TILES: Tile[] = [
     label: "Average ticket",
     value: (f) => f.averageTicket,
     format: dollars,
-    detail: () => "Per sales order, deposits left out",
+    detail: () => "Per sales order",
     to: "/numbers",
     base: (f) => f.salesOrders,
   },

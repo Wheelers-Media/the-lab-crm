@@ -174,7 +174,7 @@ Deno.serve(async (req: Request) => {
 
     const header =
       lead.intent === "book"
-        ? "**Website booking request.** The customer was sent to the booking calendar to pick a time. No deposit is taken."
+        ? "**Website booking request.** The customer was sent to the booking calendar to pick a time."
         : "**Website quote request.** The customer wants a price before booking.";
     const lines = [
       header,

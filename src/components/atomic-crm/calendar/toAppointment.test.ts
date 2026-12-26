@@ -11,7 +11,6 @@ describe("toAppointment", () => {
       day: "2026-10-09",
       time: "600", // 10:00 a.m.
       duration: "120",
-      deposit_paid: false,
     });
     // 10:00 in Fort St. John (UTC-7) is 17:00 UTC
     expect(appt.start_at).toBe("2026-10-09T17:00:00.000Z");
@@ -31,7 +30,6 @@ describe("toAppointment", () => {
       day: "2027-01-15",
       time: "480",
       duration: "60",
-      deposit_paid: true,
     });
     expect(appt.start_at).toBe("2027-01-15T15:00:00.000Z");
     expect(appt.contact_id).toBeNull();
