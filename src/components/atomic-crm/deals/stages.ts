@@ -42,17 +42,26 @@ export const getDealsByStage = (
 /** The two stages only install jobs (parts shipped to the shop) pass through. */
 export const INSTALL_STAGES = ["parts_on_the_way", "ready_to_book"];
 
+/** Website bookings with no time picked yet; the only step left is Booked. */
+export const UNFINISHED_STAGE = "unfinished";
+
 /**
  * The stage a job moves to next. Ordinary jobs skip the install stages
- * (Quoted goes straight to Booked); install jobs step through them.
+ * (Quoted goes straight to Booked); install jobs step through them. An
+ * unfinished booking needs no quote, so it goes straight to Booked, and no
+ * other job passes through it.
  */
 export const nextStage = (
   dealStages: ConfigurationContextValue["dealStages"],
   stage: string,
 ) => {
-  const path = INSTALL_STAGES.includes(stage)
-    ? dealStages
-    : dealStages.filter((s) => !INSTALL_STAGES.includes(s.value));
+  if (stage === UNFINISHED_STAGE)
+    return dealStages.find((s) => s.value === "booked");
+  const path = (
+    INSTALL_STAGES.includes(stage)
+      ? dealStages
+      : dealStages.filter((s) => !INSTALL_STAGES.includes(s.value))
+  ).filter((s) => s.value !== UNFINISHED_STAGE);
   const at = path.findIndex((s) => s.value === stage);
   return at === -1 ? undefined : path[at + 1];
 };

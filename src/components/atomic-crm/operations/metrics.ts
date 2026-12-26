@@ -11,6 +11,7 @@ import {
 
 export const OPEN_STAGES = [
   "intake",
+  "unfinished",
   "qualified",
   "quoted",
   "parts_on_the_way",

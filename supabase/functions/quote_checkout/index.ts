@@ -143,7 +143,7 @@ const handle = async (req: Request) => {
     created_at: new Date().toISOString(),
   };
   await supabaseAdmin.from("deals").update({ checkout }).eq("id", deal.id);
-  if (deal.stage === "intake" || deal.stage === "qualified") {
+  if (["intake", "unfinished", "qualified"].includes(deal.stage)) {
     await moveDeal(deal.id, "quoted");
   }
   const cad = (n: number) =>

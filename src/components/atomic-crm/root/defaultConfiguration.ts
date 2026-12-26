@@ -29,6 +29,9 @@ export const defaultCompanySectors = [
 // kept because the dashboard charts key on them; only the labels change.
 export const defaultDealStages = [
   { value: "intake", label: "Intake" },
+  // Detailing and tint requests from the website: the price is known, so they
+  // wait here until the customer picks a time, then move to Booked themselves
+  { value: "unfinished", label: "Didn't finish booking" },
   { value: "qualified", label: "Qualified" },
   { value: "quoted", label: "Quoted" },
   { value: "parts_on_the_way", label: "Parts on the way" },

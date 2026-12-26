@@ -19,6 +19,7 @@ import {
   findOpenDeal,
   findOrCreateContact,
   findOrCreateVehicle,
+  moveDeal,
   noteContactProfile,
   noteReferral,
   recordEvent,
@@ -116,7 +117,9 @@ Deno.serve(async (req: Request) => {
     const open = await findOpenDeal(contact.id);
     const sameService =
       open && open.name.startsWith(websiteDealName(lead).split(" - ")[0]);
-    const stage = lead.intent === "book" ? "qualified" : "intake";
+    // Only services with a known price book online: they are not quotes, so they
+    // wait in "Didn't finish booking" until calcom_webhook sees a time picked
+    const stage = lead.intent === "book" ? "unfinished" : "intake";
     const dealId = sameService
       ? open!.id
       : await createDeal({
@@ -152,6 +155,12 @@ Deno.serve(async (req: Request) => {
         .from("deals")
         .update({ quote: lead.quote })
         .eq("id", dealId);
+      // Asked for a price before and is booking now
+      if (
+        lead.intent === "book" &&
+        ["intake", "qualified"].includes(open!.stage)
+      )
+        await moveDeal(dealId, "unfinished");
       if (referral)
         await supabaseAdmin
           .from("deals")

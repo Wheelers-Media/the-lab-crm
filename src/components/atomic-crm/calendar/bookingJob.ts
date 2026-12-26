@@ -4,7 +4,7 @@ import { quoteTotals } from "../packages/quoteModel";
 import type { Deal, DealPackageLine } from "../types";
 
 /** Stages a booked job moves forward from; later ones are left where they are. */
-const BEFORE_BOOKED = new Set(["intake", "qualified", "quoted"]);
+const BEFORE_BOOKED = new Set(["intake", "unfinished", "qualified", "quoted"]);
 
 /**
  * What changes on an existing job when a booking adds products to it: the

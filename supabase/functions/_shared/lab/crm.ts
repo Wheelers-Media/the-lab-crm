@@ -20,6 +20,7 @@ const TAG_COLORS = [
 // Deal stages that are still in progress (won = Converted, lost = Not now)
 export const OPEN_STAGES = [
   "intake",
+  "unfinished",
   "qualified",
   "quoted",
   "parts_on_the_way",
@@ -104,7 +105,7 @@ export const countRecentEvents = async (
 
 // Automatic records belong to the shop account Eric and Christine use; until
 // that account exists they fall back to the first active admin.
-const SHOP_ACCOUNT_EMAIL = "info@luxxautomotiveboutique.com";
+export const SHOP_ACCOUNT_EMAIL = "info@luxxautomotiveboutique.com";
 
 let cachedSalesId: number | null = null;
 export const defaultSalesId = async (): Promise<number | null> => {
