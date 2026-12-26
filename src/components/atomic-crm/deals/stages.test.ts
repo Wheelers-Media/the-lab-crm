@@ -14,6 +14,11 @@ describe("nextStage", () => {
     );
     expect(nextStage(defaultDealStages, "ready_to_book")?.value).toBe("booked");
   });
+
+  it("takes an unfinished booking straight to Booked, and nothing else into it", () => {
+    expect(nextStage(defaultDealStages, "unfinished")?.value).toBe("booked");
+    expect(nextStage(defaultDealStages, "intake")?.value).toBe("qualified");
+  });
 });
 
 describe("getDealsByStage order", () => {

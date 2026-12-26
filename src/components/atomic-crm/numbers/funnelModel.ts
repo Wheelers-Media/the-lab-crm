@@ -26,7 +26,9 @@ const DAY_MS = 86_400_000;
 
 // Install jobs wait for parts between a paid order and a booking: for the
 // funnel that is the same step as Quoted, not extra steps on the path.
+// A website booking without a time yet is as far along as Qualified.
 const FUNNEL_ALIAS: Record<string, string> = {
+  unfinished: "qualified",
   parts_on_the_way: "quoted",
   ready_to_book: "quoted",
 };

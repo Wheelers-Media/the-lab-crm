@@ -364,38 +364,14 @@ begin
     end if;
   end loop;
 
-  -- 4. Booked 2+ days ago and the deposit is still unpaid (an appointment the
-  -- Shopify deposit order was matched to is marked paid and skips it). Jobs
-  -- started from a booking typed into the calendar are left out: those are
-  -- phone and walk-in bookings, which do not take an online deposit.
-  for r in
-    select d.id, d.name, d.contact_ids[1] as contact_id, d.sales_id
-    from public.deals d
-    where d.stage = 'booked' and d.archived_at is null
-      and d.lead_source is distinct from 'calendar'
-      and d.stage_changed_at < now() - interval '2 days'
-      and not exists (
-        select 1 from public.appointments a
-        where a.deal_id = d.id and a.deposit_paid and a.status in ('booked', 'completed')
-      )
-      -- A job whose parts were paid up front (a power package installed at the
-      -- shop) takes no deposit
-      and not exists (
-        select 1 from public.orders o
-        where o.deal_id = d.id and not o.is_deposit and o.financial_status = 'paid'
-      )
-  loop
-    if public.lab_add_task('deposit-reminder', r.id, r.contact_id, 'deposit',
-        'Deposit not paid yet: ' || r.name, r.sales_id) is not null then
-      v_count := v_count + 1;
-    end if;
-  end loop;
+  -- 4. (Deposit reminders ended with the booking deposit, December 2026)
 
-  -- 5. Website booking request, but no booking after a day
+  -- 5. Website booking request, but no booking after a day (any channel: the
+  -- lead source says google or facebook when the visitor came from there)
   for r in
     select d.id, d.name, d.contact_ids[1] as contact_id, d.sales_id
     from public.deals d
-    where d.stage = 'qualified' and d.archived_at is null and d.lead_source = 'website'
+    where d.stage = 'unfinished' and d.archived_at is null
       and d.stage_changed_at < now() - interval '1 day'
       and not exists (select 1 from public.appointments a where a.deal_id = d.id)
   loop
@@ -404,6 +380,13 @@ begin
       v_count := v_count + 1;
     end if;
   end loop;
+  -- They booked after all: nobody needs to call
+  update public.tasks t
+  set done_date = now()
+  from public.automation_log a
+  join public.deals d on d.id = a.subject_id
+  where a.rule = 'booking-not-finished' and a.task_id = t.id
+    and t.done_date is null and d.stage in ('booked', 'won');
 
   -- 6. Checkout over $2,000 left unpaid for an hour: Eric calls
   for r in
@@ -602,7 +585,7 @@ begin
     select d.id, d.stage into v_deal
     from public.deals d
     where d.contact_ids @> array[r.contact_id] and d.archived_at is null
-      and d.stage in ('intake', 'qualified', 'quoted', 'parts_on_the_way', 'ready_to_book', 'booked')
+      and d.stage in ('intake', 'unfinished', 'qualified', 'quoted', 'parts_on_the_way', 'ready_to_book', 'booked')
     order by d.updated_at desc
     limit 1;
 
@@ -644,7 +627,7 @@ begin
     for v_deal in
       select d.id from public.deals d
       where d.contact_ids @> array[r.contact_id] and d.archived_at is null
-        and d.stage in ('intake', 'qualified', 'quoted')
+        and d.stage in ('intake', 'unfinished', 'qualified', 'quoted')
     loop
       update public.deals set stage = 'booked', updated_at = now() where id = v_deal.id;
       insert into public.deal_notes (deal_id, text, date, sales_id)

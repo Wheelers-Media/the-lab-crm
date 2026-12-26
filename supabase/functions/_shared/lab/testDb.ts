@@ -1,6 +1,6 @@
 // A small in-memory stand-in for the Supabase client, for testing the webhook
 // handlers end to end without a database. It implements only the query shapes
-// the connectors use: eq / is / gte / lt / like / ilike / or / in / contains /
+// the connectors use: eq / match / is / gte / lt / like / ilike / or / in / contains /
 // filter("cs"), order, limit, single, insert, update, upsert, delete and the
 // contacts(...) embed. Test-only: no function imports it, so it is never deployed.
 
@@ -45,6 +45,7 @@ class Query implements PromiseLike<Result> {
     "select";
   private payload: Row | Row[] = {};
   private upsertKey = "";
+  private ignoreDuplicates = false;
   private columns = "*";
   private head = false;
   private countRows = false;
@@ -74,10 +75,14 @@ class Query implements PromiseLike<Result> {
     this.payload = patch;
     return this;
   }
-  upsert(row: Row | Row[], opts?: { onConflict?: string }) {
+  upsert(
+    row: Row | Row[],
+    opts?: { onConflict?: string; ignoreDuplicates?: boolean },
+  ) {
     this.action = "upsert";
     this.payload = row;
     this.upsertKey = opts?.onConflict ?? "id";
+    this.ignoreDuplicates = opts?.ignoreDuplicates ?? false;
     return this;
   }
   delete() {
@@ -86,6 +91,12 @@ class Query implements PromiseLike<Result> {
   }
   eq(col: string, value: unknown) {
     this.filters.push((r) => r[col] === value);
+    return this;
+  }
+  match(wanted: Row) {
+    this.filters.push((r) =>
+      Object.entries(wanted).every(([col, value]) => r[col] === value),
+    );
     return this;
   }
   is(col: string, value: unknown) {
@@ -195,10 +206,11 @@ class Query implements PromiseLike<Result> {
       const incoming = Array.isArray(this.payload)
         ? this.payload
         : [this.payload];
-      changed = incoming.map((row) => {
+      changed = incoming.flatMap((row) => {
         // onConflict may name several columns, like the database does
         const keys = this.upsertKey.split(",").map((k) => k.trim());
         const existing = table.find((r) => keys.every((k) => r[k] === row[k]));
+        if (existing && this.ignoreDuplicates) return [];
         if (existing) return Object.assign(existing, row);
         return this.db.add(this.table, row);
       });

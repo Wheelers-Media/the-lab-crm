@@ -20,6 +20,7 @@ export const STAGE_AGE_LIMITS: Record<
   { aging: number; stale: number }
 > = {
   intake: { aging: 1, stale: 3 },
+  unfinished: { aging: 1, stale: 3 },
   qualified: { aging: 2, stale: 5 },
   quoted: { aging: 3, stale: 7 },
   parts_on_the_way: { aging: 7, stale: 14 },

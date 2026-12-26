@@ -190,3 +190,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.booking_holds]
 verify_jwt = false
+[functions.booking_followup]
+verify_jwt = false
+[functions.booking_resume]
+verify_jwt = false
