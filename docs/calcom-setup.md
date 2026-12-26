@@ -3,7 +3,7 @@
 What this turns on:
 
 - **Bookings**: every booking on `cal.com/the-lab/detailing-drop-off` and `cal.com/the-lab/eric-services` lands on the CRM calendar, moves the customer's job to Booked and adds a drop-off task.
-- **Reschedules and cancellations**: the calendar slot and the task follow the booking. A cancellation adds a "Follow up to rebook" task.
+- **Reschedules and cancellations**: the calendar slot and the task follow the booking. Within 15 minutes of a cancellation, a job with no other visit moves out of Booked and gets a "Booking cancelled. Call to rebook" task.
 
 ## Webhook
 

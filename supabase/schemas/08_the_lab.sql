@@ -385,7 +385,7 @@ begin
   set done_date = now()
   from public.automation_log a
   join public.deals d on d.id = a.subject_id
-  where a.rule = 'booking-not-finished' and a.task_id = t.id
+  where a.rule in ('booking-not-finished', 'booking-cancelled') and a.task_id = t.id
     and t.done_date is null and d.stage in ('booked', 'won');
 
   -- 6. Checkout over $2,000 left unpaid for an hour: Eric calls
@@ -614,6 +614,66 @@ begin
       values (v_deal_id, 'Started automatically from the booking "' || r.title || '" for '
         || to_char(r.start_at at time zone v_tz, 'Dy Mon FMDD, FMHH12:MI am') || '.', now(), v_sales_id);
     end if;
+    v_count := v_count + 1;
+  end loop;
+
+  -- 2. Cancelled with no other visit: the job leaves Booked, so the board only
+  -- shows real bookings. It waits for a new time in "Didn't finish booking", or
+  -- in Ready to book when its parts are already here. Step 1 ran first, so a
+  -- booking moved in Google by making it again keeps its job in Booked. A job
+  -- somebody put in Booked after the cancellation is left alone, and so are
+  -- cancellations from before the last two days.
+  for r in
+    select d.id, d.name, d.contact_ids[1] as contact_id, d.sales_id, c.start_at,
+           coalesce((
+             select h.from_stage in ('parts_on_the_way', 'ready_to_book')
+             from public.deal_stage_history h
+             where h.deal_id = d.id and h.to_stage = 'booked'
+             order by h.changed_at desc, h.id desc
+             limit 1
+           ), false) as has_parts
+    from public.deals d
+    cross join lateral (
+      select a.start_at, a.updated_at
+      from public.appointments a
+      where a.deal_id = d.id and a.status = 'cancelled'
+      order by a.updated_at desc
+      limit 1
+    ) c
+    where d.stage = 'booked' and d.archived_at is null and d.work_status is null
+      and c.updated_at > d.stage_changed_at
+      and c.updated_at >= now() - interval '2 days'
+      and not exists (
+        select 1 from public.appointments a
+        where a.deal_id = d.id and a.status in ('booked', 'completed', 'no_show')
+      )
+  loop
+    update public.deals
+    set stage = case when r.has_parts then 'ready_to_book' else 'unfinished' end,
+        updated_at = now()
+    where id = r.id;
+    insert into public.deal_notes (deal_id, text, date, sales_id)
+    values (r.id, 'Moved out of Booked automatically: the visit on '
+      || to_char(r.start_at at time zone v_tz, 'Dy Mon FMDD, FMHH12:MI am') || ' was cancelled.', now(), v_sales_id);
+    perform public.lab_add_task('booking-cancelled', r.id, r.contact_id, 'call',
+      'Booking cancelled. Call to rebook: ' || r.name, r.sales_id);
+    v_count := v_count + 1;
+  end loop;
+
+  -- A new visit added to that job puts it back in Booked
+  for r in
+    select d.id, min(a.start_at) as start_at
+    from public.deals d
+    join public.appointments a on a.deal_id = d.id
+    where d.stage = 'unfinished' and d.archived_at is null
+      and a.status = 'booked' and a.start_at >= now()
+      and a.created_at > d.stage_changed_at
+    group by d.id
+  loop
+    update public.deals set stage = 'booked', updated_at = now() where id = r.id;
+    insert into public.deal_notes (deal_id, text, date, sales_id)
+    values (r.id, 'Moved to Booked automatically: booked for '
+      || to_char(r.start_at at time zone v_tz, 'Dy Mon FMDD, FMHH12:MI am') || '.', now(), v_sales_id);
     v_count := v_count + 1;
   end loop;
 
