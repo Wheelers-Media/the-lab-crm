@@ -18,6 +18,7 @@ const HOUR_MS = 3_600_000;
 
 export type Cart = {
   id: number;
+  contact_id: number | null;
   email: string | null;
   customer_name: string | null;
   total: number | string;
@@ -43,13 +44,20 @@ export const dueCarts = (input: {
   carts: Cart[];
   emailedIds: Set<number>;
   staffEmails: Set<string>;
+  /** Customers with an order on file from the same days, however they paid */
+  paidContactIds: Set<number>;
   now: Date;
 }): Cart[] => {
-  const { carts, emailedIds, staffEmails, now } = input;
+  const { carts, emailedIds, staffEmails, paidContactIds, now } = input;
   const skip = new Set([
     ...staffEmails,
     ...carts
-      .filter((c) => c.completed_at || emailedIds.has(c.id))
+      .filter(
+        (c) =>
+          c.completed_at ||
+          emailedIds.has(c.id) ||
+          (c.contact_id != null && paidContactIds.has(c.contact_id)),
+      )
       .map((c) => emailOf(c)),
   ]);
   const newest = new Map<string, Cart>();

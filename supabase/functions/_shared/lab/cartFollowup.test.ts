@@ -9,6 +9,7 @@ const LINK = "https://shop.myshopify.com/1/checkouts/ac/abc/recover?key=1&b=2";
 
 const cart = (over: Partial<Cart> = {}): Cart => ({
   id: 1,
+  contact_id: 7,
   email: "sam@x.com",
   customer_name: "Sam Doe",
   total: "650.00",
@@ -18,11 +19,12 @@ const cart = (over: Partial<Cart> = {}): Cart => ({
   ...over,
 });
 
-const due = (carts: Cart[], emailed: number[] = []) =>
+const due = (carts: Cart[], emailed: number[] = [], paid: number[] = []) =>
   dueCarts({
     carts,
     emailedIds: new Set(emailed),
     staffEmails: new Set(["eric@x.com"]),
+    paidContactIds: new Set(paid),
     now: NOW,
   }).map((c) => c.id);
 
@@ -53,6 +55,11 @@ describe("dueCarts", () => {
 
     expect(due([cart(), paid])).toEqual([]);
     expect(due([cart(), emailedBefore], [3])).toEqual([]);
+  });
+
+  it("leaves out a customer who paid some other way, such as in the shop", () => {
+    expect(due([cart()], [], [7])).toEqual([]);
+    expect(due([cart()], [], [8])).toEqual([1]);
   });
 
   it("leaves out staff, empty carts, shop sales and links that are not Shopify's", () => {

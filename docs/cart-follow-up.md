@@ -9,6 +9,6 @@ Staff, sales rung up in the shop and carts older than 3 days never get it.
 
 Shopify's own reminder does not cover these carts: it only works for the Online Store checkout.
 
-## Turning the email on
+## Turning the email off
 
-Set `CART_FOLLOWUP` to `on` in Supabase **Edge Functions** → **Secrets**. Anything else stops it. It uses the same `RESEND_API_KEY` as the [booking email](./booking-follow-up.md). Replies go to the shop inbox. The wording is in `supabase/functions/_shared/lab/cartFollowup.ts`.
+It is on. To stop it, set `CART_FOLLOWUP` to `off` in Supabase **Edge Functions** → **Secrets**. It uses the same `RESEND_API_KEY` as the [booking email](./booking-follow-up.md). Replies go to the shop inbox. The wording is in `supabase/functions/_shared/lab/cartFollowup.ts`.
