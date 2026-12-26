@@ -162,13 +162,8 @@ const handleCancelled = async (b: CalBooking) => {
     .eq("id", appointment.id);
   if (appointment.task_id)
     await supabaseAdmin.from("tasks").delete().eq("id", appointment.task_id);
-  if (appointment.contact_id) {
-    await createTask(
-      appointment.contact_id,
-      "call",
-      `Booking cancelled (${b.title}, ${shopTimeText(b.startAt)}). Follow up to rebook.`,
-    );
-  }
+  // The job leaves Booked and gets its call task in lab_sync_pipeline, the same
+  // way as a visit cancelled in the CRM or in Google Calendar
   if (appointment.deal_id)
     await addDealNote(
       appointment.deal_id,
