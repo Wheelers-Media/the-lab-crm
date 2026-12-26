@@ -10,12 +10,11 @@
 //   BOOKING_FOLLOWUP_FROM  the sender, e.g. THE LAB <bookings@thelabfsj.ca>
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
-import { addDealNote, SHOP_ACCOUNT_EMAIL } from "../_shared/lab/crm.ts";
+import { addDealNote } from "../_shared/lab/crm.ts";
 import {
   FOLLOWUP_RULE,
   FOLLOWUP_UNTIL_HOURS,
   type FollowupDeal,
-  type FollowupEmail,
   followupEmail,
   isFollowupDue,
   isSendingTime,
@@ -23,6 +22,7 @@ import {
   QUIET_DAYS,
   UNFINISHED_STAGE,
 } from "../_shared/lab/bookingFollowup.ts";
+import { sendEmail } from "../_shared/lab/resend.ts";
 
 const HOUR_MS = 3_600_000;
 
@@ -100,34 +100,6 @@ const hasBookedSince = async (
     )
   ).length > 0;
 
-/** Throws when the email was not taken, so the job is released and tried again. */
-const send = async (
-  config: { key: string; from: string },
-  dealId: number,
-  to: string,
-  email: FollowupEmail,
-): Promise<void> => {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.key}`,
-      "Content-Type": "application/json",
-      // Resend drops a repeat of the same key, so a retry cannot double up
-      "Idempotency-Key": `${FOLLOWUP_RULE}-${dealId}`,
-    },
-    body: JSON.stringify({
-      from: config.from,
-      to: [to],
-      reply_to: SHOP_ACCOUNT_EMAIL,
-      ...email,
-    }),
-  });
-  if (!res.ok)
-    throw new Error(
-      `Resend ${res.status}: ${(await res.text()).slice(0, 300)}`,
-    );
-};
-
 const contactAndVehicle = async (
   deal: FollowupDeal & { vehicle_id: number | null },
   contactId: number,
@@ -194,7 +166,12 @@ const run = async (config: { key: string; from: string }, now: Date) => {
         quote: deal.quote,
         token: deal.status_token,
       });
-      await send(config, deal.id, to, email);
+      await sendEmail({
+        ...config,
+        to,
+        idempotencyKey: `${FOLLOWUP_RULE}-${deal.id}`,
+        email,
+      });
       sent += 1;
     } catch (error) {
       await release(deal.id);

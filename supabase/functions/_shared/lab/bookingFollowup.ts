@@ -24,7 +24,7 @@ const LAST_MINUTE = 20 * 60;
 const SAME_MOMENT_MS = 5 * 60_000;
 
 const SITE = "https://thelabfsj.ca";
-const SHOP_PHONE = "(250) 261-9502";
+export const SHOP_PHONE = "(250) 261-9502";
 
 export type FollowupDeal = {
   id: number;
@@ -94,7 +94,7 @@ export const priceShown = (quote: unknown): string => {
 export const resumeLink = (token: string): string =>
   `${SITE}/contact/#finish=${token}`;
 
-const esc = (text: string): string =>
+export const esc = (text: string): string =>
   text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
