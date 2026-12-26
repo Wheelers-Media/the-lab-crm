@@ -404,6 +404,7 @@ export type Order = {
   refunded_amount: number;
   line_items: OrderLineItem[];
   categories: string[];
+  /** One of the old $50 booking payments (ended December 2026): never a sale. */
   is_deposit: boolean;
   ordered_at: string;
   cancelled_at: string | null;
@@ -448,7 +449,6 @@ export type Appointment = {
   start_at: string;
   end_at: string;
   status: AppointmentStatus;
-  deposit_paid: boolean;
   vehicle: string | null;
   vehicle_id?: Identifier | null;
   notes: string | null;

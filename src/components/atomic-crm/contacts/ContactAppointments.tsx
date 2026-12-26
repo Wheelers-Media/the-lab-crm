@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { AppointmentDetail } from "../calendar/AppointmentDetail";
 import { useAppointmentActions } from "../calendar/useAppointmentActions";
 import { ActionRow } from "../misc/ActionRow";
-import { DepositChip, ResourceChip } from "../operations/OperationsWidgets";
+import { ResourceChip } from "../operations/OperationsWidgets";
 import {
   formatShopDay,
   formatShopTime,
@@ -80,9 +80,7 @@ const Row = ({
             <ResourceChip resource={appointment.resource} />
             {status ? (
               <span className={cn("lab-chip", status[1])}>{status[0]}</span>
-            ) : (
-              <DepositChip appointment={appointment} />
-            )}
+            ) : null}
           </span>
         </button>
       </ActionRow>

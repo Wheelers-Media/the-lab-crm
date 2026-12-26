@@ -3,7 +3,6 @@ import { supabaseAdmin } from "../supabaseAdmin.ts";
 import type { NamedBooking } from "./bookingMatch.ts";
 import { nameTokens, titleNames } from "./bookingMatch.ts";
 import type { ContactInput, Referral } from "./parse.ts";
-import type { Candidate } from "./depositMatch.ts";
 
 /** The shop's clock; bookings and orders are grouped by its days. */
 export const SHOP_TIME_ZONE = "America/Dawson_Creek";
@@ -208,8 +207,8 @@ export const findOrCreateContact = async (
   tagNames: string[] = [],
   // When the customer was seen; history imports pass the order date
   seenAt: string = new Date().toISOString(),
-  // A customer already identified another way (a deposit matched to a booking
-  // by name): the email and phone used to pay are added to their record
+  // A customer already identified another way (their booking is that day,
+  // under the same name): the email and phone used to pay are added to their record
   // instead of creating a second customer
   contactId?: number,
 ): Promise<{ id: number; created: boolean } | null> => {
@@ -563,49 +562,6 @@ export const referralColumns = (referral: Referral | null) =>
     : {};
 
 /** How the contact embedded in a row reads: PostgREST returns an object or a list. */
-type EmbeddedContact =
-  | { first_name: string | null; last_name: string | null }
-  | Array<{ first_name: string | null; last_name: string | null }>
-  | null;
-
-const embeddedName = (contact: EmbeddedContact): string => {
-  const c = Array.isArray(contact) ? contact[0] : contact;
-  return [c?.first_name, c?.last_name].filter(Boolean).join(" ");
-};
-
-export type UnpaidBooking = Candidate & { dealId: number | null };
-
-/** Bookings that are still to come (or only just started) and have no deposit yet. */
-export const findUnpaidBookings = async (): Promise<UnpaidBooking[]> => {
-  const since = new Date(Date.now() - 24 * 3_600_000).toISOString();
-  const { data, error } = await supabaseAdmin
-    .from("appointments")
-    .select(
-      "id, deal_id, contact_id, start_at, contacts(first_name, last_name)",
-    )
-    .eq("status", "booked")
-    .eq("deposit_paid", false)
-    .gte("start_at", since)
-    .order("start_at")
-    .limit(500);
-  if (error) fail("find unpaid bookings", error);
-  return (
-    (data ?? []) as unknown as Array<{
-      id: number;
-      deal_id: number | null;
-      contact_id: number | null;
-      start_at: string;
-      contacts: EmbeddedContact;
-    }>
-  ).map((row) => ({
-    id: row.id,
-    contactId: row.contact_id,
-    dealId: row.deal_id,
-    name: embeddedName(row.contacts),
-    when: row.start_at,
-  }));
-};
-
 /** The shop's calendar day for an instant: "2026-10-27". */
 const shopDayKey = (iso: string): string =>
   new Intl.DateTimeFormat("en-CA", {
@@ -706,43 +662,4 @@ export const resolveCustomerForBooking = async ({
     if (byPhone) return byPhone;
   }
   return null;
-};
-
-export type UnclaimedDeposit = Candidate & {
-  dealId: number | null;
-  orderNumber: string;
-};
-
-/** Deposits paid in the last two weeks that no booking has claimed yet. */
-export const findUnclaimedDeposits = async (): Promise<UnclaimedDeposit[]> => {
-  const since = new Date(Date.now() - 14 * 24 * 3_600_000).toISOString();
-  const { data, error } = await supabaseAdmin
-    .from("orders")
-    .select(
-      "id, order_number, deal_id, contact_id, ordered_at, contacts(first_name, last_name)",
-    )
-    .eq("is_deposit", true)
-    .is("appointment_id", null)
-    .is("cancelled_at", null)
-    .gte("ordered_at", since)
-    .order("ordered_at")
-    .limit(500);
-  if (error) fail("find unclaimed deposits", error);
-  return (
-    (data ?? []) as unknown as Array<{
-      id: number;
-      order_number: string;
-      deal_id: number | null;
-      contact_id: number | null;
-      ordered_at: string;
-      contacts: EmbeddedContact;
-    }>
-  ).map((row) => ({
-    id: row.id,
-    contactId: row.contact_id,
-    dealId: row.deal_id,
-    orderNumber: row.order_number,
-    name: embeddedName(row.contacts),
-    when: row.ordered_at,
-  }));
 };

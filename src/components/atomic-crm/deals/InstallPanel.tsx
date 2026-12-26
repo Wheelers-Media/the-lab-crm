@@ -62,7 +62,7 @@ export const InstallPanel = ({ deal }: { deal: Deal }) => {
       {deal.stage === "parts_on_the_way" ? (
         <>
           <p className="text-sm">
-            Parts are paid for and on the way to the shop. No deposit is needed.
+            Parts are paid for and on the way to the shop.
           </p>
           <Button
             onClick={partsArrived}

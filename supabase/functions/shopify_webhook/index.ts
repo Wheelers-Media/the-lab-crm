@@ -1,11 +1,7 @@
 // Receives Shopify webhooks (Order payment, Checkout creation/update,
 // Product creation/update/deletion).
-// Paid orders are saved to the orders table and the customer's history. A
-// $50 booking deposit is matched to the booking it pays for (the customer's
-// own booking first, then a booking under the same name, so a deposit paid
-// with another email or phone still finds it); the booking is marked paid and
-// its deal moves to Converted.
-// Any other order paid on the day of a booking typed into Google Calendar is
+// Paid orders are saved to the orders table and the customer's history.
+// An order paid on the day of a booking typed into Google Calendar is
 // tied to that booking by the customer's name, and the booking's customer is
 // used instead of making a second record for the same person.
 // Checkouts are stored so the follow-up rules can flag big abandoned carts.
@@ -22,7 +18,6 @@ import {
   type ShopifyOrder,
 } from "../_shared/lab/parse.ts";
 import { verifyShopifySignature } from "../_shared/lab/signatures.ts";
-import { type Match, pickByCustomer } from "../_shared/lab/depositMatch.ts";
 import {
   type NamedBooking,
   pickBookingForCustomer,
@@ -30,26 +25,20 @@ import {
 import { installJobFrom } from "../_shared/lab/installOrder.ts";
 import { packageFromProduct } from "../_shared/lab/packages.ts";
 import { notify } from "../_shared/lab/push.ts";
-import { depositMessage, orderMessage } from "../_shared/lab/pushMessages.ts";
+import { orderMessage } from "../_shared/lab/pushMessages.ts";
 import {
   addContactNote,
   addDealNote,
   createDeal,
-  createTask,
   defaultSalesId,
   finishEvent,
   findBookingsOnDay,
   findContact,
-  findOpenDeal,
   findOrCreateContact,
-  findUnpaidBookings,
   linkBooking,
-  moveDeal,
   noteReferral,
   recordEvent,
   referralColumns,
-  shopTimeText,
-  type UnpaidBooking,
 } from "../_shared/lab/crm.ts";
 
 const SOURCE = "shopify";
@@ -80,33 +69,18 @@ const handleOrder = async (
     .eq("shopify_order_id", order.shopifyOrderId)
     .limit(1);
   const isNew = !existing?.[0];
-  // A past deposit belongs to a job that is long done: never move today's deals
-  const isLiveDeposit = order.isDeposit && isNew && !history;
 
-  // Find the booking this deposit pays for before a contact is made for the
-  // payer: their own customer record first, then the name on the booking
-  let match: Match<UnpaidBooking> = { kind: "none" };
   // A booking on the day of the order under the payer's name: the customer is
-  // at the shop, so the job in the calendar is theirs. Also used for a deposit
-  // whose own booking was not found, so the day still ties the two together.
+  // at the shop, so the job in the calendar is theirs.
   let sameDayBooking: NamedBooking | null = null;
   if (isNew && !history) {
     const known = await findContact(order.contact);
-    if (isLiveDeposit) {
-      match = pickByCustomer(await findUnpaidBookings(), {
-        contactId: known?.id ?? null,
-        name: payerName(order),
-      });
-    }
-    if (match.kind !== "match") {
-      const pick = pickBookingForCustomer(
-        await findBookingsOnDay(order.orderedAt),
-        { name: payerName(order), contactId: known?.id ?? null },
-      );
-      if (pick.kind === "match") sameDayBooking = pick.booking;
-    }
+    const pick = pickBookingForCustomer(
+      await findBookingsOnDay(order.orderedAt),
+      { name: payerName(order), contactId: known?.id ?? null },
+    );
+    if (pick.kind === "match") sameDayBooking = pick.booking;
   }
-  const booking = match.kind === "match" ? match.item : null;
 
   const contact = await findOrCreateContact(
     order.contact,
@@ -114,7 +88,7 @@ const handleOrder = async (
     history ? order.orderedAt : undefined,
     // Paying on the day of a booking already on file: that customer is this
     // payer, so the new email and phone join their record
-    sameDayBooking?.contactId ?? booking?.contactId ?? undefined,
+    sameDayBooking?.contactId ?? undefined,
   );
   // A partner tag on the cart credits this order and, if it is the customer's
   // first, their later shop and invoice sales inside the program window
@@ -124,53 +98,7 @@ const handleOrder = async (
     order.orderedAt,
   );
   let dealId: number | null = null;
-  let appointmentId: number | null = booking?.id ?? null;
-
-  if (isLiveDeposit && contact) {
-    const dealToMove =
-      booking?.dealId ?? (await findOpenDeal(contact.id))?.id ?? null;
-    if (dealToMove) {
-      dealId = dealToMove;
-      await moveDeal(dealToMove, "won");
-      await addDealNote(
-        dealToMove,
-        `$50 booking deposit paid (Shopify order ${order.orderNumber}).` +
-          (booking && match.kind === "match" && match.by === "name"
-            ? ` Matched to the booking on ${shopTimeText(booking.when)} by the customer's name: it was paid with a different email or phone.`
-            : ""),
-      );
-    }
-    // The matched booking, else the booked appointment on the job that moved
-    const paid = booking
-      ? supabaseAdmin
-          .from("appointments")
-          .update({ deposit_paid: true })
-          .eq("id", booking.id)
-      : dealToMove
-        ? supabaseAdmin
-            .from("appointments")
-            .update({ deposit_paid: true })
-            .eq("deal_id", dealToMove)
-            .eq("status", "booked")
-        : null;
-    if (paid) {
-      const { data: marked, error } = await paid.select("id");
-      if (error) throw new Error(`mark deposit paid: ${error.message}`);
-      appointmentId ??= marked?.[0]?.id ?? null;
-    }
-    if (!booking && !dealToMove && !sameDayBooking) {
-      // The order number leads the text so a later booking can close this task
-      await createTask(
-        contact.id,
-        "deposit",
-        `Deposit paid (order ${order.orderNumber}) by ${payerName(order) || "an unknown payer"}, ${
-          match.kind === "ambiguous"
-            ? "but several bookings share that name"
-            : "but no booking matched"
-        }. Check which booking it belongs to.`,
-      );
-    }
-  }
+  let appointmentId: number | null = null;
 
   // A customer who pays on the day of their booking: the booking carries their
   // name, so it becomes their job in the calendar, and the order knows which
@@ -179,15 +107,7 @@ const handleOrder = async (
     const linked =
       sameDayBooking.contactId != null ||
       (await linkBooking(sameDayBooking.id, contact.id));
-    if (linked) {
-      appointmentId ??= sameDayBooking.id;
-      // A deposit paid on the day still marks the booking it paid for
-      if (isLiveDeposit)
-        await supabaseAdmin
-          .from("appointments")
-          .update({ deposit_paid: true })
-          .eq("id", sameDayBooking.id);
-    }
+    if (linked) appointmentId = sameDayBooking.id;
   }
 
   // Parts for the shop to install: the customer's job waits in "Parts on the
@@ -206,7 +126,7 @@ const handleOrder = async (
     });
     await addDealNote(
       dealId,
-      `Parts paid (Shopify order ${order.orderNumber}) and shipping to the shop. No deposit is needed. When the parts arrive, press "Parts arrived" to ask the customer to pick an install day.`,
+      `Parts paid (Shopify order ${order.orderNumber}) and shipping to the shop. When the parts arrive, press "Parts arrived" to ask the customer to pick an install day.`,
     );
   }
 
@@ -251,13 +171,11 @@ const handleOrder = async (
   if (isNew && !history) {
     const name = payerName(order);
     await notify(
-      order.isDeposit
-        ? depositMessage({ name, orderNumber: order.orderNumber, dealId })
-        : orderMessage({
-            name,
-            orderNumber: order.orderNumber,
-            total: order.total,
-          }),
+      orderMessage({
+        name,
+        orderNumber: order.orderNumber,
+        total: order.total,
+      }),
     );
   }
 };

@@ -94,7 +94,7 @@ describe("ordersFromCsv", () => {
     ]);
   });
 
-  it("marks a booking deposit order as a deposit", () => {
+  it("flags an old $50 booking payment", () => {
     const { orders } = ordersFromCsv([
       {
         ...firstRow,

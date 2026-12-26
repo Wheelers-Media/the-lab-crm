@@ -18,7 +18,7 @@ create table public.packages (
     shopify_updated_at timestamp with time zone,
     synced_at timestamp with time zone not null default now(),
     -- "package": a shop service or Gridiron bumper (goes on jobs);
-    -- "product": diesel parts, accessories, merch and the deposit
+    -- "product": diesel parts, accessories and merch
     kind text not null default 'package',
     product_type text,
     handle text,

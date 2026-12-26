@@ -295,7 +295,7 @@ const getDataProviderWithCustomMethods = () => {
     async isInitialized() {
       return getIsInitialized();
     },
-    // Creates follow-up tasks (quotes waiting, unpaid deposits, big abandoned
+    // Creates follow-up tasks (quotes waiting, big abandoned
     // carts). Safe to call often: each rule fires once per deal.
     async runAutomations(): Promise<number> {
       const { data, error } = await getSupabaseClient().rpc("run_automations");

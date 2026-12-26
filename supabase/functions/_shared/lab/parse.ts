@@ -272,7 +272,6 @@ export const websiteDealName = (lead: WebsiteLead): string =>
 // ---------------------------------------------------------------------------
 
 const LINE_RULES: Array<[string, RegExp]> = [
-  ["Deposit", /secure booking deposit/],
   ["Gift card", /gift card/],
   [
     "Tuning",
@@ -318,6 +317,7 @@ export const categorizeLines = (names: string[]): string[] => {
   return [...found].sort();
 };
 
+/** The $50 booking payment, ended December 2026: old orders are never sales. */
 export const isDepositLine = (name: string): boolean =>
   /secure booking deposit/i.test(name);
 

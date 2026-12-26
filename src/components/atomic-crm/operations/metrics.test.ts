@@ -233,7 +233,7 @@ describe("dashboard numbers", () => {
 });
 
 describe("needs attention", () => {
-  it("lists big abandoned carts, new requests, stale quotes and overdue tasks, and never flags a booking for a missing deposit", () => {
+  it("lists big abandoned carts, new requests, stale quotes and overdue tasks", () => {
     const items = needsAttention({
       now: NOW,
       checkouts: [
@@ -245,14 +245,12 @@ describe("needs attention", () => {
         {
           title: "Highlander",
           status: "booked",
-          deposit_paid: false,
           resource: "detailing-bay",
           start_at: "2026-10-12T15:00:00Z",
         },
         {
           title: "Paid",
           status: "booked",
-          deposit_paid: true,
           resource: "detailing-bay",
           start_at: "2026-10-12T15:30:00Z",
         },

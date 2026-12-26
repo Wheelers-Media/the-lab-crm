@@ -97,7 +97,7 @@ create table public.orders (
     order_number text not null,
     contact_id bigint references public.contacts(id) on delete set null,
     deal_id bigint references public.deals(id) on delete set null,
-    -- The booking a $50 deposit order paid for (see shopify_webhook and calcom_webhook)
+    -- The booking this order was paid at (see shopify_webhook)
     appointment_id bigint,
     source text,
     financial_status text,
@@ -108,6 +108,7 @@ create table public.orders (
     refunded_amount numeric(12, 2) not null default 0,
     line_items jsonb not null default '[]'::jsonb,
     categories text[] not null default '{}',
+    -- One of the old $50 booking payments (ended December 2026): never a sale
     is_deposit boolean not null default false,
     ordered_at timestamp with time zone not null default now(),
     cancelled_at timestamp with time zone,
@@ -155,6 +156,7 @@ create table public.appointments (
     start_at timestamp with time zone not null,
     end_at timestamp with time zone not null,
     status text not null default 'booked',
+    -- No longer used: booking deposits ended December 2026
     deposit_paid boolean not null default false,
     vehicle text,
     notes text,
@@ -320,7 +322,7 @@ declare
   r record;
   v_count integer := 0;
 begin
-  -- 0. Move jobs through the pipeline from bookings, deposits and payments
+  -- 0. Move jobs through the pipeline from bookings and payments
   v_count := v_count + public.lab_sync_pipeline();
 
   -- 1. Quote sent 3+ days ago with no movement: first follow-up
@@ -363,8 +365,6 @@ begin
       v_count := v_count + 1;
     end if;
   end loop;
-
-  -- 4. (Deposit reminders ended with the booking deposit, December 2026)
 
   -- 5. Website booking request, but no booking after a day (any channel: the
   -- lead source says google or facebook when the visitor came from there)
@@ -485,7 +485,7 @@ grant execute on function public.lab_default_sales_id() to authenticated, servic
 --
 -- The pipeline moves itself (lab_sync_pipeline, called by run_automations).
 -- A booking puts the customer's job in Booked (starting the job when there
--- is none), a deposit does the same, a payment around the booking day marks
+-- is none), a payment around the booking day marks
 -- the visit done, and a payment after a visit converts the job. Every move
 -- leaves a note on the job saying what moved it.
 --
@@ -615,26 +615,6 @@ begin
         || to_char(r.start_at at time zone v_tz, 'Dy Mon FMDD, FMHH12:MI am') || '.', now(), v_sales_id);
     end if;
     v_count := v_count + 1;
-  end loop;
-
-  -- 2. A booking deposit paid: the customer's open job is Booked
-  for r in
-    select o.id, o.contact_id, o.order_number
-    from public.orders o
-    where o.is_deposit and o.cancelled_at is null and o.contact_id is not null
-      and o.ordered_at >= now() - interval '14 days'
-  loop
-    for v_deal in
-      select d.id from public.deals d
-      where d.contact_ids @> array[r.contact_id] and d.archived_at is null
-        and d.stage in ('intake', 'unfinished', 'qualified', 'quoted')
-    loop
-      update public.deals set stage = 'booked', updated_at = now() where id = v_deal.id;
-      insert into public.deal_notes (deal_id, text, date, sales_id)
-      values (v_deal.id, 'Moved to Booked automatically: deposit paid (order '
-        || r.order_number || ').', now(), v_sales_id);
-      v_count := v_count + 1;
-    end loop;
   end loop;
 
   -- 3. Paid on the booking day or within three days after (a job that takes

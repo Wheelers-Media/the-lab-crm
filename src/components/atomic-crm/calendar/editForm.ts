@@ -16,7 +16,6 @@ export interface EditValues {
   duration: string;
   vehicle: string;
   notes: string;
-  deposit_paid: boolean;
 }
 
 export const valuesFrom = (a: Appointment): EditValues => ({
@@ -35,7 +34,6 @@ export const valuesFrom = (a: Appointment): EditValues => ({
   ),
   vehicle: a.vehicle ?? "",
   notes: a.notes ?? "",
-  deposit_paid: a.deposit_paid,
 });
 
 /** What the form asks for that cannot be saved, or null when it can. */
@@ -59,7 +57,6 @@ export const patchFrom = (v: EditValues) => {
     end_at: end.toISOString(),
     vehicle: v.vehicle.trim() || null,
     notes: v.notes.trim() || null,
-    deposit_paid: v.deposit_paid,
   };
 };
 

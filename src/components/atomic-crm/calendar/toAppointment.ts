@@ -7,7 +7,6 @@ export type AppointmentForm = {
   day: string;
   time: string;
   duration: string;
-  deposit_paid: boolean;
   vehicle?: string;
   notes?: string;
 };
@@ -24,7 +23,6 @@ export const toAppointment = (values: AppointmentForm) => {
     resource: values.resource,
     start_at: start.toISOString(),
     end_at: end.toISOString(),
-    deposit_paid: values.deposit_paid ?? false,
     vehicle: values.vehicle || null,
     notes: values.notes || null,
     source: "manual",

@@ -3,7 +3,6 @@ import { DataTable } from "@/components/admin/data-table";
 import { DateField } from "@/components/admin/date-field";
 import { List } from "@/components/admin/list";
 import { QuickFilter } from "./QuickFilter";
-import { Badge } from "@/components/ui/badge";
 
 import { TopToolbar } from "../layout/TopToolbar";
 import type { Appointment, AppointmentStatus } from "../types";
@@ -89,19 +88,6 @@ export const AppointmentList = () => {
             translate(`resources.appointments.resources.${a.resource}`, {
               _: RESOURCE_LABELS[a.resource] ?? a.resource,
             })
-          }
-        />
-        <DataTable.Col<Appointment>
-          source="deposit_paid"
-          label="resources.appointments.fields.deposit_paid"
-          render={(a) =>
-            a.deposit_paid ? (
-              <Badge variant="outline">
-                {translate("resources.appointments.deposit.paid", {
-                  _: "Paid",
-                })}
-              </Badge>
-            ) : null
           }
         />
         <DataTable.Col<Appointment>

@@ -134,7 +134,7 @@ describe("a power package order that ships to the shop", () => {
     expect(db.table("orders")[0].deal_id).toBe(deal.id);
   });
 
-  it("asks for no deposit", async () => {
+  it("adds no task for the shop", async () => {
     const db = state.db;
 
     await postShopify("orders/paid", installOrder(INSTALL));

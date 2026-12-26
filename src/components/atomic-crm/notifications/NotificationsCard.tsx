@@ -16,11 +16,6 @@ const KINDS: Array<{ kind: PushKind; label: string; hint: string }> = [
     label: "Bookings",
     hint: "Cal.com booked, moved or cancelled a time",
   },
-  {
-    kind: "deposit",
-    label: "Deposits paid",
-    hint: "A $50 booking deposit came in",
-  },
   { kind: "order", label: "Shop orders", hint: "A Shopify order was paid" },
   {
     kind: "morning",
@@ -68,8 +63,8 @@ export const NotificationsCard = () => {
           <>
             <p className="text-sm text-muted-foreground">
               Get an alert on this device the moment something comes in: a new
-              lead, a booking, a deposit or an order, plus a morning plan and an
-              end-of-day wrap-up. Tap one to open it.
+              lead, a booking or an order, plus a morning plan and an end-of-day
+              wrap-up. Tap one to open it.
             </p>
             <Button type="button" onClick={enable} disabled={busy}>
               <Bell className="size-4" />

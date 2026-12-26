@@ -261,7 +261,7 @@ describe("parseShopifyOrder", () => {
     refunds: [],
   };
 
-  it("detects the booking deposit and reads the customer", () => {
+  it("flags an old $50 booking payment and reads the customer", () => {
     const result = parseShopifyOrder(payload);
     expect(result.ok).toBe(true);
     if (!result.ok) return;

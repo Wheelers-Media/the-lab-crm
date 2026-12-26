@@ -71,9 +71,6 @@ const OrderCard = ({ order }: { order: Order }) => {
             >
               {status}
             </span>
-            {order.is_deposit ? (
-              <span className="lab-chip lab-chip-eric">Deposit</span>
-            ) : null}
           </div>
           <div className="pt-1">
             <ReviewAskButton order={order} />
@@ -92,7 +89,6 @@ export const MobileOrderList = () => (
     empty="No Shopify orders yet."
     toolbar={
       <div className="ios-chips">
-        <MobileFilterChip label="Deposits" value={{ is_deposit: true }} />
         <MobileFilterChip
           label="No customer linked"
           value={{ "contact_id@is": null }}

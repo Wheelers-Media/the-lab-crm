@@ -92,7 +92,7 @@ export const PAGES = {
   orders: {
     to: "/orders",
     label: "Orders",
-    hint: "Shopify orders and deposits",
+    hint: "Shopify orders",
     Icon: Receipt,
     match: ["/orders/*"],
   },

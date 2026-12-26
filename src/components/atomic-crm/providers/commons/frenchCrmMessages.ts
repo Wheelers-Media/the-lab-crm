@@ -289,14 +289,12 @@ export const frenchCrmMessages = {
         financial_status: "Paiement",
       },
       filters: {
-        deposits: "Acomptes seulement",
         no_contact: "Sans contact",
       },
       purchases: "Achats",
       lifetime: "%{smart_count} commande |||| %{smart_count} commandes",
       see_all: "Voir les %{smart_count} commandes",
       empty_contact: "Aucune commande Shopify.",
-      deposit: "Acompte",
       cancelled: "Annulée",
     },
     shopify_checkouts: {
@@ -324,20 +322,14 @@ export const frenchCrmMessages = {
         contact_id: "Client",
         vehicle: "Véhicule",
         resource: "Avec",
-        deposit_paid: "Acompte",
         status: "Statut",
       },
       filters: {
         upcoming: "À venir",
-        deposit_unpaid: "Acompte impayé",
       },
       resources: {
         "detailing-bay": "Baie d'esthétique",
         eric: "Eric",
-      },
-      deposit: {
-        paid: "Payé",
-        unpaid: "Impayé",
       },
       statuses: {
         booked: "Réservé",

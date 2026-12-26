@@ -112,7 +112,7 @@ export const RevenueMixCard = ({
     <Card className="p-4 gap-3 h-full">
       <SectionTitle
         icon={Layers}
-        hint="Sales by kind of work, last 12 weeks. Deposits are counted on the final invoice."
+        hint="Sales by kind of work, last 12 weeks."
         action={
           <Link
             to="/numbers?section=sales"

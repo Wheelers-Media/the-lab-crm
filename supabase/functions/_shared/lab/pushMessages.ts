@@ -2,17 +2,10 @@
 // the deep links can be tested without a database or a push service.
 
 /** The kinds of alert a device can switch on or off. */
-export type PushKind =
-  | "lead"
-  | "booking"
-  | "deposit"
-  | "order"
-  | "morning"
-  | "end_of_day";
+export type PushKind = "lead" | "booking" | "order" | "morning" | "end_of_day";
 export const PUSH_KINDS: PushKind[] = [
   "lead",
   "booking",
-  "deposit",
   "order",
   "morning",
   "end_of_day",
@@ -88,19 +81,6 @@ export const bookingMessage = (i: {
   body: join(i.title, i.name, i.when),
   url: "/#/calendar",
   tag: `booking-${i.uid}`,
-});
-
-/** The $50 booking deposit was paid. */
-export const depositMessage = (i: {
-  name: string;
-  orderNumber: string;
-  dealId?: number | null;
-}): PushMessage => ({
-  kind: "deposit",
-  title: "Deposit paid",
-  body: join(i.name, "$50 booking deposit"),
-  url: dealUrl(i.dealId) ?? "/#/orders",
-  tag: `deposit-${i.orderNumber}`,
 });
 
 /** A Shopify order was paid. */

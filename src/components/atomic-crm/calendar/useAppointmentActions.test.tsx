@@ -20,7 +20,6 @@ const appointment = (overrides: Partial<Appointment> = {}): Appointment => ({
   start_at: new Date(Date.now() - HOUR).toISOString(),
   end_at: new Date(Date.now() + HOUR).toISOString(),
   status: "booked",
-  deposit_paid: true,
   vehicle: "2019 f150 Raptor",
   notes: null,
   created_at: "2026-10-01T15:00:00.000Z",

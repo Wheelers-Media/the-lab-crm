@@ -286,14 +286,12 @@ export const englishCrmMessages = {
         financial_status: "Payment",
       },
       filters: {
-        deposits: "Deposits only",
         no_contact: "Not linked to a customer",
       },
       purchases: "Purchases",
       lifetime: "%{smart_count} order |||| %{smart_count} orders",
       see_all: "See all %{smart_count} orders",
       empty_contact: "No Shopify orders yet.",
-      deposit: "Deposit",
       cancelled: "Cancelled",
     },
     shopify_checkouts: {
@@ -321,20 +319,14 @@ export const englishCrmMessages = {
         contact_id: "Customer",
         vehicle: "Vehicle",
         resource: "With",
-        deposit_paid: "Deposit",
         status: "Status",
       },
       filters: {
         upcoming: "Upcoming",
-        deposit_unpaid: "Deposit unpaid",
       },
       resources: {
         "detailing-bay": "Detailing bay",
         eric: "Eric",
-      },
-      deposit: {
-        paid: "Paid",
-        unpaid: "Not paid",
       },
       statuses: {
         booked: "Booked",

@@ -74,7 +74,6 @@ export const defaultTaskTypes = [
   { value: "email", label: "Email" },
   { value: "follow-up", label: "Follow-up" },
   { value: "send-quote", label: "Send quote" },
-  { value: "deposit", label: "Deposit reminder" },
   { value: "order-parts", label: "Order parts" },
   { value: "drop-off", label: "Vehicle drop-off" },
   { value: "pickup", label: "Vehicle pickup" },

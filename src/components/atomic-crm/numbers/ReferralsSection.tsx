@@ -357,7 +357,7 @@ export const ReferralsSection = () => {
       {month ? (
         <SectionCard
           title={`Commission lines, ${monthLabel(month)}`}
-          hint="Each line names the order it came from. Paid in full only; deposits never count."
+          hint="Each line names the order it came from. Paid in full only."
         >
           <StatTable
             rows={monthLines}

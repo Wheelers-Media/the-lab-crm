@@ -124,7 +124,6 @@ const booking = (
     start_at: at,
     end_at: new Date(new Date(at).getTime() + 3_600_000).toISOString(),
     status: "booked",
-    deposit_paid: false,
   });
 
 const customer = (
@@ -236,31 +235,6 @@ describe("a customer pays on the day of a booking typed into Google", () => {
       contact_id: 1,
       appointment_id: booked.id,
     });
-  });
-
-  it("marks a deposit paid when it is paid on the day of an unlinked booking", async () => {
-    const db = state.db;
-    const booked = booking(db, { id: 7, title: "Cory Langdon" });
-
-    await postShopify(
-      "orders/paid",
-      paidOrder({
-        id: 9006,
-        number: "#1006",
-        first: "Cory",
-        last: "Langdon",
-        email: "cory@x.com",
-        item: "Secure Booking Deposit",
-        price: "50.00",
-      }),
-    );
-
-    expect(db.table("appointments")[0]).toMatchObject({
-      contact_id: db.table("contacts")[0].id,
-      deposit_paid: true,
-    });
-    expect(db.table("orders")[0].appointment_id).toBe(booked.id);
-    expect(db.table("tasks")).toHaveLength(0);
   });
 
   it("leaves two bookings under one name alone, but still records the sale", async () => {

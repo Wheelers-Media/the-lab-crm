@@ -121,7 +121,7 @@ export const followupEmail = (input: {
   const started = `You started booking a ${job} for your ${vehicle}, but you haven't picked a ${time} yet.`;
   const cost = price ? `Your price: ${price} (starting price)` : "";
   const button = `Pick a ${time}`;
-  const pay = "No deposit needed. You pay when you pick up your vehicle.";
+  const pay = "You pay when you pick up your vehicle.";
   const dropOff = isDetailing(input.category)
     ? "Drop-off is 8 to 9 a.m., Monday to Friday."
     : "";

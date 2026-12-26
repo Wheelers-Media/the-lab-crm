@@ -50,7 +50,7 @@ describe("titleNames", () => {
     expect(titleNames("Cory Van Der Berg — ceramic", "Cory Van Der Berg")).toBe(
       true,
     );
-    // First and last are the identity, as with deposits (a middle name is optional)
+    // First and last are the identity (a middle name is optional)
     expect(titleNames("Cory Berg drop off", "Cory Van Der Berg")).toBe(true);
   });
 

@@ -57,7 +57,6 @@ const appointment = (over: Partial<Appointment> = {}): Appointment =>
     status: "completed",
     start_at: daysAgo(5),
     end_at: daysAgo(5),
-    deposit_paid: true,
     created_at: daysAgo(5),
     updated_at: daysAgo(5),
     ...over,
