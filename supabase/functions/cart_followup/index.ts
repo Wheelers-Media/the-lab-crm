@@ -4,9 +4,9 @@
 // each cart is claimed in automation_log before its email goes out, so a stray
 // or repeated call sends nothing twice.
 //
-// Function secrets, both needed before anything is sent:
-//   CART_FOLLOWUP    "on" (anything else keeps the emails off)
-//   RESEND_API_KEY   shared with booking_followup
+// Function secrets:
+//   RESEND_API_KEY   needed to send; shared with booking_followup
+//   CART_FOLLOWUP    optional: "off" stops the emails
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { isSendingTime } from "../_shared/lab/bookingFollowup.ts";
@@ -59,12 +59,12 @@ const release = (cartId: number) =>
 
 const loadDue = async (now: Date): Promise<Cart[]> => {
   const since = new Date(now.getTime() - CART_QUIET_DAYS * DAY_MS);
-  const [carts, emailed, staff] = await Promise.all([
+  const [carts, emailed, staff, orders] = await Promise.all([
     rows<Cart>(
       supabaseAdmin
         .from("shopify_checkouts")
         .select(
-          "id, email, customer_name, total, recovery_url, completed_at, checkout_updated_at",
+          "id, contact_id, email, customer_name, total, recovery_url, completed_at, checkout_updated_at",
         )
         .gte("checkout_updated_at", since.toISOString()),
     ),
@@ -76,6 +76,14 @@ const loadDue = async (now: Date): Promise<Cart[]> => {
         .gte("created_at", since.toISOString()),
     ),
     rows<{ email: string | null }>(supabaseAdmin.from("sales").select("email")),
+    rows<{ contact_id: number }>(
+      supabaseAdmin
+        .from("orders")
+        .select("contact_id")
+        .not("contact_id", "is", null)
+        .is("cancelled_at", null)
+        .gte("ordered_at", since.toISOString()),
+    ),
   ]);
   return dueCarts({
     carts,
@@ -85,6 +93,7 @@ const loadDue = async (now: Date): Promise<Cart[]> => {
         e.trim().toLowerCase(),
       ),
     ),
+    paidContactIds: new Set(orders.map((o) => o.contact_id)),
     now,
   });
 };
@@ -120,7 +129,7 @@ const run = async (key: string, now: Date): Promise<number> => {
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const key = Deno.env.get("RESEND_API_KEY");
-  if (Deno.env.get("CART_FOLLOWUP") !== "on" || !key)
+  if (Deno.env.get("CART_FOLLOWUP") === "off" || !key)
     return json({ ok: true, off: true });
   const now = new Date();
   if (!isSendingTime(now)) return json({ ok: true, sent: 0 });
