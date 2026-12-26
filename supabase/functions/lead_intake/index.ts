@@ -16,7 +16,7 @@ import {
   createDeal,
   createTask,
   finishEvent,
-  findOpenDeal,
+  findDealForRequest,
   findOrCreateContact,
   findOrCreateVehicle,
   moveDeal,
@@ -114,14 +114,16 @@ Deno.serve(async (req: Request) => {
     });
 
     // Reuse a deal that is already in progress for the same customer and service
-    const open = await findOpenDeal(contact.id);
-    const sameService =
-      open && open.name.startsWith(websiteDealName(lead).split(" - ")[0]);
+    const open = await findDealForRequest(
+      contact.id,
+      websiteDealName(lead).split(" - ")[0],
+      vehicleId,
+    );
     // Only services with a known price book online: they are not quotes, so they
     // wait in "Didn't finish booking" until calcom_webhook sees a time picked
     const stage = lead.intent === "book" ? "unfinished" : "intake";
-    const dealId = sameService
-      ? open!.id
+    const dealId = open
+      ? open.id
       : await createDeal({
           name: websiteDealName(lead),
           contactId: contact.id,
@@ -142,14 +144,14 @@ Deno.serve(async (req: Request) => {
           referral,
         });
 
-    if (sameService && vehicleId) {
+    if (open && vehicleId) {
       await supabaseAdmin
         .from("deals")
         .update({ vehicle_id: vehicleId })
         .eq("id", dealId)
         .is("vehicle_id", null);
     }
-    if (sameService) {
+    if (open) {
       // The latest request is what the customer wants now
       await supabaseAdmin
         .from("deals")
@@ -158,7 +160,7 @@ Deno.serve(async (req: Request) => {
       // Asked for a price before and is booking now
       if (
         lead.intent === "book" &&
-        ["intake", "qualified"].includes(open!.stage)
+        ["intake", "qualified"].includes(open.stage)
       )
         await moveDeal(dealId, "unfinished");
       if (referral)
@@ -194,7 +196,7 @@ Deno.serve(async (req: Request) => {
     await addDealNote(dealId, lines.join("\n\n"));
 
     // A resubmitted request adds a note to the existing deal, not a second task
-    if (lead.intent === "quote" && !sameService) {
+    if (lead.intent === "quote" && !open) {
       await createTask(
         contact.id,
         "send-quote",
