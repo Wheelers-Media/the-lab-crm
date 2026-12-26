@@ -71,7 +71,10 @@ export const dueCarts = (input: {
   });
 };
 
-/** Items are not named: some carry legal wording that belongs on their page. */
+/**
+ * Worded to suit anything in the store, from gift cards to bumpers. Items are
+ * not named: some carry legal wording that belongs on their page.
+ */
 export const cartEmail = (cart: {
   customer_name: string | null;
   recovery_url: string;
@@ -79,16 +82,16 @@ export const cartEmail = (cart: {
   const name = cart.customer_name?.trim().split(/\s+/)[0];
   const hello = name ? `Hi ${name},` : "Hi,";
   const saved =
-    "You left some parts in your cart at THE LAB. They're still saved, so you can pick up where you left off.";
-  const button = "Go back to your cart";
-  const help = `Not sure it fits your truck, or have a question about shipping? Reply to this email, or call or text ${SHOP_PHONE}. We'll check it with you before you order.`;
+    "You left something behind at THE LAB. Your cart is still saved, so you can pick up right where you left off.";
+  const button = "Return to your cart";
+  const help = `Not sure it's the right one, or have a question about shipping? Reply to this email, or call or text ${SHOP_PHONE}. We're happy to help before you order.`;
   const sign = ["Eric and Christine", "THE LAB"];
   const footer =
     "Luxx Automotive Boutique Inc., 10219 95 Ave, Fort St. John, BC. You got this email because you started a checkout at thelabfsj.ca. It is the only reminder we send for it. If you don't want emails from us, reply STOP.";
 
   const p = (body: string) => `<p style="margin:0 0 16px">${body}</p>`;
   return {
-    subject: "Your parts are still in your cart",
+    subject: "Your cart is calling",
     text: [
       hello,
       saved,

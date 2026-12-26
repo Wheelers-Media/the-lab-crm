@@ -73,6 +73,13 @@ describe("cartEmail", () => {
     expect(email.html).toContain(LINK.replace("&", "&amp;"));
   });
 
+  it("suits any product, not only truck parts", () => {
+    const email = cartEmail({ customer_name: "Sam Doe", recovery_url: LINK });
+
+    expect(email.subject).toBe("Your cart is calling");
+    expect(email.text).not.toMatch(/truck|parts|vehicle/i);
+  });
+
   it("shows what a shopper typed as text, never as markup", () => {
     const email = cartEmail({ customer_name: "<b>x</b>", recovery_url: LINK });
 
