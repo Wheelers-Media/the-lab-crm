@@ -321,22 +321,67 @@ type DealRow = {
   name: string;
   stage: string;
   amount: number | null;
+  vehicle_id: number | null;
 };
 
-/** The contact's most recently updated deal that is still in progress. */
-export const findOpenDeal = async (
-  contactId: number,
-): Promise<DealRow | null> => {
+/** The contact's deals that are still in progress, last updated first. */
+const openDeals = async (contactId: number): Promise<DealRow[]> => {
   const { data, error } = await supabaseAdmin
     .from("deals")
-    .select("id, name, stage, amount")
+    .select("id, name, stage, amount, vehicle_id")
     .contains("contact_ids", [contactId])
     .in("stage", OPEN_STAGES)
     .is("archived_at", null)
-    .order("updated_at", { ascending: false })
+    .order("updated_at", { ascending: false });
+  if (error) fail("find open deals", error);
+  return (data ?? []) as DealRow[];
+};
+
+/**
+ * The deal a new Cal.com booking belongs to: the one waiting for a time to be
+ * picked, or else the contact's most recently updated deal in progress.
+ */
+export const findDealToBook = async (
+  contactId: number,
+): Promise<DealRow | null> => {
+  const deals = await openDeals(contactId);
+  return deals.find((d) => d.stage === "unfinished") ?? deals[0] ?? null;
+};
+
+const hasUpcomingAppointment = async (dealId: number): Promise<boolean> => {
+  const { data, error } = await supabaseAdmin
+    .from("appointments")
+    .select("id")
+    .eq("deal_id", dealId)
+    .eq("status", "booked")
+    .gte("start_at", new Date().toISOString())
     .limit(1);
-  if (error) fail("find open deal", error);
-  return (data?.[0] as DealRow) ?? null;
+  if (error) fail("find upcoming appointment", error);
+  return (data ?? []).length > 0;
+};
+
+/**
+ * The deal in progress that a website request repeats, if any. Jobs stay in
+ * Booked after the visit or a cancellation, so a booked deal only counts while
+ * its appointment is still ahead and it is for the same vehicle.
+ */
+export const findDealForRequest = async (
+  contactId: number,
+  service: string,
+  vehicleId: number | null,
+): Promise<DealRow | null> => {
+  const sameService = (await openDeals(contactId)).filter((d) =>
+    d.name.startsWith(service),
+  );
+  for (const deal of sameService) {
+    if (deal.stage !== "booked") return deal;
+    const otherVehicle =
+      vehicleId !== null &&
+      deal.vehicle_id !== null &&
+      deal.vehicle_id !== vehicleId;
+    if (!otherVehicle && (await hasUpcomingAppointment(deal.id))) return deal;
+  }
+  return null;
 };
 
 export type NewDeal = {

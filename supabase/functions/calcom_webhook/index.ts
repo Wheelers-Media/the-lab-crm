@@ -23,7 +23,7 @@ import {
   defaultSalesId,
   defaultVehicleFor,
   finishEvent,
-  findOpenDeal,
+  findDealToBook,
   findOrCreateContact,
   moveDeal,
   noteReferral,
@@ -61,7 +61,7 @@ const handleCreated = async (b: CalBooking) => {
   if (!contact) throw new Error("Booking has no email or phone");
   const referral = await noteReferral(contact.id, b.referral);
 
-  const deal = await findOpenDeal(contact.id);
+  const deal = await findDealToBook(contact.id);
   const dealId =
     deal?.id ??
     (await createDeal({

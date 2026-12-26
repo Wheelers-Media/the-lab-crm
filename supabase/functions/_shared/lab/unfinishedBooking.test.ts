@@ -124,9 +124,9 @@ const askToBook = async (hoursAgo: number, over = {}) => {
   return deal;
 };
 
-const pickTime = () => {
+const pickTime = (uid = "cal-1") => {
   const payload = {
-    uid: "cal-1",
+    uid,
     title: "Sam Doe: Detailing drop-off",
     type: "detailing-drop-off",
     startTime: "2027-01-05T15:00:00Z",
@@ -172,6 +172,64 @@ describe("a website booking request", () => {
 
     expect(state.db.table("deals")).toHaveLength(1);
     expect(state.db.table("deals")[0].stage).toBe("booked");
+  });
+
+  describe("from a customer with an older Booked job", () => {
+    /** Books a job, then changes how its appointment turned out. */
+    const bookedBefore = async (appointment: Record<string, unknown>) => {
+      const old = await askToBook(24 * 16);
+      await pickTime();
+      Object.assign(old, { updated_at: "2026-12-12T20:00:00Z" });
+      Object.assign(state.db.table("appointments")[0], appointment);
+      return old;
+    };
+
+    it.each([
+      ["was cancelled", { status: "cancelled" }],
+      ["has passed", { start_at: "2026-12-17T15:00:00Z" }],
+    ])("is a new job when the old visit %s", async (_label, appointment) => {
+      const old = await bookedBefore(appointment);
+
+      const deal = await askToBook(3);
+      await post("followup", {});
+
+      expect(deal.id).not.toBe(old.id);
+      expect(deal.stage).toBe("unfinished");
+      expect(emails).toHaveLength(1);
+    });
+
+    it("is a new job when it is for another vehicle", async () => {
+      const old = await bookedBefore({});
+
+      const deal = await askToBook(0, { make: "GMC", model: "Canyon" });
+
+      expect(deal.id).not.toBe(old.id);
+      expect(deal.stage).toBe("unfinished");
+    });
+
+    it("adds to the booked job while that visit is still ahead", async () => {
+      await bookedBefore({});
+
+      await post("lead", request());
+
+      expect(state.db.table("deals")).toHaveLength(1);
+      expect(state.db.table("deals")[0].stage).toBe("booked");
+    });
+
+    it("books the new job, even if the old one was edited since", async () => {
+      const old = await bookedBefore({ status: "cancelled" });
+      const deal = await askToBook(1);
+      Object.assign(deal, { updated_at: "2026-12-28T19:00:00Z" });
+      Object.assign(old, { updated_at: "2026-12-28T19:30:00Z" });
+
+      await pickTime("cal-2");
+
+      const booking = state.db
+        .table("appointments")
+        .find((a) => a.external_id === "cal-2");
+      expect(booking?.deal_id).toBe(deal.id);
+      expect(deal.stage).toBe("booked");
+    });
   });
 
   it("leaves lighting and other quotes in Intake with a task", async () => {
