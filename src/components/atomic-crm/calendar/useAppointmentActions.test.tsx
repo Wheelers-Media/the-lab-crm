@@ -82,6 +82,7 @@ describe("booking hold menu", () => {
 
     // Assert
     await expect.poll(sheetLabels).toContain("Cancel booking");
+    expect(sheetLabels()).toContain("Text reminder");
     expect(sheetLabels()).not.toContain("Mark done");
     expect(sheetLabels()).not.toContain("No-show");
   });

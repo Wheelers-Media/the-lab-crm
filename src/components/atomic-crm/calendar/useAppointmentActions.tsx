@@ -3,6 +3,7 @@ import {
   CalendarX,
   Check,
   ExternalLink,
+  MessageSquareText,
   RotateCcw,
   UserRound,
   UserX,
@@ -10,11 +11,14 @@ import {
 import { useDataProvider, useNotify, useUpdate } from "ra-core";
 import { useNavigate } from "react-router";
 
+import { firstPhone } from "../contacts/firstPhone";
 import { reachActions } from "../contacts/reach";
+import { useSendText } from "../contacts/useSendText";
 import type { SheetAction } from "../misc/ActionSheet";
 import type { SwipeAction } from "../misc/SwipeRow";
 import type { CrmDataProvider } from "../providers/types";
 import type { Appointment, AppointmentStatus, Contact } from "../types";
+import { visitText } from "./visitText";
 
 // The undo toast holds a change about five seconds before it is saved, so the
 // push to Google waits a little longer than that
@@ -96,6 +100,10 @@ export const useAppointmentActions = ({
       },
     );
 
+  const sendText = useSendText();
+  const phone = contact ? firstPhone(contact) : null;
+  const reminder = visitText(appointment, contact);
+
   const open = isOpen(appointment);
   const started = hasStarted(appointment);
   const settled =
@@ -109,6 +117,12 @@ export const useAppointmentActions = ({
       onSelect: () => onOpen?.(),
     },
     ...reachActions(contact),
+    {
+      label: "Text reminder",
+      icon: MessageSquareText,
+      hidden: !phone || !reminder,
+      onSelect: () => phone && reminder && sendText(phone, reminder),
+    },
     {
       label: "Open customer",
       icon: UserRound,

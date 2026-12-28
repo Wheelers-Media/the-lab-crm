@@ -192,6 +192,8 @@ verify_jwt = false
 verify_jwt = false
 [functions.booking_followup]
 verify_jwt = false
+[functions.booking_notices]
+verify_jwt = false
 [functions.cart_followup]
 verify_jwt = false
 [functions.booking_resume]
