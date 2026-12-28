@@ -1634,6 +1634,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/calendar/visitText.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/calendar/useRemoveAppointment.ts",
           "type": "registry:component"
         },

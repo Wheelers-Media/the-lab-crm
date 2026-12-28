@@ -14,7 +14,7 @@ export const FRESH_OVERDUE_DAYS = 14;
 /** A quote waiting this long is worth a call (same as the jobs board). */
 export const QUOTE_WAIT_DAYS = 3;
 
-export type ReminderKind = "morning" | "shows" | "end_of_day";
+export type ReminderKind = "morning" | "texts" | "shows" | "end_of_day";
 
 /** When each reminder goes out, shop time, Monday to Friday. */
 export const REMINDER_TIMES: Record<
@@ -22,6 +22,7 @@ export const REMINDER_TIMES: Record<
   { hour: number; minute: number; pushKind: PushKind }
 > = {
   morning: { hour: 8, minute: 30, pushKind: "morning" },
+  texts: { hour: 10, minute: 30, pushKind: "morning" },
   shows: { hour: 16, minute: 30, pushKind: "end_of_day" },
   end_of_day: { hour: 17, minute: 15, pushKind: "end_of_day" },
 };
@@ -184,6 +185,39 @@ export const morningMessage = ({
     body: `${taskLine.length ? `${taskLine.join(", ")}. ` : "No tasks due. "}${bookingLine}.`,
     url: "/#/",
     tag: `morning-${day}`,
+  };
+};
+
+// ---- Customers to text about their visit --------------------------------------
+
+/** From tomorrow to the end of the next weekday, so Friday covers Monday. */
+export const nextWorkdayBounds = (now: Date): { start: Date; end: Date } => {
+  const { day, weekday } = shopClock(now);
+  const today = shopDayBounds(day).start.getTime();
+  const days = weekday >= 5 ? 8 - weekday : 1;
+  return {
+    start: new Date(today + DAY_MS),
+    end: new Date(today + (days + 1) * DAY_MS),
+  };
+};
+
+/** The visits coming up whose customer gets no reminder email. */
+export const textReminderMessage = (
+  toText: AppointmentRow[],
+  day: string,
+): PushMessage | null => {
+  if (!toText.length) return null;
+  const names = toText
+    .slice(0, 3)
+    .map((a) => (a.title ?? "Booking").trim())
+    .join(", ");
+  const more = toText.length > 3 ? ` and ${toText.length - 3} more` : "";
+  return {
+    kind: "morning",
+    title: `Text ${plural(toText.length, "customer")} about their visit`,
+    body: `No email on file: ${names}${more}. Open the booking and tap Text reminder.`,
+    url: "/#/calendar",
+    tag: `texts-${day}`,
   };
 };
 

@@ -7,11 +7,13 @@ import {
   dueReminders,
   endOfDayMessage,
   morningMessage,
+  nextWorkdayBounds,
   type OrderRow,
   shopClock,
   showCheckMessage,
   type TaskRow,
   taskCounts,
+  textReminderMessage,
   unmarkedToday,
 } from "./reminders";
 
@@ -76,7 +78,8 @@ describe("when reminders go out", () => {
   });
 
   it("gives up three hours late, and never on weekends", () => {
-    expect(dueReminders(shop(MON, "11:30"))).toEqual([]);
+    expect(dueReminders(shop(MON, "11:30"))).toEqual(["texts"]);
+    expect(dueReminders(shop(MON, "13:30"))).toEqual([]);
     expect(dueReminders(shop("2026-11-28", "08:45"))).toEqual([]);
   });
 });
@@ -227,5 +230,28 @@ describe("end of day", () => {
       "Floor: empty. 2 bookings, none marked yet. Tasks: 0 done, 0 open.",
     );
     expect(endOfDayMessage(s).title).toBe("End of day: $0 in sales");
+  });
+});
+
+describe("customers to text", () => {
+  it("covers tomorrow, and from Friday through Monday", () => {
+    const thu = nextWorkdayBounds(shop("2026-12-31", "10:30"));
+    const fri = nextWorkdayBounds(shop("2027-01-01", "10:30"));
+
+    expect(thu.start).toEqual(shop("2027-01-01", "00:00"));
+    expect(thu.end).toEqual(shop("2027-01-02", "00:00"));
+    expect(fri.start).toEqual(shop("2027-01-02", "00:00"));
+    expect(fri.end).toEqual(shop("2027-01-05", "00:00"));
+  });
+
+  it("names the first three and says nothing when there is nobody", () => {
+    const four = ["A", "B", "C", "D"].map((title) =>
+      booking(shop(MON, "08:00"), { title }),
+    );
+
+    expect(textReminderMessage(four, MON)?.body).toContain(
+      "A, B, C and 1 more",
+    );
+    expect(textReminderMessage([], MON)).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 // Daily reminders, called every 15 minutes by pg_cron (migration
 // 20261122120000_daily_reminders.sql). Sends what is due right now, shop time:
 // - 8:30 a.m.  each person's morning plan (their tasks, the day's bookings)
+// - 10:30 a.m. who to text: visits on the next workday with no email on file
 // - 4:30 p.m.  who showed up: today's bookings nobody has marked
 // - 5:15 p.m.  the day's numbers, also saved to shop_day_log
 // Each reminder goes out once a day (reminder_log), weekdays only, and only in
@@ -8,6 +9,7 @@
 // takes no input and only sends the team's own reminders to the team.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
+import { realEmail } from "../_shared/lab/bookingNotices.ts";
 import { sendPush, type Subscription } from "../_shared/lab/push.ts";
 import { type PushMessage, wantsKind } from "../_shared/lab/pushMessages.ts";
 import {
@@ -17,6 +19,7 @@ import {
   dueReminders,
   endOfDayMessage,
   morningMessage,
+  nextWorkdayBounds,
   type OrderRow,
   type ReminderKind,
   REMINDER_TIMES,
@@ -25,6 +28,7 @@ import {
   showCheckMessage,
   taskCounts,
   type TaskRow,
+  textReminderMessage,
   unmarkedToday,
 } from "../_shared/lab/reminders.ts";
 
@@ -146,6 +150,32 @@ Deno.serve(async () => {
         if (await deliver("morning", day, own, message, salesId)) {
           sent.push(`morning:${salesId}`);
         }
+      }
+    }
+
+    if (due.includes("texts")) {
+      const next = nextWorkdayBounds(now);
+      const upcoming = await rows<
+        AppointmentRow & {
+          contacts: { email_jsonb: Array<{ email: string }> | null } | null;
+        }
+      >(
+        supabaseAdmin
+          .from("appointments")
+          .select(
+            "id, title, resource, start_at, end_at, status, contacts(email_jsonb)",
+          )
+          .eq("status", "booked")
+          .gte("start_at", next.start.toISOString())
+          .lt("start_at", next.end.toISOString())
+          .order("start_at"),
+      );
+      const message = textReminderMessage(
+        upcoming.filter((a) => !realEmail(a.contacts?.email_jsonb)),
+        day,
+      );
+      if (message && (await deliver("texts", day, wanting("texts"), message))) {
+        sent.push("texts");
       }
     }
 

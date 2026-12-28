@@ -4,6 +4,7 @@ import {
   ExternalLink,
   Mail,
   MapPin,
+  MessageSquareText,
   Pencil,
   Phone,
   Trash2,
@@ -28,7 +29,9 @@ import {
   membershipName,
   preferredContactName,
 } from "../contacts/customerProfile";
+import { firstPhone } from "../contacts/firstPhone";
 import { dial } from "../contacts/reach";
+import { useSendText } from "../contacts/useSendText";
 import { contactName } from "../operations/format";
 import { ResourceChip } from "../operations/OperationsWidgets";
 import {
@@ -41,6 +44,7 @@ import type { Appointment, Contact, Deal } from "../types";
 import { appointmentSource } from "./appointmentSource";
 import { EditAppointment } from "./EditAppointment";
 import { useRemoveAppointment } from "./useRemoveAppointment";
+import { visitText } from "./visitText";
 
 const Row = ({
   icon: Icon,
@@ -163,6 +167,31 @@ const BookedProducts = ({ dealId }: { dealId: Identifier }) => {
   );
 };
 
+/** Opens a text with the day, time and drop-off notes, ready to send. */
+const TextReminder = ({
+  appointment,
+  contact,
+}: {
+  appointment: Appointment;
+  contact?: Contact;
+}) => {
+  const sendText = useSendText();
+  const phone = contact ? firstPhone(contact) : null;
+  const text = visitText(appointment, contact);
+  if (!phone || !text) return null;
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      className="self-start"
+      onClick={() => sendText(phone, text)}
+    >
+      <MessageSquareText className="w-4 h-4" />
+      Text reminder
+    </Button>
+  );
+};
+
 const StatusActions = ({
   appointment,
   onChanged,
@@ -264,6 +293,7 @@ export const AppointmentDetail = ({
             </p>
             <CustomerBlock contact={contact} />
           </div>
+          <TextReminder appointment={appointment} contact={contact} />
 
           {appointment.vehicle ? (
             <Row icon={Car}>
